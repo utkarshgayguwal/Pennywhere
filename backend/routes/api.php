@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\GoalController;
 use App\Http\Controllers\Api\ImportController;
 use App\Http\Controllers\Api\ImportTransactionController;
 use App\Http\Controllers\Api\LedgerController;
+use App\Http\Controllers\Api\LoanController;
 use App\Http\Controllers\Api\MerchantController;
 use App\Http\Controllers\Api\MonthController;
 use App\Http\Controllers\Api\NetWorthController;
@@ -123,6 +124,14 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::patch('goals/{goal}', [GoalController::class, 'update']);
         Route::delete('goals/{goal}', [GoalController::class, 'destroy']);
         Route::post('goals/{goal}/savings', [GoalController::class, 'setAside']);
+    });
+
+    Route::get('loans', [LoanController::class, 'index']);
+    Route::post('loans', [LoanController::class, 'store']);
+    Route::middleware('can:manage,loan')->group(function () {
+        Route::patch('loans/{loan}', [LoanController::class, 'update']);
+        Route::delete('loans/{loan}', [LoanController::class, 'destroy']);
+        Route::post('loans/{loan}/plan', [LoanController::class, 'plan']);
     });
 
     Route::get('reports/money-flow', [ReportController::class, 'moneyFlow']);
