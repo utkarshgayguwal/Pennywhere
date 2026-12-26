@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\Categories;
 
+use App\Enums\EntrySource;
 use App\Models\LedgerAccount;
 use App\Models\User;
+use App\Services\Ledger\LedgerService;
+use Brick\Math\BigDecimal;
 use Tests\TestCase;
 
 class CategoryTest extends TestCase
@@ -111,6 +114,17 @@ class CategoryTest extends TestCase
     {
         $this->deleteJson("/api/categories/{$this->category('Food')->id}")->assertConflict();
         $this->deleteJson("/api/categories/{$this->category('Travel')->id}")->assertNoContent();
+    }
+
+    public function test_a_category_with_transactions_can_be_archived_but_not_deleted(): void
+    {
+        $travel = $this->category('Travel');
+        app(LedgerService::class)->move(
+            $this->user, '2026-04-01', 'Sample', EntrySource::Import, $travel, $this->category('Cash'), BigDecimal::of('10'),
+        );
+
+        $this->deleteJson("/api/categories/{$travel->id}")->assertConflict();
+        $this->postJson("/api/categories/{$travel->id}/archive")->assertOk();
     }
 
     public function test_accounts_that_are_not_categories_or_not_mine_cannot_be_reached(): void

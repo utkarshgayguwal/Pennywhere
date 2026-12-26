@@ -4,6 +4,7 @@ namespace App\Services\Categories;
 
 use App\Enums\CategoryKind;
 use App\Exceptions\ConflictException;
+use App\Models\BankTransaction;
 use App\Models\LedgerAccount;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -80,6 +81,10 @@ class CategoryService
 
         if ($category->children()->exists()) {
             throw new ConflictException('Move or delete its sub-categories first, or archive it instead.');
+        }
+
+        if ($category->journalLines()->exists() || BankTransaction::where('ledger_account_id', $category->id)->exists()) {
+            throw new ConflictException('Transactions use this category, so archive it instead.');
         }
 
         $category->delete();
