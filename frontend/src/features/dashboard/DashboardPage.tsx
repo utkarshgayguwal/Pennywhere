@@ -10,6 +10,7 @@ import { PeriodBar, type Range } from './PeriodBar'
 
 // Only the blocks with a chart need the chart library, so it loads with them.
 const MonthsWidget = lazy(() => import('../../widgets/MonthsWidget').then((file) => ({ default: file.MonthsWidget })))
+const CategoriesWidget = lazy(() => import('../../widgets/CategoriesWidget').then((file) => ({ default: file.CategoriesWidget })))
 
 export const widgetTitles: Record<WidgetType, string> = {
   spent: 'Spent',
@@ -84,9 +85,9 @@ function content(type: WidgetType, period: Period, openMonth: (month: Period) =>
       return <TotalWidget type={type} title={widgetTitles[type]} period={period} />
     case 'months':
       return <MonthsWidget title={widgetTitles[type]} period={period} onOpenMonth={openMonth} />
+    case 'categories':
+      return <CategoriesWidget title={widgetTitles[type]} period={period} />
     case 'needs_review':
       return <NeedsReviewWidget period={period} />
-    default:
-      return null
   }
 }
