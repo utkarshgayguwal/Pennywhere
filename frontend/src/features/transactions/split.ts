@@ -18,3 +18,10 @@ export function restOf(total: string, typed: string[]): string | null {
   }
   return rest > 0n ? `${rest / 100n}.${String(rest % 100n).padStart(2, '0')}` : null
 }
+
+/** How the entries that are chosen compare with the payment they should add up to. The amounts come from the server. */
+export function compareSum(total: string, amounts: string[]): { is: 'equal' | 'less' | 'more'; by: string } {
+  const by = (inPaise(total) ?? 0n) - amounts.reduce((sum, amount) => sum + (inPaise(amount) ?? 0n), 0n)
+  const size = by < 0n ? -by : by
+  return { is: by === 0n ? 'equal' : by > 0n ? 'less' : 'more', by: `${size / 100n}.${String(size % 100n).padStart(2, '0')}` }
+}

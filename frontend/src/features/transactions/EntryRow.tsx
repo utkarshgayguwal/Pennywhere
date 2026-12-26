@@ -5,14 +5,17 @@ import { ErrorMessage } from '../../components/Message'
 import { formatDate } from '../../lib/date'
 import { formatRupees } from '../../lib/money'
 import { TagLine } from '../tags/TagLine'
-import { useDeleteEntry, useMatch, type Entry } from './data'
+import { useDeleteEntry, useGroup, useMatch, type Entry } from './data'
+import { GroupDialog } from './GroupDialog'
 
 const quiet = 'text-muted underline underline-offset-4 hover:text-ink'
 
 /** An entry added by hand, as a row of the transaction list. */
 export function EntryRow({ entry, onEdit, onTag }: { entry: Entry; onEdit: () => void; onTag: () => void }) {
   const match = useMatch()
+  const group = useGroup()
   const [isDeleting, setIsDeleting] = useState(false)
+  const [isGrouping, setIsGrouping] = useState(false)
 
   return (
     <tr className="border-b border-line align-top">
@@ -21,7 +24,7 @@ export function EntryRow({ entry, onEdit, onTag }: { entry: Entry; onEdit: () =>
       <td className="py-3 pr-4 break-words">
         <span className="block font-medium">{entry.narration}</span>
         <span className="block text-muted">{entry.account.nickname}, added by hand</span>
-        {entry.is_bank_payment && entry.look_alikes.length === 0 && <span className="block text-muted">Not in that account’s statements yet</span>}
+        {entry.is_bank_payment && entry.look_alikes.length === 0 && !entry.group && <span className="block text-muted">Not in that account’s statements yet</span>}
         <TagLine item={entry} onEdit={onTag} />
         <span className="mt-1 flex gap-4">
           <button type="button" className={quiet} onClick={onEdit}>
@@ -29,6 +32,9 @@ export function EntryRow({ entry, onEdit, onTag }: { entry: Entry; onEdit: () =>
           </button>
           <button type="button" className={quiet} onClick={() => setIsDeleting(true)}>
             Delete
+          </button>
+          <button type="button" className={quiet} onClick={() => setIsGrouping(true)}>
+            Paid together with others
           </button>
         </span>
         {entry.look_alikes.length > 0 && (
@@ -53,6 +59,36 @@ export function EntryRow({ entry, onEdit, onTag }: { entry: Entry; onEdit: () =>
             <ErrorMessage error={match.error} />
           </div>
         )}
+        {entry.group && (
+          <div className="mt-2 rounded-md bg-selected p-3">
+            <p className="font-medium">Are these entries together one row of your statement?</p>
+            <ul className="mt-1">
+              {entry.group.entries.map((part) => (
+                <li key={part.id} className="flex justify-between gap-3">
+                  <span className="min-w-0 break-words">{part.description}</span>
+                  <span className="tabular-nums">{formatRupees(part.amount)}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-2 flex items-start justify-between gap-3">
+              <span className="min-w-0 break-words">
+                {formatRupees(entry.group.amount)} on {formatDate(entry.group.date)}, {entry.group.narration}
+                <span className="block text-muted">{entry.group.account}</span>
+              </span>
+              <Button
+                look="secondary"
+                className="shrink-0"
+                disabled={group.isPending}
+                onClick={() => entry.group && group.mutate({ rowId: entry.group.id, entryIds: entry.group.entries.map((part) => part.id) })}
+              >
+                Same payment
+              </Button>
+            </div>
+            <p className="mt-2 text-muted">They add up to it exactly. Until you say so, all of them count.</p>
+            <ErrorMessage error={group.error} />
+          </div>
+        )}
+        {isGrouping && <GroupDialog entry={entry} onClose={() => setIsGrouping(false)} />}
         {isDeleting && <DeleteDialog entry={entry} onClose={() => setIsDeleting(false)} />}
       </td>
       <td className="py-3 pr-4 text-right tabular-nums">

@@ -1,4 +1,4 @@
-import { restOf } from './split'
+import { compareSum, restOf } from './split'
 
 test.each([
   ['1000.00', ['700'], '300.00'],
@@ -12,4 +12,10 @@ test.each([
 
 test.each([[['1000']], [['1000.01']], [['']], [['0']], [['-5']], [['7.001']], [['abc']]])('%j leaves nothing to give', (typed) => {
   expect(restOf('1000.00', typed)).toBeNull()
+})
+
+test('entries are compared with the payment without rounding', () => {
+  expect(compareSum('500.00', ['200.00', '299.99'])).toEqual({ is: 'less', by: '0.01' })
+  expect(compareSum('500.00', ['200.10', '299.90'])).toEqual({ is: 'equal', by: '0.00' })
+  expect(compareSum('500.00', ['200.00', '400.50'])).toEqual({ is: 'more', by: '100.50' })
 })

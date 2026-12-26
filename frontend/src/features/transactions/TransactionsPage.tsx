@@ -16,7 +16,7 @@ import { useBankAccounts } from '../settings/data'
 import { useTags, type Tagging } from '../tags/data'
 import { TagDialog } from '../tags/TagDialog'
 import { TagLine } from '../tags/TagLine'
-import { knownFilters, useMatch, useRecategorize, useTransactions, useTransfer, type Entry, type FilterName, type Transaction } from './data'
+import { knownFilters, useGroup, useMatch, useRecategorize, useTransactions, useTransfer, type Entry, type FilterName, type Transaction } from './data'
 import { EntryDialog } from './EntryDialog'
 import { EntryRow } from './EntryRow'
 import { Filters } from './Filters'
@@ -35,6 +35,7 @@ export function TransactionsPage() {
   const [askingFor, setAskingFor] = useState<number | null>(null)
   const undoTransfer = useTransfer()
   const undoMatch = useMatch()
+  const undoGroup = useGroup()
   const [moving, setMoving] = useState<Transaction | null>(null)
   const [splitting, setSplitting] = useState<Transaction | null>(null)
   const [entering, setEntering] = useState<Entry | 'new' | null>(null)
@@ -94,7 +95,7 @@ export function TransactionsPage() {
       />
 
       <div className="mt-6">
-        <ErrorMessage error={transactions.error ?? choices.error ?? accounts.error ?? tags.error ?? change.error ?? undoTransfer.error ?? undoMatch.error} />
+        <ErrorMessage error={transactions.error ?? choices.error ?? accounts.error ?? tags.error ?? change.error ?? undoTransfer.error ?? undoMatch.error ?? undoGroup.error} />
         {transactions.isPending && <p className="text-muted">Loading…</p>}
         {transactions.isSuccess && items.length === 0 && (
           <p>
@@ -198,6 +199,7 @@ export function TransactionsPage() {
                         onRepeat={() => setRepeating(item)}
                         onTag={() => setTagging(item)}
                         onUnmatch={(entryId) => undoMatch.mutate({ entryId })}
+                        onUngroup={() => undoGroup.mutate({ rowId: item.id })}
                       />
                       <td className="py-3 pr-4 text-right tabular-nums">
                         {item.direction === 'in' ? '+' : '−'}
@@ -281,9 +283,9 @@ function Parts({ item, onChange }: { item: Transaction; onChange: () => void }) 
   )
 }
 
-type DescriptionProps = { item: Transaction; onRepeat: () => void; onTag: () => void; onUnmatch: (entryId: number) => void }
+type DescriptionProps = { item: Transaction; onRepeat: () => void; onTag: () => void; onUnmatch: (entryId: number) => void; onUngroup: () => void }
 
-function Description({ item, onRepeat, onTag, onUnmatch }: DescriptionProps) {
+function Description({ item, onRepeat, onTag, onUnmatch, onUngroup }: DescriptionProps) {
   return (
     <td className="py-3 pr-4 break-words">
       {item.merchant && (
@@ -299,6 +301,14 @@ function Description({ item, onRepeat, onTag, onUnmatch }: DescriptionProps) {
         <span className="block">
           Your entry: {item.entry.description}{' '}
           <button type="button" className="ml-2 text-muted underline underline-offset-4 hover:text-ink" onClick={() => item.entry && onUnmatch(item.entry.id)}>
+            Not the same payment
+          </button>
+        </span>
+      )}
+      {item.grouped_entries.length > 0 && (
+        <span className="block">
+          Your entries: {item.grouped_entries.map((entry) => `${entry.description} ${formatRupees(entry.amount)}`).join(', ')}{' '}
+          <button type="button" className="ml-2 text-muted underline underline-offset-4 hover:text-ink" onClick={onUngroup}>
             Not the same payment
           </button>
         </span>

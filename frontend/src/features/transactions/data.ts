@@ -20,6 +20,8 @@ export type Transaction = {
   is_matched: boolean
   /** What the user had added by hand about this payment. */
   entry: { id: number; description: string } | null
+  /** The same, when it was several entries. */
+  grouped_entries: { id: number; description: string; amount: string }[]
   can_repeat: boolean
   repeats: Frequency | null
   merchant: { id: number; name: string; remembered_category_id: number | null } | null
@@ -39,6 +41,18 @@ export type Entry = {
   /** Only a bank payment can turn up in a statement. */
   is_bank_payment: boolean
   look_alikes: { id: number; date: string; narration: string; account: string }[]
+  /** Other entries that together with this one add up to a bank row. */
+  group: EntryGroup | null
+}
+
+/** A bank row, with entries added by hand that can be parts of it. */
+export type EntryGroup = {
+  id: number
+  date: string
+  narration: string
+  account: string
+  amount: string
+  entries: { id: number; date: string; description: string; amount: string }[]
 }
 
 /** The filters live in the address bar, so a filtered list can be linked to, bookmarked and gone back to. */
@@ -115,6 +129,22 @@ export function useMatch() {
       rowId === undefined
         ? api<unknown>('DELETE', `/entries/${entryId}/match`)
         : api<unknown>('POST', `/entries/${entryId}/match`, { transaction_id: rowId }),
+    onSuccess: () => reload(client),
+  })
+}
+
+/** The bank rows an entry can be a part of. */
+export const useGroups = (entryId: number) =>
+  useQuery({ queryKey: ['entry-groups', entryId], queryFn: () => api<EntryGroup[]>('GET', `/entries/${entryId}/groups`), gcTime: 0 })
+
+/** Without entries, those that the bank row was made of are payments of their own again. */
+export function useGroup() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ rowId, entryIds }: { rowId: number; entryIds?: number[] }) =>
+      entryIds === undefined
+        ? api<unknown>('DELETE', `/transactions/${rowId}/entries`)
+        : api<unknown>('POST', `/transactions/${rowId}/entries`, { entry_ids: entryIds }),
     onSuccess: () => reload(client),
   })
 }
