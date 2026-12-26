@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router'
 import { Button } from '../../components/Button'
 import { ErrorMessage } from '../../components/Message'
 import { periodAround, shiftPeriod, today, type DateRange, type Period } from '../../lib/period'
+import { FixedOutflowWidget } from '../../widgets/FixedOutflowWidget'
+import { FreeToSpendWidget } from '../../widgets/FreeToSpendWidget'
 import { NeedsReviewWidget } from '../../widgets/NeedsReviewWidget'
 import { TotalWidget } from '../../widgets/TotalWidget'
 import { widgetTitles, widgetWidths } from '../../widgets/titles'
@@ -97,6 +99,10 @@ function content(type: WidgetType, period: Period, openMonth: (month: Period) =>
     case 'earned':
     case 'invested':
       return <TotalWidget type={type} title={widgetTitles[type]} period={period} />
+    case 'free_to_spend':
+      return <FreeToSpendWidget title={widgetTitles[type]} period={period} />
+    case 'fixed_outflow':
+      return <FixedOutflowWidget title={widgetTitles[type]} period={period} />
     case 'months':
       return <MonthsWidget title={widgetTitles[type]} period={period} onOpenMonth={openMonth} />
     case 'categories':

@@ -4,6 +4,8 @@ export const widgetTitles: Record<WidgetType, string> = {
   spent: 'Spent',
   earned: 'Earned',
   invested: 'Invested',
+  free_to_spend: 'Free to spend',
+  fixed_outflow: 'Fixed monthly outflow',
   months: 'Income and spending by month',
   categories: 'Spending by category',
   needs_review: 'Needs review',
