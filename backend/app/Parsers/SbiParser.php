@@ -22,6 +22,18 @@ class SbiParser extends BaseStatementParser
         return 'd/m/Y';
     }
 
+    /** UPI/DR/<number>/<short name>/<bank code>/<short UPI ID>/... */
+    protected function payee(string $narration): ?Payee
+    {
+        $parts = explode('/', strstr($narration, 'UPI/') ?: '');
+
+        if (count($parts) < 6 || trim($parts[3]) === '') {
+            return null;
+        }
+
+        return Payee::upi(str_replace(' ', '', $parts[5]), trim($parts[3]));
+    }
+
     protected function upiNumber(string $compactNarration): ?string
     {
         return preg_match('~UPI/(?:DR|CR)/(\d{12})(?!\d)~', $compactNarration, $match) ? $match[1] : null;

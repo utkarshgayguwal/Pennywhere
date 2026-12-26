@@ -35,6 +35,12 @@ abstract class BaseStatementParser
     /** Finds the 12-digit UPI number in a description from which all spaces were removed. */
     abstract protected function upiNumber(string $compactNarration): ?string;
 
+    /** Finds who was paid, or who paid, in a description. */
+    protected function payee(string $narration): ?Payee
+    {
+        return null;
+    }
+
     /** What the bank prints in an amount column with no amount. */
     protected function emptyAmount(): string
     {
@@ -329,6 +335,7 @@ abstract class BaseStatementParser
             narration: $narration,
             reference: $row['reference'],
             upiNumber: $this->upiNumber(str_replace(' ', '', $narration)),
+            payee: $this->payee($narration),
             direction: $out !== null ? Direction::Out : Direction::In,
             amount: $out ?? $in,
             balance: BigDecimal::of(str_replace(',', '', $row['balance'])),

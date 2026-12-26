@@ -3,6 +3,7 @@
 namespace Tests\Feature\Imports;
 
 use App\Enums\Direction;
+use App\Enums\MerchantKind;
 use App\Parsers\AirtelParser;
 use App\Parsers\ParsedStatement;
 use App\Services\Imports\PdfTextReader;
@@ -47,6 +48,9 @@ class AirtelParserTest extends TestCase
         }
 
         [$load, $paid, $received] = $statement->rows;
+        $this->assertNull($load->payee);
+        $this->assertSame(['paytmqr2810050501sample@ptys', MerchantKind::Shop], [$paid->payee->name, $paid->payee->kind]);
+        $this->assertSame(['9000000000@okbank', MerchantKind::Person], [$received->payee->name, $received->payee->kind]);
         $this->assertSame(['2026-04-01', null, null], [$load->date, $load->postDate, $load->upiNumber]);
         $this->assertSame([Direction::Out, '1250.50', '400000000001'], [$paid->direction, (string) $paid->amount, $paid->upiNumber]);
         $this->assertSame([Direction::In, '100000.00', '400000000002'], [$received->direction, (string) $received->amount, $received->upiNumber]);

@@ -51,6 +51,8 @@ class SbiParserTest extends TestCase
         $this->assertSame([Direction::Out, '1250.50', '8749.50'], [$lunch->direction, (string) $lunch->amount, (string) $lunch->balance]);
         $this->assertSame([Direction::In, '150000.00'], [$salary->direction, (string) $salary->amount]);
         $this->assertSame('400000000001', $lunch->upiNumber);
+        $this->assertSame(['SAMPLE CAFE', 'samplecafe|samplecafe@ok'], [$lunch->payee->name, $lunch->payee->key]);
+        $this->assertNull($salary->payee);
         $this->assertSame(str_replace(' ', '', self::LUNCH), str_replace(' ', '', $lunch->narration));
         $this->assertSame(str_replace(' ', '', self::SALARY), str_replace(' ', '', $salary->narration));
         $this->assertSame('ATM CASH 1234', $statement->rows[2]->narration);

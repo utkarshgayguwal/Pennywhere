@@ -17,6 +17,7 @@ final readonly class StatementRow
         public string $narration,
         public ?string $reference,
         public ?string $upiNumber,
+        public ?Payee $payee,
         public Direction $direction,
         public BigDecimal $amount,
         public BigDecimal $balance,
