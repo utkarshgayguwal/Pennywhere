@@ -20,4 +20,5 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('banks', [BankController::class, 'index']);
 
     Route::get('bank-accounts', [BankAccountController::class, 'index']);
+    Route::post('bank-accounts', [BankAccountController::class, 'store']);
 });
