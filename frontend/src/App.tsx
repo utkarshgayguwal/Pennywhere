@@ -8,6 +8,7 @@ import { ImportPage } from './features/imports/ImportPage'
 import { ImportsPage } from './features/imports/ImportsPage'
 import { AccountsPage } from './features/settings/AccountsPage'
 import { CategoriesPage } from './features/settings/CategoriesPage'
+import { RulesPage } from './features/settings/RulesPage'
 
 export default function App() {
   const user = useUser()
@@ -40,6 +41,7 @@ export default function App() {
         <Route path="/imports/:id" element={<ImportPage />} />
         <Route path="/settings/accounts" element={<AccountsPage />} />
         <Route path="/settings/categories" element={<CategoriesPage />} />
+        <Route path="/settings/rules" element={<RulesPage />} />
         {/* The dashboard takes over "/" in step 4. */}
         <Route path="*" element={<Navigate to="/imports" replace />} />
       </Route>

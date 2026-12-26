@@ -7,28 +7,13 @@ const groups: { group: Choice['group']; label: string }[] = [
   { group: 'moved', label: 'Moved, not spent' },
 ]
 
-type Props = {
-  label: string
-  value: { id: number; name: string }
-  choices: Choice[]
-  disabled: boolean
-  onChange: (categoryId: number) => void
-}
-
-export function CategoryPicker({ label, value, choices, disabled, onChange }: Props) {
+/** Every category inside a <select>, grouped by what it means for the books. */
+export function CategoryOptions({ choices }: { choices: Choice[] }) {
   const parentName = (choice: Choice) => choices.find((item) => item.id === choice.parent_id)?.name
   const fullName = (choice: Choice) => [parentName(choice), choice.name].filter(Boolean).join(' › ')
 
   return (
-    <select
-      aria-label={label}
-      value={value.id}
-      disabled={disabled}
-      onChange={(event) => onChange(Number(event.target.value))}
-      className="w-full rounded-md border border-control bg-surface px-2 py-1.5 text-sm text-ink disabled:opacity-60"
-    >
-      {/* The other account of a transfer is not a choice, but it can be the current value. */}
-      {!choices.some((choice) => choice.id === value.id) && <option value={value.id}>{value.name}</option>}
+    <>
       {groups.map(({ group, label: groupLabel }) => (
         <optgroup key={group} label={groupLabel}>
           {choices
@@ -42,6 +27,30 @@ export function CategoryPicker({ label, value, choices, disabled, onChange }: Pr
             ))}
         </optgroup>
       ))}
+    </>
+  )
+}
+
+type Props = {
+  label: string
+  value: { id: number; name: string }
+  choices: Choice[]
+  disabled: boolean
+  onChange: (categoryId: number) => void
+}
+
+export function CategoryPicker({ label, value, choices, disabled, onChange }: Props) {
+  return (
+    <select
+      aria-label={label}
+      value={value.id}
+      disabled={disabled}
+      onChange={(event) => onChange(Number(event.target.value))}
+      className="w-full rounded-md border border-control bg-surface px-2 py-1.5 text-sm text-ink disabled:opacity-60"
+    >
+      {/* The other account of a transfer is not a choice, but it can be the current value. */}
+      {!choices.some((choice) => choice.id === value.id) && <option value={value.id}>{value.name}</option>}
+      <CategoryOptions choices={choices} />
     </select>
   )
 }

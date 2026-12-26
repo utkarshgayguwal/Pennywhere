@@ -74,6 +74,7 @@ export function useChooseCategory(importId: string, page: number) {
       client.setQueryData<Page<ImportRow>>([...importKey(importId), 'rows', page], (old) =>
         old ? { ...old, items: old.items.map((row) => (row.id === saved.id ? saved : row)) } : old,
       )
+      client.invalidateQueries({ queryKey: ['merchants'] })
       // A remembered category also fills the other rows of that shop or person, on any page.
       return client.invalidateQueries({ queryKey: [...importKey(importId), 'rows'] })
     },
