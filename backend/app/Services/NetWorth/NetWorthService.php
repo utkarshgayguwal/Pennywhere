@@ -68,6 +68,30 @@ class NetWorthService
         ];
     }
 
+    /**
+     * What everything the user owns was worth at the end of some days.
+     *
+     * @param  list<string>  $days
+     * @return array<int, array{name: string, since: ?string, values: array<string, BigDecimal>}> by account id, with the first day that is known
+     */
+    public function assetsOn(User $user, array $days): array
+    {
+        $accounts = $this->accountsOf($user)->where('type', AccountType::Asset);
+        $balances = $this->balances($accounts);
+
+        return $accounts->mapWithKeys(function (LedgerAccount $account) use ($balances, $days): array {
+            $known = $balances[$account->id] ?? [];
+            // An opening balance has no day of its own: the first payment after it has.
+            $first = collect(array_keys($known))->reject(self::ALWAYS)->push($account->valuations->first()?->valued_on->toDateString())->filter()->min();
+
+            return [$account->id => [
+                'name' => $account->fullName(),
+                'since' => $first,
+                'values' => collect($days)->mapWithKeys(fn (string $day) => [$day => $this->counted($account, $this->rawValue($account, $known, $day))])->all(),
+            ]];
+        })->all();
+    }
+
     /** One value per day, so a second one corrects the first. */
     public function setValue(LedgerAccount $account, string $date, string $amount): void
     {

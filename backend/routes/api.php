@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\EntryController;
 use App\Http\Controllers\Api\EntryGroupController;
 use App\Http\Controllers\Api\EntryMatchController;
+use App\Http\Controllers\Api\GoalController;
 use App\Http\Controllers\Api\ImportController;
 use App\Http\Controllers\Api\ImportTransactionController;
 use App\Http\Controllers\Api\LedgerController;
@@ -113,6 +114,15 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::middleware('can:manage,category')->group(function () {
         Route::put('budgets/{category}', [BudgetController::class, 'update']);
         Route::delete('budgets/{category}', [BudgetController::class, 'destroy']);
+    });
+
+    Route::get('goals', [GoalController::class, 'index']);
+    Route::post('goals', [GoalController::class, 'store']);
+    Route::delete('goals/savings/{saving}', [GoalController::class, 'removeSaving'])->can('manage', 'saving');
+    Route::middleware('can:manage,goal')->group(function () {
+        Route::patch('goals/{goal}', [GoalController::class, 'update']);
+        Route::delete('goals/{goal}', [GoalController::class, 'destroy']);
+        Route::post('goals/{goal}/savings', [GoalController::class, 'setAside']);
     });
 
     Route::get('reports/money-flow', [ReportController::class, 'moneyFlow']);
