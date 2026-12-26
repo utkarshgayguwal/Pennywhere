@@ -38,6 +38,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::patch('categories/{category}', [CategoryController::class, 'update']);
         Route::post('categories/{category}/archive', [CategoryController::class, 'archive']);
         Route::post('categories/{category}/restore', [CategoryController::class, 'restore']);
+        Route::post('categories/{category}/merge', [CategoryController::class, 'merge']);
         Route::delete('categories/{category}', [CategoryController::class, 'destroy']);
     });
 

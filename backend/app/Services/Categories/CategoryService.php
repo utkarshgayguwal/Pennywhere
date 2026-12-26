@@ -5,7 +5,9 @@ namespace App\Services\Categories;
 use App\Enums\CategoryKind;
 use App\Exceptions\ConflictException;
 use App\Models\BankTransaction;
+use App\Models\CategorizationRule;
 use App\Models\LedgerAccount;
+use App\Models\Merchant;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -78,16 +80,43 @@ class CategoryService
     public function delete(LedgerAccount $category): void
     {
         $this->ensureNotSystem($category);
-
-        if ($category->children()->exists()) {
-            throw new ConflictException('Move or delete its sub-categories first, or archive it instead.');
-        }
+        $this->ensureNoChildren($category);
 
         if ($category->journalLines()->exists() || BankTransaction::where('ledger_account_id', $category->id)->exists()) {
             throw new ConflictException('Transactions use this category, so archive it instead.');
         }
 
         $category->delete();
+    }
+
+    /**
+     * Moves everything filed under one category to another and removes the first. Both are of the same
+     * kind, so amounts only change their label and the books still balance.
+     */
+    public function merge(LedgerAccount $category, LedgerAccount $into): LedgerAccount
+    {
+        $this->ensureNotSystem($category);
+        $this->ensureNoChildren($category);
+
+        DB::transaction(function () use ($category, $into): void {
+            $moved = ['ledger_account_id' => $into->id];
+
+            $category->journalLines()->update($moved);
+            BankTransaction::where('ledger_account_id', $category->id)->update($moved);
+            CategorizationRule::where('ledger_account_id', $category->id)->update($moved);
+            Merchant::where('default_ledger_account_id', $category->id)->update(['default_ledger_account_id' => $into->id]);
+
+            $category->delete();
+        });
+
+        return $into;
+    }
+
+    private function ensureNoChildren(LedgerAccount $category): void
+    {
+        if ($category->children()->exists()) {
+            throw new ConflictException('Move its sub-categories somewhere else first.');
+        }
     }
 
     private function ensureNotSystem(LedgerAccount $category): void

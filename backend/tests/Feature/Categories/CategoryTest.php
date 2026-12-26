@@ -137,4 +137,35 @@ class CategoryTest extends TestCase
             $this->deleteJson("/api/categories/{$account->id}")->assertNotFound();
         }
     }
+
+    public function test_merging_moves_everything_and_keeps_the_books_balanced(): void
+    {
+        [$travel, $shopping] = [$this->category('Travel'), $this->category('Shopping')];
+        $entry = app(LedgerService::class)->move(
+            $this->user, '2026-04-01', 'Sample', EntrySource::Import, $travel, $this->category('Cash'), BigDecimal::of('10'),
+        );
+        $merchant = $this->user->merchants()->create(['name' => 'Sample', 'kind' => 'shop', 'default_ledger_account_id' => $travel->id]);
+        $rule = $this->user->categorizationRules()->where('ledger_account_id', $travel->id)->first();
+
+        $this->postJson("/api/categories/{$travel->id}/merge", ['into_id' => $shopping->id])->assertOk()->assertJsonPath('data.name', 'Shopping');
+
+        $this->assertModelMissing($travel);
+        $this->assertSame('10.00', $shopping->journalLines()->sole()->debit);
+        $this->assertSame((string) $entry->lines()->sum('debit'), (string) $entry->lines()->sum('credit'));
+        $this->assertSame([$shopping->id, $shopping->id], [$merchant->refresh()->default_ledger_account_id, $rule->refresh()->ledger_account_id]);
+    }
+
+    public function test_merging_is_refused_when_it_would_change_the_meaning(): void
+    {
+        $travel = $this->category('Travel');
+        $this->postJson("/api/categories/{$this->category('Clothes')->id}/archive");
+
+        foreach ([$this->category('Salary'), $this->category('Stocks'), $this->category('Clothes'), $travel, LedgerAccount::factory()->create()] as $into) {
+            $this->postJson("/api/categories/{$travel->id}/merge", ['into_id' => $into->id])->assertUnprocessable();
+        }
+
+        foreach (['Food', 'Uncategorized'] as $name) {
+            $this->postJson("/api/categories/{$this->category($name)->id}/merge", ['into_id' => $travel->id])->assertConflict();
+        }
+    }
 }

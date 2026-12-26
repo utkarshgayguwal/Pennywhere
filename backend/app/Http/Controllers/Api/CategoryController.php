@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Categories\MergeCategoryRequest;
 use App\Http\Requests\Categories\StoreCategoryRequest;
 use App\Http\Requests\Categories\UpdateCategoryRequest;
 use App\Http\Resources\Categories\CategoryChoiceResource;
@@ -55,6 +56,13 @@ class CategoryController extends Controller
     public function restore(LedgerAccount $category): JsonResponse
     {
         return $this->success(new CategoryResource($this->categories->restore($category)), 'Category restored.');
+    }
+
+    public function merge(MergeCategoryRequest $request, LedgerAccount $category): JsonResponse
+    {
+        $into = $request->user()->ledgerAccounts()->findOrFail($request->integer('into_id'));
+
+        return $this->success(new CategoryResource($this->categories->merge($category, $into)), 'Categories merged.');
     }
 
     public function destroy(LedgerAccount $category): Response
