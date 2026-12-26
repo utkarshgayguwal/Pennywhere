@@ -68,8 +68,8 @@ type List = 'bank-accounts' | 'categories' | 'merchants' | 'recurring' | 'rules'
 
 /** Other lists that show something from this one. A statement waiting for review follows all of them. */
 const alsoChanged: Record<List, string[]> = {
-  'bank-accounts': [],
-  categories: ['merchants', 'rules', 'imports', 'transactions', 'dashboard', 'budgets', 'tags'],
+  'bank-accounts': ['net-worth'],
+  categories: ['merchants', 'rules', 'imports', 'transactions', 'dashboard', 'budgets', 'tags', 'net-worth'],
   merchants: ['imports', 'transactions', 'recurring', 'dashboard'],
   recurring: ['transactions', 'dashboard'],
   rules: ['imports'],

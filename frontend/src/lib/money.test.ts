@@ -23,6 +23,7 @@ describe('shortRupees', () => {
     [50000, '₹50K'],
     [150000, '₹1.5L'],
     [20000000, '₹2Cr'],
+    [-150000, '-₹1.5L'],
   ])('%d becomes %s', (value, label) => {
     expect(shortRupees(value)).toBe(label)
   })
