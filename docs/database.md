@@ -88,7 +88,7 @@ Splitting a transaction needs no extra table: one bank line simply gets several 
 - `row_hash` is keyed with the app key and made before masking, because the full narration can hold an account number. It ignores spaces. Changing `APP_KEY` would stop old rows from being recognised as duplicates.
 - `upi_number` is the 12-digit number inside the narration. It pairs transfers and links refunds.
 - `merchants.kind` is `shop` only when the UPI ID looks like a business one, such as a Paytm QR. Anything else is `person`, so the app asks before remembering.
-- `merchant_aliases.pattern` is the UPI ID, with the name in front where the bank shortens the ID (SBI). It ignores spaces and capitals.
+- `merchant_aliases.pattern` is the UPI ID, with the name in front where the bank shortens the ID (SBI). A phone number, or the email name in Google Pay's `@ok…` IDs, stands for all UPI IDs of that person. It ignores spaces and capitals.
 - `categorization_rules.operator` is `contains` or `starts_word`. Short keywords use `starts_word`, so “uber” doesn't match “Kuber”. The starter rules are copied to each user when they register.
 - Discarding a preview deletes merchants seen only there, unless a category was remembered for them.
 - Add the tables stage by stage (see `docs/build-plan.md`), not all 30 at once. Ledger tables belong to stage 1, because importing posts entries.
