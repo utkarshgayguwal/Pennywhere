@@ -10,6 +10,7 @@ export type BankAccount = {
   last_four: string | null
   opening_balance: string
   opening_date: string | null
+  opening_locked: boolean
 }
 
 export type CategoryKind = 'expense' | 'income' | 'investment'

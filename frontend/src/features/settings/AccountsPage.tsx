@@ -89,8 +89,9 @@ function AccountDialog({ account, onClose }: { account: BankAccount | null; onCl
         body: {
           bank_id: text('bank_id'),
           nickname: text('nickname'),
-          opening_balance: cleanAmount(text('opening_balance')) || '0',
-          opening_date: text('opening_date') || null,
+          ...(account?.opening_locked
+            ? {}
+            : { opening_balance: cleanAmount(text('opening_balance')) || '0', opening_date: text('opening_date') || null }),
           // The saved number is never sent back to the browser, so blank means "leave it as it is".
           ...(accountNumber ? { account_number: accountNumber } : {}),
         },
@@ -131,21 +132,27 @@ function AccountDialog({ account, onClose }: { account: BankAccount | null; onCl
             hint={account?.last_four ? `Saved, ends in ${account.last_four}. Leave blank to keep it.` : 'Stored encrypted. Only the last four digits are shown.'}
             error={fieldError(change.error, 'account_number')}
           />
-          <TextField
-            label="Opening balance (₹)"
-            name="opening_balance"
-            inputMode="decimal"
-            defaultValue={account?.opening_balance ?? '0'}
-            hint="What was in the account just before your first statement."
-            error={fieldError(change.error, 'opening_balance')}
-          />
-          <TextField
-            label="Opening balance date (optional)"
-            name="opening_date"
-            type="date"
-            defaultValue={account?.opening_date ?? ''}
-            error={fieldError(change.error, 'opening_date')}
-          />
+          {account?.opening_locked ? (
+            <p className="text-sm text-muted">The opening balance, {formatRupees(account.opening_balance)}, comes from your first statement.</p>
+          ) : (
+            <>
+              <TextField
+                label="Opening balance (₹)"
+                name="opening_balance"
+                inputMode="decimal"
+                defaultValue={account?.opening_balance ?? '0'}
+                hint="What was in the account just before your first statement."
+                error={fieldError(change.error, 'opening_balance')}
+              />
+              <TextField
+                label="Opening balance date (optional)"
+                name="opening_date"
+                type="date"
+                defaultValue={account?.opening_date ?? ''}
+                error={fieldError(change.error, 'opening_date')}
+              />
+            </>
+          )}
           <ErrorMessage error={change.error} />
           <div className="flex justify-end gap-2">
             <Button look="secondary" onClick={onClose}>
