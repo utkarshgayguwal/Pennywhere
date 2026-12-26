@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BankAccountController;
 use App\Http\Controllers\Api\BankController;
@@ -28,6 +29,10 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('dashboard', [DashboardController::class, 'show']);
     Route::patch('dashboard', [DashboardController::class, 'update']);
     Route::get('dashboard/widgets/{type}', [DashboardController::class, 'widget']);
+
+    Route::middleware('can:use-admin-screen')->prefix('admin')->group(function () {
+        Route::get('users', [AdminController::class, 'users']);
+    });
 
     Route::get('banks', [BankController::class, 'index']);
 
