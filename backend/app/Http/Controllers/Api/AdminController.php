@@ -4,19 +4,30 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Admin\UserSummaryResource;
+use App\Services\Admin\AllUserTotals;
 use App\Services\Admin\AppHealth;
 use App\Services\Admin\UserDirectory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
- * Only admins reach this: see the "can:use-admin-screen" middleware in routes/api.php. No reply here holds money data.
+ * Only admins reach this: see the "can:use-admin-screen" middleware in routes/api.php. No reply here holds money data
+ * of one person.
  */
 class AdminController extends Controller
 {
     public function health(AppHealth $health): JsonResponse
     {
         return $this->success($health->summary());
+    }
+
+    /** Spending of all users together, never of a few. */
+    public function totals(Request $request, AllUserTotals $totals): JsonResponse
+    {
+        $months = $request->validate(['months' => ['required', Rule::in([1, 3, 6, 12])]])['months'];
+
+        return $this->success($totals->show((int) $months));
     }
 
     public function users(Request $request, UserDirectory $directory): JsonResponse

@@ -45,6 +45,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::middleware('can:use-admin-screen')->prefix('admin')->group(function () {
         Route::get('health', [AdminController::class, 'health']);
         Route::get('users', [AdminController::class, 'users']);
+        Route::get('totals', [AdminController::class, 'totals']);
     });
 
     Route::get('banks', [BankController::class, 'index']);
