@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ImportController;
 use App\Http\Controllers\Api\ImportTransactionController;
 use App\Http\Controllers\Api\MerchantController;
+use App\Http\Controllers\Api\MonthController;
 use App\Http\Controllers\Api\RecurringController;
 use App\Http\Controllers\Api\RuleController;
 use App\Http\Controllers\Api\SettingController;
@@ -75,6 +76,13 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::post('recurring', [RecurringController::class, 'store']);
     Route::post('recurring/refresh', [RecurringController::class, 'refresh']);
     Route::patch('recurring/{item}', [RecurringController::class, 'update'])->can('manage', 'item');
+
+    Route::get('months', [MonthController::class, 'index']);
+    Route::prefix('months/{month}')->where(['month' => '20\d{2}-(0[1-9]|1[0-2])'])->group(function () {
+        Route::get('/', [MonthController::class, 'show']);
+        Route::post('close', [MonthController::class, 'close']);
+        Route::post('reopen', [MonthController::class, 'reopen']);
+    });
 
     Route::get('transactions', [TransactionController::class, 'index']);
     Route::patch('transactions', [TransactionController::class, 'updateMany']);
