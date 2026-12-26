@@ -83,4 +83,19 @@ class RuleTest extends TestCase
             }
         }
     }
+
+    public function test_changing_a_rule_or_turning_it_off(): void
+    {
+        $import = $this->import($this->sbiAccount($this->user), $this->aprilRows());
+        $rule = $this->rule('atmcash');
+
+        $this->patchJson("/api/rules/{$rule->id}", ['category_id' => $this->category('Travel')->id])->assertOk()->assertJsonPath('data.category.name', 'Travel');
+        $this->getJson("/api/imports/{$import->id}/transactions")->assertJsonPath('data.2.category.name', 'Travel');
+
+        $this->patchJson("/api/rules/{$rule->id}", ['value' => 'atmcash', 'is_active' => false])->assertOk()->assertJsonPath('data.is_active', false);
+        $this->getJson("/api/imports/{$import->id}/transactions")->assertJsonPath('data.2.category.name', 'Uncategorized');
+
+        $theirs = $this->rule('swiggy', $this->registeredUser());
+        $this->patchJson("/api/rules/{$theirs->id}", ['is_active' => false])->assertNotFound();
+    }
 }

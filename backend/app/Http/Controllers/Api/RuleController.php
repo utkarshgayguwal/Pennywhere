@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Rules\SaveRuleRequest;
 use App\Http\Resources\Rules\RuleResource;
+use App\Models\CategorizationRule;
 use App\Services\Categories\RuleService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,5 +25,10 @@ class RuleController extends Controller
     public function store(SaveRuleRequest $request): JsonResponse
     {
         return $this->created(new RuleResource($this->rules->create($request->user(), $request->validated())), 'Rule added.');
+    }
+
+    public function update(SaveRuleRequest $request, CategorizationRule $rule): JsonResponse
+    {
+        return $this->success(new RuleResource($this->rules->update($rule, $request->validated())), 'Rule saved.');
     }
 }

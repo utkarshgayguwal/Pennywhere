@@ -37,6 +37,17 @@ class RuleService
         });
     }
 
+    /** @param array<string, mixed> $data */
+    public function update(CategorizationRule $rule, array $data): CategorizationRule
+    {
+        DB::transaction(function () use ($rule, $data): void {
+            $rule->update($this->columns($data));
+            $this->previews->refresh($rule->user_id);
+        });
+
+        return $rule->load('ledgerAccount');
+    }
+
     /**
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
