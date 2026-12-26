@@ -105,6 +105,12 @@ function Accounts({ accounts }: { accounts: AccountCheck[] }) {
                   </Link>
                 </span>
               ))}
+              {account.only_in_records.map((entry, index) => (
+                <span key={index} className="block">
+                  You marked a transfer of {formatRupees(entry.amount.replace('-', ''))} on {dayName(entry.date)} that is not in this account’s statements:{' '}
+                  {entry.description}
+                </span>
+              ))}
             </td>
             <td className="py-3 pr-4 text-right tabular-nums">{formatRupees(account.ledger_balance)}</td>
             <td className="py-3 pr-4 text-right tabular-nums">{account.bank_balance === null ? 'No statement' : formatRupees(account.bank_balance)}</td>

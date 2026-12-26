@@ -137,6 +137,17 @@ class TransferTest extends TestCase
         $this->assertSame(['0.00', '0.00'], $this->differences('2026-05'));
     }
 
+    public function test_a_transfer_the_other_bank_does_not_show_is_named_in_the_month_check(): void
+    {
+        $this->confirmed($this->from, self::SENT);
+        $this->confirmed($this->to, ['01/04/2026', '01/04/2026', 'ATM CASH 1', '100.00', null, '700.00'], ['25/04/2026', '25/04/2026', 'ATM CASH 2', '100.00', null, '600.00']);
+        $this->mark($this->row($this->from), $this->to)->assertOk()->assertJsonPath('data.is_matched', false);
+
+        $check = collect($this->getJson('/api/months/2026-04')->json('data.accounts'))->firstWhere('id', $this->to->id);
+        $this->assertSame(['500.00', []], [$check['difference'], $check['gaps']]);
+        $this->assertSame(['2026-04-10', '500.00'], [$check['only_in_records'][0]['date'], $check['only_in_records'][0]['amount']]);
+    }
+
     public function test_it_can_be_taken_back(): void
     {
         $this->confirmed($this->from, self::SENT);

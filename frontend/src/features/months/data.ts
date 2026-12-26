@@ -17,6 +17,7 @@ export type AccountCheck = {
   difference: string | null
   last_row_date: string | null
   gaps: { after: string; before: string; amount: string }[]
+  only_in_records: { date: string; description: string; amount: string }[]
 }
 
 export type HistoryEntry = {

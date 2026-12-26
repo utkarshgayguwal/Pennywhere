@@ -2,12 +2,14 @@
 
 namespace App\Services\Reconciliation;
 
+use App\Enums\EntrySource;
 use App\Models\BankAccount;
 use App\Models\BankTransaction;
 use App\Models\JournalLine;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
 
 /**
@@ -23,7 +25,7 @@ class BankBalanceCheck
     /**
      * Accounts that had not started by that day are left out.
      *
-     * @return list<array{id: int, nickname: string, ledger_balance: string, bank_balance: ?string, on_the_way: string, difference: ?string, last_row_date: ?string, gaps: list<array{after: string, before: string, amount: string}>}>
+     * @return list<array{id: int, nickname: string, ledger_balance: string, bank_balance: ?string, on_the_way: string, difference: ?string, last_row_date: ?string, gaps: list<array{after: string, before: string, amount: string}>, only_in_records: list<array{date: string, description: string, amount: string}>}>
      */
     public function at(User $user, CarbonImmutable $day): array
     {
@@ -34,7 +36,7 @@ class BankBalanceCheck
             ->all();
     }
 
-    /** @return array{id: int, nickname: string, ledger_balance: string, bank_balance: ?string, on_the_way: string, difference: ?string, last_row_date: ?string, gaps: list<array{after: string, before: string, amount: string}>} */
+    /** @return array{id: int, nickname: string, ledger_balance: string, bank_balance: ?string, on_the_way: string, difference: ?string, last_row_date: ?string, gaps: list<array{after: string, before: string, amount: string}>, only_in_records: list<array{date: string, description: string, amount: string}>} */
     private function check(BankAccount $account, string $day): array
     {
         $ledger = $this->ledgerBalance($account, $day);
@@ -51,6 +53,7 @@ class BankBalanceCheck
             'difference' => $difference === null ? null : (string) $difference,
             'last_row_date' => $this->rows($account)->max('transaction_date'),
             'gaps' => $difference === null || $difference->isZero() ? [] : $this->gaps($account, $day),
+            'only_in_records' => $difference === null || $difference->isZero() ? [] : $this->onlyInRecords($account, $day),
         ];
     }
 
@@ -134,6 +137,30 @@ class BankBalanceCheck
         }
 
         return $gaps;
+    }
+
+    /**
+     * Transfers the user marked, whose row is not in this account's statements.
+     *
+     * @return list<array{date: string, description: string, amount: string}>
+     */
+    private function onlyInRecords(BankAccount $account, string $day): array
+    {
+        return JournalLine::where('ledger_account_id', $account->ledger_account_id)
+            ->whereHas('journalEntry', fn (EloquentBuilder $entry) => $entry
+                ->whereBetween('entry_date', [$account->opening_date->toDateString(), $day])
+                ->whereNot('source', EntrySource::OpeningBalance)
+                ->whereDoesntHave('bankTransactions', fn (EloquentBuilder $row) => $row->where('bank_account_id', $account->id)))
+            ->with('journalEntry')
+            ->get()
+            ->map(fn (JournalLine $line) => [
+                'date' => $line->journalEntry->entry_date->toDateString(),
+                'description' => $line->journalEntry->description,
+                'amount' => (string) $this->decimal($line->debit)->minus($line->credit),
+            ])
+            ->sortBy('date')
+            ->values()
+            ->all();
     }
 
     /** The bank's rows of this account that are in the ledger. */
