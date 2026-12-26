@@ -7,6 +7,7 @@ use App\Enums\WidgetSize;
 use App\Enums\WidgetType;
 use App\Models\Dashboard;
 use App\Models\User;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 class DashboardService
@@ -20,6 +21,24 @@ class DashboardService
 
             return $this->find($user) ?? $this->createStarter($user);
         });
+    }
+
+    /** @param array{date_range?: string, widgets?: list<array{type: string, size: string}>} $data */
+    public function update(User $user, array $data): Dashboard
+    {
+        $dashboard = $this->defaultFor($user);
+
+        DB::transaction(function () use ($dashboard, $data): void {
+            // Locked, so two quick changes can't mix their blocks.
+            Dashboard::whereKey($dashboard->id)->lockForUpdate()->first();
+            $dashboard->update(Arr::only($data, 'date_range'));
+
+            if (isset($data['widgets'])) {
+                $this->replaceWidgets($dashboard, $data['widgets']);
+            }
+        });
+
+        return $dashboard->load('widgets');
     }
 
     private function find(User $user): ?Dashboard

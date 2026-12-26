@@ -25,6 +25,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::patch('settings', [SettingController::class, 'update']);
 
     Route::get('dashboard', [DashboardController::class, 'show']);
+    Route::patch('dashboard', [DashboardController::class, 'update']);
 
     Route::get('banks', [BankController::class, 'index']);
 

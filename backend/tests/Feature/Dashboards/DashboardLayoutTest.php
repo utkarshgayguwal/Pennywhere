@@ -19,4 +19,28 @@ class DashboardLayoutTest extends TestCase
 
         $this->assertSame(1, Dashboard::count());
     }
+
+    public function test_blocks_can_be_moved_resized_and_removed(): void
+    {
+        $this->actingAs($this->registeredUser());
+        $widgets = [['type' => 'months', 'size' => 'large'], ['type' => 'spent', 'size' => 'medium']];
+
+        $this->patchJson('/api/dashboard', ['widgets' => $widgets])->assertOk()->assertJsonPath('data.widgets', $widgets);
+        $this->patchJson('/api/dashboard', ['date_range' => 'year'])->assertJsonPath('data.widgets', $widgets);
+        $this->getJson('/api/dashboard')->assertJsonPath('data.widgets', $widgets)->assertJsonPath('data.date_range', 'year');
+
+        $this->patchJson('/api/dashboard', ['widgets' => []])->assertOk()->assertJsonPath('data.widgets', []);
+
+        $this->actingAs($this->registeredUser())->getJson('/api/dashboard')->assertJsonCount(6, 'data.widgets');
+    }
+
+    public function test_a_wrong_layout_is_refused(): void
+    {
+        $this->actingAs($this->registeredUser());
+        $spent = ['type' => 'spent', 'size' => 'small'];
+
+        foreach ([['widgets' => [$spent, $spent]], ['widgets' => [['type' => 'weather', 'size' => 'small']]], ['widgets' => [['type' => 'spent', 'size' => 'huge']]], ['date_range' => 'week']] as $wrong) {
+            $this->patchJson('/api/dashboard', $wrong)->assertUnprocessable();
+        }
+    }
 }
