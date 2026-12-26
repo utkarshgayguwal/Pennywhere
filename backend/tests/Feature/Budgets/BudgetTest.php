@@ -129,6 +129,22 @@ class BudgetTest extends TestCase
         $this->assertSame('{}', json_encode($this->show('2026-04')->original['data']['usual']));
     }
 
+    public function test_the_dashboard_shows_the_five_closest_to_their_limit(): void
+    {
+        foreach (['Food', 'Home', 'Transport', 'Health', 'Travel', 'Education'] as $index => $category) {
+            $this->set($category, '1000', ['month' => '2026-05']);
+            $this->spend('2026-06-02', (string) (100 * ($index + 1)), $category);
+        }
+
+        // A year that is still running shows this month.
+        $data = $this->getJson('/api/dashboard/widgets/budgets?from=2026-01-01&to=2026-12-31')->assertOk()->json('data');
+        $this->assertSame(['2026-06', 6, '6000.00'], [$data['month'], $data['count'], $data['total']['limit']]);
+        $this->assertSame([60, 50, 40, 30, 20], array_column($data['items'], 'used_percent'));
+
+        $this->getJson('/api/dashboard/widgets/budgets?from=2026-04-01&to=2026-04-30')->assertJsonPath('data.count', 0);
+        $this->getJson('/api/dashboard/widgets/budgets?from=2026-08-01&to=2026-08-31')->assertOk()->assertJsonPath('data.month', '2026-08');
+    }
+
     public function test_wrong_input_and_other_peoples_categories_are_refused(): void
     {
         foreach ([['amount' => '0'], ['amount' => '1.234'], ['period' => 'week'], ['month' => '2026-07'], ['month' => '2026-13'], ['month' => null]] as $wrong) {
