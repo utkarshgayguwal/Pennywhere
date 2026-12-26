@@ -68,6 +68,17 @@ class CategoryService
         return $category;
     }
 
+    public function delete(LedgerAccount $category): void
+    {
+        $this->ensureNotSystem($category);
+
+        if ($category->children()->exists()) {
+            throw new ConflictException('Move or delete its sub-categories first, or archive it instead.');
+        }
+
+        $category->delete();
+    }
+
     private function ensureNotSystem(LedgerAccount $category): void
     {
         if ($category->is_system) {

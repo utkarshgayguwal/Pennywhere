@@ -10,6 +10,7 @@ use App\Models\LedgerAccount;
 use App\Services\Categories\CategoryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 /**
  * {category} is limited to category accounts in AppServiceProvider, and its owner is
@@ -47,5 +48,12 @@ class CategoryController extends Controller
     public function restore(LedgerAccount $category): JsonResponse
     {
         return $this->success(new CategoryResource($this->categories->restore($category)), 'Category restored.');
+    }
+
+    public function destroy(LedgerAccount $category): Response
+    {
+        $this->categories->delete($category);
+
+        return $this->noContent();
     }
 }

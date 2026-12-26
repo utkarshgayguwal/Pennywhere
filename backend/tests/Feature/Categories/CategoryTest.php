@@ -79,4 +79,30 @@ class CategoryTest extends TestCase
         $this->assertFalse($food->refresh()->isArchived());
         $this->assertTrue($this->category('Eating out')->isArchived());
     }
+
+    public function test_system_categories_can_be_renamed_but_not_removed(): void
+    {
+        $uncategorized = $this->category('Uncategorized');
+
+        $this->postJson("/api/categories/{$uncategorized->id}/archive")->assertConflict();
+        $this->deleteJson("/api/categories/{$uncategorized->id}")->assertConflict();
+        $this->patchJson("/api/categories/{$uncategorized->id}", ['name' => 'To sort'])->assertOk();
+    }
+
+    public function test_deleting(): void
+    {
+        $this->deleteJson("/api/categories/{$this->category('Food')->id}")->assertConflict();
+        $this->deleteJson("/api/categories/{$this->category('Travel')->id}")->assertNoContent();
+    }
+
+    public function test_accounts_that_are_not_categories_or_not_mine_cannot_be_reached(): void
+    {
+        $someoneElses = LedgerAccount::factory()->create();
+
+        foreach ([$this->category('Bank accounts'), $someoneElses] as $account) {
+            $this->patchJson("/api/categories/{$account->id}", ['name' => 'Changed'])->assertNotFound();
+            $this->postJson("/api/categories/{$account->id}/archive")->assertNotFound();
+            $this->deleteJson("/api/categories/{$account->id}")->assertNotFound();
+        }
+    }
 }
