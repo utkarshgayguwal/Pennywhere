@@ -81,6 +81,12 @@ class User extends Authenticatable
         return $this->hasMany(RecurringItem::class);
     }
 
+    /** @return HasMany<SavedView, $this> */
+    public function savedViews(): HasMany
+    {
+        return $this->hasMany(SavedView::class);
+    }
+
     /** @return HasMany<Tag, $this> */
     public function tags(): HasMany
     {

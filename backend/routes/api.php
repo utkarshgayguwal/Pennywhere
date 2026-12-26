@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\NetWorthController;
 use App\Http\Controllers\Api\RecurringController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\RuleController;
+use App\Http\Controllers\Api\SavedViewController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\SplitController;
 use App\Http\Controllers\Api\TagController;
@@ -102,6 +103,10 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('reports/money-flow', [ReportController::class, 'moneyFlow']);
     Route::get('reports/categories', [ReportController::class, 'categories']);
     Route::get('reports/categories/export', [ReportController::class, 'exportCategories']);
+
+    Route::get('saved-views', [SavedViewController::class, 'index']);
+    Route::post('saved-views', [SavedViewController::class, 'store']);
+    Route::delete('saved-views/{view}', [SavedViewController::class, 'destroy'])->can('manage', 'view');
 
     Route::get('net-worth', [NetWorthController::class, 'show']);
     Route::put('net-worth/accounts/{account}', [NetWorthController::class, 'setValue'])->can('manage', 'account');
