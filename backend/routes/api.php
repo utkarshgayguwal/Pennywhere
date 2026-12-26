@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ImportController;
 use App\Http\Controllers\Api\ImportTransactionController;
 use App\Http\Controllers\Api\MerchantController;
+use App\Http\Controllers\Api\RecurringController;
 use App\Http\Controllers\Api\RuleController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\TransactionController;
@@ -62,6 +63,9 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::patch('merchants/{merchant}', [MerchantController::class, 'update']);
         Route::post('merchants/{merchant}/merge', [MerchantController::class, 'merge']);
     });
+
+    Route::get('recurring', [RecurringController::class, 'index']);
+    Route::post('recurring/refresh', [RecurringController::class, 'refresh']);
 
     Route::get('transactions', [TransactionController::class, 'index']);
     Route::patch('transactions', [TransactionController::class, 'updateMany']);

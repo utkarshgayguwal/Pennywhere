@@ -19,6 +19,16 @@ class RecurringService
 {
     public function __construct(private readonly RecurringDetector $detector) {}
 
+    /** @return Collection<int, RecurringItem> the largest monthly cost first */
+    public function listFor(User $user): Collection
+    {
+        return $user->recurringItems()
+            ->with('merchant', 'payments')
+            ->get()
+            ->sort(fn (RecurringItem $a, RecurringItem $b) => $b->monthlyAmount()->compareTo($a->monthlyAmount()) ?: $a->id <=> $b->id)
+            ->values();
+    }
+
     /**
      * Adds new payments to the items they belong to, then looks for payments that have started to repeat.
      * What it finds waits for the user's answer.
@@ -31,6 +41,8 @@ class RecurringService
 
             $items = $user->recurringItems()->with('payments')->whereNot('status', RecurringStatus::Ended)->get()->groupBy('merchant_id');
 
+            $this->guessKindsAgain($user);
+
             foreach ($this->freePayments($user)->groupBy('merchant_id') as $merchantId => $payments) {
                 foreach ($items[$merchantId] ?? [] as $item) {
                     $payments = $this->attach($item, $payments);
@@ -39,6 +51,19 @@ class RecurringService
                 $this->suggest($user, $merchantId, $payments);
             }
         });
+    }
+
+    /** The user may have chosen a category since a suggestion was made. */
+    private function guessKindsAgain(User $user): void
+    {
+        $suggestions = $user->recurringItems()
+            ->where('status', RecurringStatus::Suggested)
+            ->with('payments.bankAccount', 'payments.journalEntry.lines.ledgerAccount')
+            ->get();
+
+        foreach ($suggestions as $item) {
+            $item->update(['kind' => RecurringKind::guess($item->lastPayment()->currentCategory())]);
+        }
     }
 
     /**
