@@ -112,6 +112,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::post('reopen', [MonthController::class, 'reopen']);
     });
 
+    Route::get('transactions/export', [TransactionController::class, 'export']);
     Route::get('transactions', [TransactionController::class, 'index']);
     Route::patch('transactions', [TransactionController::class, 'updateMany']);
     Route::patch('transactions/{transaction}', [TransactionController::class, 'update'])->can('manage', 'transaction');

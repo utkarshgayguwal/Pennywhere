@@ -5,7 +5,9 @@ namespace App\Filters\Transactions;
 use App\Enums\CategoryKind;
 use App\Enums\SystemAccount;
 use App\Models\LedgerAccount;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 /**
  * What the filters for bank rows and for entries added by hand share. A filter that is left out or empty is skipped.
@@ -40,6 +42,12 @@ abstract class ListFilter
     protected function hasCategory(): bool
     {
         return $this->value('category_id') || $this->value('kind') || $this->value('needs_review');
+    }
+
+    /** @return Collection<int, int>|null the categories the filters ask for, or null for all */
+    public function wantedAccountIds(User $user): ?Collection
+    {
+        return $this->hasCategory() ? LedgerAccount::where('user_id', $user->id)->tap($this->wantedAccounts(...))->pluck('id') : null;
     }
 
     /** @param Builder<LedgerAccount> $query */

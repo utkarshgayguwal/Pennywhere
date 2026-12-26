@@ -11,6 +11,7 @@ use App\Models\JournalEntry;
 use App\Models\User;
 use App\Services\Reconciliation\EntryMatcher;
 use Brick\Math\BigDecimal;
+use Generator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Query\Builder;
@@ -32,14 +33,7 @@ class TransactionService
      */
     public function listFor(User $user, array $filters): LengthAwarePaginator
     {
-        $sort = $filters['sort'] ?? '-date';
-        $order = str_starts_with($sort, '-') ? 'desc' : 'asc';
-
-        $page = $this->query($user, $filters)
-            ->orderBy(ltrim($sort, '-') === 'amount' ? 'amount' : 'day', $order)
-            ->orderBy('by_hand', $order)
-            ->orderBy('id', $order)
-            ->paginate(50);
+        $page = $this->sorted($user, $filters)->paginate(50);
 
         $ids = fn (int $byHand) => $page->getCollection()->where('by_hand', $byHand)->pluck('id');
         $rows = BankTransaction::with(self::RELATIONS)->findMany($ids(0))->keyBy('id');
@@ -49,6 +43,24 @@ class TransactionService
         $entries->each(fn (JournalEntry $entry) => $entry->setRelation('lookAlikes', $lookAlikes[$entry->id] ?? new Collection));
 
         return $page->through(fn (object $item) => $item->by_hand ? $entries[$item->id] : $rows[$item->id]);
+    }
+
+    /**
+     * The whole list without pages, for a file. Loaded in parts, so that a long one needs little memory.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return Generator<int, BankTransaction|JournalEntry>
+     */
+    public function allFor(User $user, array $filters): Generator
+    {
+        foreach ($this->sorted($user, $filters)->get(['id', 'by_hand'])->chunk(500) as $items) {
+            $rows = BankTransaction::with([...self::RELATIONS, 'journalEntry.lines.ledgerAccount.parent'])->findMany($items->where('by_hand', 0)->pluck('id'))->keyBy('id');
+            $entries = JournalEntry::with([...ManualEntryService::RELATIONS, 'lines.ledgerAccount.parent'])->findMany($items->where('by_hand', 1)->pluck('id'))->keyBy('id');
+
+            foreach ($items as $item) {
+                yield $item->by_hand ? $entries[$item->id] : $rows[$item->id];
+            }
+        }
     }
 
     /** @param array<string, mixed> $filters */
@@ -72,6 +84,18 @@ class TransactionService
         $total = fn (Direction $direction) => (string) BigDecimal::of($sums[$direction->value] ?? 0)->toScale(2);
 
         return ['money_in' => $total(Direction::In), 'money_out' => $total(Direction::Out)];
+    }
+
+    /** @param array<string, mixed> $filters */
+    private function sorted(User $user, array $filters): Builder
+    {
+        $sort = $filters['sort'] ?? '-date';
+        $order = str_starts_with($sort, '-') ? 'desc' : 'asc';
+
+        return $this->query($user, $filters)
+            ->orderBy(ltrim($sort, '-') === 'amount' ? 'amount' : 'day', $order)
+            ->orderBy('by_hand', $order)
+            ->orderBy('id', $order);
     }
 
     /**
