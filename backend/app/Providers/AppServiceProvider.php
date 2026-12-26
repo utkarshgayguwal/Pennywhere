@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Enums\Role;
 use App\Models\BankAccount;
 use App\Models\BankTransaction;
+use App\Models\JournalEntry;
 use App\Models\LedgerAccount;
 use App\Models\StatementImport;
 use App\Models\User;
@@ -28,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
         Relation::morphMap([
             'bank_account' => BankAccount::class,
             'bank_transaction' => BankTransaction::class,
+            'journal_entry' => JournalEntry::class,
             'ledger_account' => LedgerAccount::class,
             'statement_import' => StatementImport::class,
         ]);

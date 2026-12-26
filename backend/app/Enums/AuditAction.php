@@ -9,5 +9,8 @@ enum AuditAction: string
     case CategoryChanged = 'category_changed';
     case CategoriesMerged = 'categories_merged';
     case StatementAdded = 'statement_added';
+    case EntryAdded = 'entry_added';
+    case EntryChanged = 'entry_changed';
+    case EntryRemoved = 'entry_removed';
     case OpeningBalanceChanged = 'opening_balance_changed';
 }

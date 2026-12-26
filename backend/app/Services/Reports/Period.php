@@ -101,7 +101,7 @@ final readonly class Period
         return [$this->from->toDateString(), $this->to->toDateString()];
     }
 
-    private static function today(): CarbonImmutable
+    public static function today(): CarbonImmutable
     {
         return CarbonImmutable::parse(CarbonImmutable::now(self::TIMEZONE)->toDateString());
     }
