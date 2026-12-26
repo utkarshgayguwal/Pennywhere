@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\Auth\UserResource;
 use App\Services\Auth\RegistrationService;
@@ -19,5 +20,12 @@ class AuthController extends Controller
         $this->sessions->start($request, $user);
 
         return $this->created(new UserResource($user), 'Welcome!');
+    }
+
+    public function login(LoginRequest $request): JsonResponse
+    {
+        $user = $this->sessions->signIn($request, $request->safe(['email', 'password']), $request->boolean('remember'));
+
+        return $this->success(new UserResource($user), 'Signed in.');
     }
 }

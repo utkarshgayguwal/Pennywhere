@@ -33,6 +33,22 @@ class SignInTest extends TestCase
             ->assertJsonStructure(['message', 'errors' => ['name', 'email', 'password']]);
     }
 
+    public function test_wrong_password_is_refused_and_then_limited(): void
+    {
+        $user = $this->registeredUser();
+        $attempt = ['email' => $user->email, 'password' => 'wrong'];
+
+        foreach (range(1, 5) as $ignored) {
+            $this->postJson('/api/login', $attempt)->assertUnprocessable()->assertJsonStructure(['errors' => ['email']]);
+        }
+
+        $this->postJson('/api/login', $attempt)
+            ->assertTooManyRequests()
+            ->assertHeader('Retry-After')
+            ->assertJsonPath('success', false);
+        $this->assertGuest('web');
+    }
+
     public function test_unexpected_errors_hide_their_details(): void
     {
         config(['app.debug' => true]);
