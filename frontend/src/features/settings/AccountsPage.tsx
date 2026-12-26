@@ -4,6 +4,7 @@ import { Dialog } from '../../components/Dialog'
 import { SelectField, TextField } from '../../components/Field'
 import { ErrorMessage } from '../../components/Message'
 import { fieldError } from '../../lib/api'
+import { formatDate } from '../../lib/date'
 import { cleanAmount, formatRupees } from '../../lib/money'
 import { useBankAccounts, useBanks, useChange, type BankAccount } from './data'
 
@@ -48,7 +49,7 @@ export function AccountsPage() {
                   <td className="py-3 pr-4">{account.bank.name}</td>
                   <td className="py-3 pr-4 text-right tabular-nums">
                     {formatRupees(account.opening_balance)}
-                    {account.opening_date && <span className="block text-muted">on {account.opening_date.split('-').reverse().join('/')}</span>}
+                    {account.opening_date && <span className="block text-muted">on {formatDate(account.opening_date)}</span>}
                   </td>
                   <td className="py-3 text-right whitespace-nowrap">
                     <Button look="quiet" aria-label={`Edit ${account.nickname}`} onClick={() => setEditing(account)}>
