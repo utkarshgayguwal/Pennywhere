@@ -72,6 +72,7 @@ abstract class BaseStatementParser
             throw new StatementException('No transactions were found in this statement.');
         }
 
+        $found = array_map($this->separateReference(...), $found);
         $detailsRight = max(array_map(
             fn (array $row) => max([0, ...array_map(fn (Line $line) => $line->right(), $row['details'])]),
             $found,
@@ -135,7 +136,7 @@ abstract class BaseStatementParser
 
     /**
      * @param  list<Line>  $lines
-     * @return list<array{line: Line, dates: list<string>, out: ?string, in: ?string, balance: string, details: list<Line>}>
+     * @return list<array{line: Line, columns: AmountColumns, dates: list<string>, out: ?string, in: ?string, balance: string, details: list<Line>}>
      */
     private function pageRows(array $lines, AmountColumns $columns): array
     {
@@ -218,7 +219,7 @@ abstract class BaseStatementParser
         return [array_slice($between, 0, $split), array_slice($between, $split)];
     }
 
-    /** @return array{line: Line, dates: list<string>, datesRight: float, out: ?string, in: ?string, balance: string, details: list<Line>}|null */
+    /** @return array{line: Line, columns: AmountColumns, dates: list<string>, datesRight: float, out: ?string, in: ?string, balance: string, details: list<Line>}|null */
     private function startRow(Line $line, AmountColumns $columns): ?array
     {
         [$dates, $datesRight, $rest] = $this->leadingDates($line->words);
@@ -240,6 +241,7 @@ abstract class BaseStatementParser
 
         return [
             'line' => $line,
+            'columns' => $columns,
             'dates' => $dates,
             'datesRight' => $datesRight,
             ...$cells,
@@ -297,12 +299,42 @@ abstract class BaseStatementParser
             date: $row['dates'][0],
             postDate: $row['dates'][1] ?? null,
             narration: $narration,
-            reference: null,
+            reference: $row['reference'],
             upiNumber: $this->upiNumber(str_replace(' ', '', $narration)),
             direction: $out !== null ? Direction::Out : Direction::In,
             amount: $out ?? $in,
             balance: BigDecimal::of(str_replace(',', '', $row['balance'])),
         );
+    }
+
+    /**
+     * Moves the words of the reference column out of a row's description lines.
+     *
+     * @param  array<string, mixed>  $row
+     * @return array<string, mixed>
+     */
+    private function separateReference(array $row): array
+    {
+        $reference = '';
+        $details = [];
+
+        foreach ($row['details'] as $line) {
+            $words = [];
+
+            foreach ($line->words as $word) {
+                if ($row['columns']->isReference($word)) {
+                    $reference .= $word->text;
+                } else {
+                    $words[] = $word;
+                }
+            }
+
+            if ($words !== []) {
+                $details[] = new Line($words);
+            }
+        }
+
+        return [...$row, 'details' => $details, 'reference' => in_array($reference, ['', '-'], true) ? null : $reference];
     }
 
     private function amount(?string $text): ?BigDecimal

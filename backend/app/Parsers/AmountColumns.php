@@ -7,11 +7,19 @@ namespace App\Parsers;
  */
 final readonly class AmountColumns
 {
+    /** @param array{float, float}|null $reference */
     public function __construct(
         private float $amountsLeft,
         private float $out,
         private float $in,
+        private ?array $reference = null,
     ) {}
+
+    /** Whether a word sits under the heading of the reference column. */
+    public function isReference(Word $word): bool
+    {
+        return $this->reference !== null && $word->right > $this->reference[0] && $word->left < $this->reference[1];
+    }
 
     /** Words centred right of this are amounts, not part of the description. */
     public function amountsLeft(): float
