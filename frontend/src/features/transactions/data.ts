@@ -13,6 +13,7 @@ export type Transaction = {
   account: { id: number; nickname: string }
   page: number
   category: { id: number; name: string }
+  tags: { id: number; name: string }[]
   /** How a split payment is divided. Empty for any other, and its category is then the first part. */
   parts: { category: { id: number; name: string }; amount: string }[]
   is_transfer: boolean
@@ -34,6 +35,7 @@ export type Entry = {
   amount: string
   account: { id: number; nickname: string }
   category: { id: number; name: string }
+  tags: { id: number; name: string }[]
   /** Only a bank payment can turn up in a statement. */
   is_bank_payment: boolean
   look_alikes: { id: number; date: string; narration: string; account: string }[]
@@ -41,7 +43,7 @@ export type Entry = {
 
 /** The filters live in the address bar, so a filtered list can be linked to, bookmarked and gone back to. */
 export const filterNames = [
-  'search', 'from', 'to', 'account_id', 'category_id', 'merchant_id', 'kind', 'by_hand', 'transfers', 'needs_review', 'direction', 'min_amount', 'max_amount', 'sort', 'page',
+  'search', 'from', 'to', 'account_id', 'category_id', 'merchant_id', 'tag_id', 'kind', 'by_hand', 'transfers', 'needs_review', 'direction', 'min_amount', 'max_amount', 'sort', 'page',
 ] as const
 
 export type FilterName = (typeof filterNames)[number]
@@ -58,7 +60,7 @@ export function useTransactions(params: URLSearchParams) {
 
 /** Everything that adds up or lists what a transaction is filed under. */
 export function reload(client: QueryClient) {
-  for (const key of ['merchants', 'imports', 'recurring', 'dashboard', 'budgets', 'ledger', 'months']) client.invalidateQueries({ queryKey: [key] })
+  for (const key of ['merchants', 'imports', 'recurring', 'dashboard', 'budgets', 'tags', 'ledger', 'months']) client.invalidateQueries({ queryKey: [key] })
   return client.invalidateQueries({ queryKey: ['transactions'] })
 }
 

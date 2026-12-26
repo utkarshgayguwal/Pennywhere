@@ -5,6 +5,7 @@ import { cleanAmount } from '../../lib/money'
 import { CategoryOptions } from '../imports/CategoryPicker'
 import type { Choice } from '../imports/choices'
 import type { BankAccount } from '../settings/data'
+import type { Tag } from '../tags/data'
 import type { FilterName } from './data'
 
 type Props = {
@@ -13,12 +14,13 @@ type Props = {
   onClear: () => void
   accounts: BankAccount[]
   choices: Choice[]
+  tags: Tag[]
   merchantName?: string
 }
 
 const kindNames: Record<string, string> = { expense: 'Spending', income: 'Income', investment: 'Investments' }
 
-export function Filters({ params, onChange, onClear, accounts, choices, merchantName }: Props) {
+export function Filters({ params, onChange, onClear, accounts, choices, tags, merchantName }: Props) {
   const value = (name: FilterName) => params.get(name) ?? ''
   // Links from other screens can use these. They have no field of their own, so they show as a label that can be removed.
   const labels: { name: FilterName; text: string }[] = [
@@ -65,6 +67,16 @@ export function Filters({ params, onChange, onClear, accounts, choices, merchant
           <Typed label="Least ₹" inputMode="decimal" value={value('min_amount')} onSettled={(text) => onChange({ min_amount: amountOrNothing(text) })} />
           <Typed label="Most ₹" inputMode="decimal" value={value('max_amount')} onSettled={(text) => onChange({ max_amount: amountOrNothing(text) })} />
         </div>
+        {tags.length > 0 && (
+          <SelectField label="Tag" value={value('tag_id')} onChange={(event) => onChange({ tag_id: event.target.value })}>
+            <option value="">All</option>
+            {tags.map((tag) => (
+              <option key={tag.id} value={tag.id}>
+                {tag.name}
+              </option>
+            ))}
+          </SelectField>
+        )}
       </div>
       {isFiltered && (
         <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">

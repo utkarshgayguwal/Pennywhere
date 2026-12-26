@@ -4,12 +4,13 @@ import { Dialog } from '../../components/Dialog'
 import { ErrorMessage } from '../../components/Message'
 import { formatDate } from '../../lib/date'
 import { formatRupees } from '../../lib/money'
+import { TagLine } from '../tags/TagLine'
 import { useDeleteEntry, useMatch, type Entry } from './data'
 
 const quiet = 'text-muted underline underline-offset-4 hover:text-ink'
 
 /** An entry added by hand, as a row of the transaction list. */
-export function EntryRow({ entry, onEdit }: { entry: Entry; onEdit: () => void }) {
+export function EntryRow({ entry, onEdit, onTag }: { entry: Entry; onEdit: () => void; onTag: () => void }) {
   const match = useMatch()
   const [isDeleting, setIsDeleting] = useState(false)
 
@@ -21,7 +22,8 @@ export function EntryRow({ entry, onEdit }: { entry: Entry; onEdit: () => void }
         <span className="block font-medium">{entry.narration}</span>
         <span className="block text-muted">{entry.account.nickname}, added by hand</span>
         {entry.is_bank_payment && entry.look_alikes.length === 0 && <span className="block text-muted">Not in that account’s statements yet</span>}
-        <span className="flex gap-4">
+        <TagLine item={entry} onEdit={onTag} />
+        <span className="mt-1 flex gap-4">
           <button type="button" className={quiet} onClick={onEdit}>
             Edit
           </button>

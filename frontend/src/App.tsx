@@ -18,6 +18,7 @@ import { AccountsPage } from './features/settings/AccountsPage'
 import { CategoriesPage } from './features/settings/CategoriesPage'
 import { MerchantsPage } from './features/settings/MerchantsPage'
 import { RulesPage } from './features/settings/RulesPage'
+import { TagsPage } from './features/tags/TagsPage'
 import { TransactionsPage } from './features/transactions/TransactionsPage'
 
 export default function App() {
@@ -50,6 +51,7 @@ export default function App() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/recurring" element={<RecurringPage />} />
         <Route path="/budgets" element={<BudgetsPage />} />
+        <Route path="/tags" element={<TagsPage />} />
         <Route path="/ledger" element={<LedgerPage />} />
         <Route path="/ledger/:id" element={<LedgerAccountPage />} />
         <Route path="/months" element={<MonthsPage />} />

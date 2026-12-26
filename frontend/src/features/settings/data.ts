@@ -64,15 +64,16 @@ export const useRulePreview = () =>
     mutationFn: (rule: { value: string; operator: string }) => api<{ count: number; examples: string[] }>('POST', '/rules/preview', rule),
   })
 
-type List = 'bank-accounts' | 'categories' | 'merchants' | 'recurring' | 'rules'
+type List = 'bank-accounts' | 'categories' | 'merchants' | 'recurring' | 'rules' | 'tags'
 
 /** Other lists that show something from this one. A statement waiting for review follows all of them. */
 const alsoChanged: Record<List, string[]> = {
   'bank-accounts': [],
-  categories: ['merchants', 'rules', 'imports', 'transactions', 'dashboard', 'budgets'],
+  categories: ['merchants', 'rules', 'imports', 'transactions', 'dashboard', 'budgets', 'tags'],
   merchants: ['imports', 'transactions', 'recurring', 'dashboard'],
   recurring: ['transactions', 'dashboard'],
   rules: ['imports'],
+  tags: ['transactions'],
 }
 
 /** Sends one change to a list, then loads the list again. */

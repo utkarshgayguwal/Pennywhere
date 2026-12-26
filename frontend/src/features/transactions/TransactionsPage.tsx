@@ -11,6 +11,9 @@ import { useCategoryChoices } from '../imports/choices'
 import { RememberPrompt } from '../imports/RememberPrompt'
 import { frequencyNames } from '../recurring/data'
 import { useBankAccounts } from '../settings/data'
+import { useTags, type Tagging } from '../tags/data'
+import { TagDialog } from '../tags/TagDialog'
+import { TagLine } from '../tags/TagLine'
 import { useMatch, useRecategorize, useTransactions, useTransfer, type Entry, type FilterName, type Transaction } from './data'
 import { EntryDialog } from './EntryDialog'
 import { EntryRow } from './EntryRow'
@@ -24,6 +27,7 @@ export function TransactionsPage() {
   const transactions = useTransactions(params)
   const accounts = useBankAccounts()
   const choices = useCategoryChoices()
+  const tags = useTags()
   const change = useRecategorize()
   const [selected, setSelected] = useState<number[]>([])
   const [askingFor, setAskingFor] = useState<number | null>(null)
@@ -32,6 +36,7 @@ export function TransactionsPage() {
   const [moving, setMoving] = useState<Transaction | null>(null)
   const [splitting, setSplitting] = useState<Transaction | null>(null)
   const [entering, setEntering] = useState<Entry | 'new' | null>(null)
+  const [tagging, setTagging] = useState<Tagging | null>(null)
   const [repeating, setRepeating] = useState<Transaction | null>(null)
 
   function filter(changes: Partial<Record<FilterName, string>>) {
@@ -79,11 +84,12 @@ export function TransactionsPage() {
         }}
         accounts={accounts.data ?? []}
         choices={choices.data ?? []}
+        tags={tags.data ?? []}
         merchantName={merchantName}
       />
 
       <div className="mt-6">
-        <ErrorMessage error={transactions.error ?? choices.error ?? accounts.error ?? change.error ?? undoTransfer.error ?? undoMatch.error} />
+        <ErrorMessage error={transactions.error ?? choices.error ?? accounts.error ?? tags.error ?? change.error ?? undoTransfer.error ?? undoMatch.error} />
         {transactions.isPending && <p className="text-muted">Loading…</p>}
         {transactions.isSuccess && items.length === 0 && (
           <p>
@@ -127,6 +133,9 @@ export function TransactionsPage() {
                 <Button type="submit" disabled={change.isPending}>
                   Change category
                 </Button>
+                <Button look="secondary" onClick={() => setTagging(selected)}>
+                  Add tags
+                </Button>
                 <Button look="secondary" onClick={() => setSelected([])}>
                   Cancel
                 </Button>
@@ -158,7 +167,7 @@ export function TransactionsPage() {
               <tbody>
                 {items.map((item) =>
                   item.by_hand ? (
-                    <EntryRow key={`entry-${item.id}`} entry={item} onEdit={() => setEntering(item)} />
+                    <EntryRow key={`entry-${item.id}`} entry={item} onEdit={() => setEntering(item)} onTag={() => setTagging(item)} />
                   ) : (
                     <tr key={item.id} className="border-b border-line align-top">
                       <td className="py-3">
@@ -173,7 +182,12 @@ export function TransactionsPage() {
                         )}
                       </td>
                       <td className="py-3 pr-4 tabular-nums">{formatDate(item.date)}</td>
-                      <Description item={item} onRepeat={() => setRepeating(item)} onUnmatch={(entryId) => undoMatch.mutate({ entryId })} />
+                      <Description
+                        item={item}
+                        onRepeat={() => setRepeating(item)}
+                        onTag={() => setTagging(item)}
+                        onUnmatch={(entryId) => undoMatch.mutate({ entryId })}
+                      />
                       <td className="py-3 pr-4 text-right tabular-nums">
                         {item.direction === 'in' ? '+' : '−'}
                         {formatRupees(item.amount)}
@@ -229,6 +243,7 @@ export function TransactionsPage() {
       {entering && choices.data && accounts.data && (
         <EntryDialog entry={entering === 'new' ? null : entering} accounts={accounts.data} choices={choices.data} onClose={() => setEntering(null)} />
       )}
+      {tagging && <TagDialog target={tagging} onClose={() => setTagging(null)} onSaved={() => setSelected([])} />}
       {repeating && <RepeatDialog item={repeating} onClose={() => setRepeating(null)} />}
     </>
   )
@@ -255,7 +270,9 @@ function Parts({ item, onChange }: { item: Transaction; onChange: () => void }) 
   )
 }
 
-function Description({ item, onRepeat, onUnmatch }: { item: Transaction; onRepeat: () => void; onUnmatch: (entryId: number) => void }) {
+type DescriptionProps = { item: Transaction; onRepeat: () => void; onTag: () => void; onUnmatch: (entryId: number) => void }
+
+function Description({ item, onRepeat, onTag, onUnmatch }: DescriptionProps) {
   return (
     <td className="py-3 pr-4 break-words">
       {item.merchant && (
@@ -286,6 +303,7 @@ function Description({ item, onRepeat, onUnmatch }: { item: Transaction; onRepea
           </button>
         )
       )}
+      <TagLine item={item} onEdit={onTag} />
     </td>
   )
 }

@@ -11,6 +11,7 @@ const screens = [
   { to: '/transactions', label: 'Transactions' },
   { to: '/recurring', label: 'Recurring' },
   { to: '/budgets', label: 'Budgets' },
+  { to: '/tags', label: 'Tags' },
   { to: '/ledger', label: 'Ledger' },
   { to: '/months', label: 'Month close' },
   { to: '/settings/accounts', label: 'Bank accounts' },
