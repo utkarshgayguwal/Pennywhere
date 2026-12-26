@@ -9,6 +9,7 @@ use App\Models\BankAccount;
 use App\Services\Accounts\BankAccountService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 /**
  * Ownership of {bankAccount} is checked by the "can:manage" middleware in routes/api.php.
@@ -34,5 +35,12 @@ class BankAccountController extends Controller
         $account = $this->accounts->update($bankAccount, $request->validated());
 
         return $this->success(new BankAccountResource($account), 'Account saved.');
+    }
+
+    public function destroy(BankAccount $bankAccount): Response
+    {
+        $this->accounts->delete($bankAccount);
+
+        return $this->noContent();
     }
 }

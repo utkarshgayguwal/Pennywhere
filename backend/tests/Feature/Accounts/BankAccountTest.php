@@ -64,6 +64,28 @@ class BankAccountTest extends TestCase
         $this->assertSame('Main', $account->ledgerAccount()->sole()->name);
     }
 
+    public function test_deleting_removes_the_ledger_account_too(): void
+    {
+        $user = $this->registeredUser();
+        $account = BankAccount::factory()->for($user)->create();
+
+        $this->actingAs($user)->deleteJson("/api/bank-accounts/{$account->id}")->assertNoContent();
+
+        $this->assertModelMissing($account);
+        $this->assertDatabaseMissing('ledger_accounts', ['id' => $account->ledger_account_id]);
+    }
+
+    public function test_other_users_accounts_look_like_they_do_not_exist(): void
+    {
+        $account = BankAccount::factory()->create();
+        $this->actingAs($this->registeredUser());
+
+        $this->getJson('/api/bank-accounts')->assertOk()->assertJsonPath('data', []);
+        $this->patchJson("/api/bank-accounts/{$account->id}", ['nickname' => 'Mine'])->assertNotFound();
+        $this->deleteJson("/api/bank-accounts/{$account->id}")->assertNotFound();
+        $this->assertModelExists($account);
+    }
+
     public function test_an_admin_cannot_touch_another_users_account(): void
     {
         $account = BankAccount::factory()->create();

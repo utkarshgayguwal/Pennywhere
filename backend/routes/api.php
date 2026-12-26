@@ -23,5 +23,6 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::post('bank-accounts', [BankAccountController::class, 'store']);
     Route::middleware('can:manage,bankAccount')->group(function () {
         Route::patch('bank-accounts/{bankAccount}', [BankAccountController::class, 'update']);
+        Route::delete('bank-accounts/{bankAccount}', [BankAccountController::class, 'destroy']);
     });
 });

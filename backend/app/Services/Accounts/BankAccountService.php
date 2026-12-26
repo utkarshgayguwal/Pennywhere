@@ -49,4 +49,13 @@ class BankAccountService
             return $account->load('bank');
         });
     }
+
+    public function delete(BankAccount $account): void
+    {
+        DB::transaction(function () use ($account): void {
+            $ledgerAccount = $account->ledgerAccount;
+            $account->delete();
+            $ledgerAccount->delete();
+        });
+    }
 }
