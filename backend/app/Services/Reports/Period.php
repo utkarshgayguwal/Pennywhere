@@ -19,6 +19,30 @@ final readonly class Period
         return new self(CarbonImmutable::parse($from), CarbonImmutable::parse($to));
     }
 
+    /** One calendar month, such as "2026-04". */
+    public static function month(string $month): self
+    {
+        $first = CarbonImmutable::parse("{$month}-01");
+
+        return new self($first, $first->endOfMonth()->startOfDay());
+    }
+
+    public static function until(string $from): self
+    {
+        return new self(CarbonImmutable::parse($from), self::today());
+    }
+
+    public function hasEnded(): bool
+    {
+        return $this->to < self::today();
+    }
+
+    /** Such as "April 2026". For a single month. */
+    public function name(): string
+    {
+        return $this->from->format('F Y');
+    }
+
     /**
      * What to compare with. Whole months are compared with the same number of months before, anything
      * else with the same number of days. While a period is still running, only as much of the one before
