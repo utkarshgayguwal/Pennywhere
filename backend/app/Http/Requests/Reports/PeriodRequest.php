@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Requests\Dashboards;
+namespace App\Http\Requests\Reports;
 
 use App\Services\Reports\Period;
 use Illuminate\Foundation\Http\FormRequest;
 
-class ShowWidgetRequest extends FormRequest
+class PeriodRequest extends FormRequest
 {
     /** @return array<string, mixed> */
     public function rules(): array

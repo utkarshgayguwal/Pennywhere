@@ -129,4 +129,15 @@ class RecurringTest extends TestCase
         $this->assertSame([$item->id], RecurringItem::where('status', RecurringStatus::Active)->pluck('id')->all());
         $this->assertSame(1, RecurringItem::count());
     }
+
+    public function test_the_calendar_shows_what_was_paid_and_what_is_due(): void
+    {
+        $this->item('Films', 'Subscriptions', '199.00', ['2026-04-10', '2026-05-10']);
+        $this->item('Dull', 'Subscriptions', '50.00', ['2026-04-11', '2026-05-11'], RecurringStatus::Dismissed);
+
+        $this->getJson('/api/recurring/calendar?from=2026-05-01&to=2026-06-30')->assertOk()->assertJson(['data' => [
+            ['name' => 'Films', 'date' => '2026-05-10', 'amount' => '199.00', 'is_paid' => true],
+            ['name' => 'Films', 'date' => '2026-06-10', 'amount' => '199.00', 'is_paid' => false],
+        ]])->assertJsonCount(2, 'data');
+    }
 }

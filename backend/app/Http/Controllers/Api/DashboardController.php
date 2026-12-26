@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\WidgetType;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Dashboards\ShowWidgetRequest;
 use App\Http\Requests\Dashboards\UpdateDashboardRequest;
+use App\Http\Requests\Reports\PeriodRequest;
 use App\Http\Resources\Dashboards\DashboardResource;
 use App\Services\Dashboards\DashboardService;
 use App\Widgets\Widget;
@@ -22,7 +22,7 @@ class DashboardController extends Controller
     }
 
     /** What one kind of block shows for a period. */
-    public function widget(ShowWidgetRequest $request, WidgetType $type): JsonResponse
+    public function widget(PeriodRequest $request, WidgetType $type): JsonResponse
     {
         /** @var Widget $widget */
         $widget = app($type->widget());

@@ -49,6 +49,30 @@ class RecurringSchedule
         return $due;
     }
 
+    /** @return list<array{item_id: int, name: string, date: string, amount: string, is_paid: bool}> */
+    public function calendar(User $user, Period $period): array
+    {
+        $items = $this->activeItems($user);
+        $entry = fn (RecurringItem $item, CarbonImmutable $date, string $amount, bool $isPaid) => [
+            'item_id' => $item->id, 'name' => $item->merchant->name, 'date' => $date->toDateString(), 'amount' => $amount, 'is_paid' => $isPaid,
+        ];
+        $entries = array_map(fn (array $due) => $entry($due['item'], $due['date'], (string) $due['amount'], false), $this->due($items, $period));
+
+        foreach ($items as $item) {
+            foreach ($item->payments as $payment) {
+                $date = $payment->transaction_date->toImmutable();
+
+                if ($date >= $period->from && $date <= $period->to) {
+                    $entries[] = $entry($item, $date, $payment->amount, true);
+                }
+            }
+        }
+
+        usort($entries, fn (array $a, array $b) => [$a['date'], $a['item_id']] <=> [$b['date'], $b['item_id']]);
+
+        return $entries;
+    }
+
     public function nextDate(RecurringItem $item): CarbonImmutable
     {
         return $item->dueDate($this->firstOpen($item));

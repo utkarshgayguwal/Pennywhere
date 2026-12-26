@@ -7,9 +7,11 @@ use App\Enums\RecurringKind;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Recurring\StoreRecurringItemRequest;
 use App\Http\Requests\Recurring\UpdateRecurringItemRequest;
+use App\Http\Requests\Reports\PeriodRequest;
 use App\Http\Resources\Recurring\RecurringItemResource;
 use App\Models\RecurringItem;
 use App\Models\User;
+use App\Services\Recurring\RecurringSchedule;
 use App\Services\Recurring\RecurringService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -32,6 +34,12 @@ class RecurringController extends Controller
         $this->recurring->refresh($request->user());
 
         return $this->list($request->user());
+    }
+
+    /** What was paid and what is still due within a period, by date. */
+    public function calendar(PeriodRequest $request, RecurringSchedule $schedule): JsonResponse
+    {
+        return $this->success($schedule->calendar($request->user(), $request->period()));
     }
 
     /** Starts from a payment the user knows will repeat, even when the app has seen it only once. */
