@@ -37,5 +37,6 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::delete('categories/{category}', [CategoryController::class, 'destroy']);
     });
 
+    Route::get('imports', [ImportController::class, 'index']);
     Route::post('imports', [ImportController::class, 'store']);
 });

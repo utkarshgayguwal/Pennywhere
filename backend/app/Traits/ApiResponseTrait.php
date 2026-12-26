@@ -2,7 +2,10 @@
 
 namespace App\Traits;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
 
 /**
@@ -14,6 +17,22 @@ trait ApiResponseTrait
     protected function success(mixed $data = null, string $message = 'OK', ?array $meta = null): JsonResponse
     {
         return $this->respond(200, $message, data: $data, meta: $meta);
+    }
+
+    /**
+     * A page of a list, with its paging details in meta.
+     *
+     * @param  LengthAwarePaginator<int, Model>  $page
+     * @param  class-string<JsonResource>  $resource
+     */
+    protected function paginated(LengthAwarePaginator $page, string $resource): JsonResponse
+    {
+        return $this->success($resource::collection($page->items()), meta: [
+            'current_page' => $page->currentPage(),
+            'last_page' => $page->lastPage(),
+            'per_page' => $page->perPage(),
+            'total' => $page->total(),
+        ]);
     }
 
     protected function created(mixed $data = null, string $message = 'Created.'): JsonResponse

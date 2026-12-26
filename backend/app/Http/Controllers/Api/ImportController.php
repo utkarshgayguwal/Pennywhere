@@ -7,6 +7,7 @@ use App\Http\Requests\Imports\StoreImportRequest;
 use App\Http\Resources\Imports\ImportResource;
 use App\Services\Imports\StatementImportService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 /**
  * Ownership of {import} is checked by the "can:manage" middleware in routes/api.php.
@@ -14,6 +15,13 @@ use Illuminate\Http\JsonResponse;
 class ImportController extends Controller
 {
     public function __construct(private readonly StatementImportService $imports) {}
+
+    public function index(Request $request): JsonResponse
+    {
+        $page = $request->user()->statementImports()->with('bankAccount')->latest('id')->paginate(20);
+
+        return $this->paginated($page, ImportResource::class);
+    }
 
     public function store(StoreImportRequest $request): JsonResponse
     {
