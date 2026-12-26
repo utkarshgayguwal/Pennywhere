@@ -4,10 +4,16 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Transactions\ListTransactionsRequest;
+use App\Http\Requests\Transactions\UpdateTransactionRequest;
 use App\Http\Resources\Transactions\TransactionResource;
+use App\Models\BankTransaction;
+use App\Services\Transactions\RecategorizeService;
 use App\Services\Transactions\TransactionService;
 use Illuminate\Http\JsonResponse;
 
+/**
+ * Ownership of {transaction} is checked by the "can:manage" middleware in routes/api.php.
+ */
 class TransactionController extends Controller
 {
     public function __construct(private readonly TransactionService $transactions) {}
@@ -21,5 +27,12 @@ class TransactionController extends Controller
             TransactionResource::class,
             $this->transactions->totalsFor($request->user(), $filters),
         );
+    }
+
+    public function update(UpdateTransactionRequest $request, BankTransaction $transaction, RecategorizeService $categories): JsonResponse
+    {
+        $categories->change($transaction, $request->integer('category_id'), $request->boolean('remember'));
+
+        return $this->success(new TransactionResource($transaction->load(TransactionService::RELATIONS)), 'Category saved.');
     }
 }
