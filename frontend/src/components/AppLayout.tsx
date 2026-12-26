@@ -10,6 +10,7 @@ const screens = [
   { to: '/imports', label: 'Import' },
   { to: '/transactions', label: 'Transactions' },
   { to: '/recurring', label: 'Recurring' },
+  { to: '/ledger', label: 'Ledger' },
   { to: '/months', label: 'Month close' },
   { to: '/settings/accounts', label: 'Bank accounts' },
   { to: '/settings/categories', label: 'Categories' },

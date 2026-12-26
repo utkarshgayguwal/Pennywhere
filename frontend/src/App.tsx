@@ -9,6 +9,8 @@ import { DashboardPage } from './features/dashboard/DashboardPage'
 import { RecurringPage } from './features/recurring/RecurringPage'
 import { ImportPage } from './features/imports/ImportPage'
 import { ImportsPage } from './features/imports/ImportsPage'
+import { LedgerAccountPage } from './features/ledger/LedgerAccountPage'
+import { LedgerPage } from './features/ledger/LedgerPage'
 import { MonthPage } from './features/months/MonthPage'
 import { MonthsPage } from './features/months/MonthsPage'
 import { AccountsPage } from './features/settings/AccountsPage'
@@ -46,6 +48,8 @@ export default function App() {
       <Route element={<AppLayout user={user.data} />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/recurring" element={<RecurringPage />} />
+        <Route path="/ledger" element={<LedgerPage />} />
+        <Route path="/ledger/:id" element={<LedgerAccountPage />} />
         <Route path="/months" element={<MonthsPage />} />
         <Route path="/months/:month" element={<MonthPage />} />
         <Route path="/imports" element={<ImportsPage />} />
