@@ -80,4 +80,27 @@ class RecurringWidgetTest extends TestCase
             ],
         ]]);
     }
+
+    public function test_the_money_story_compares_with_the_same_days_before(): void
+    {
+        $this->pay($this->account, 'Cafe', 'Groceries', '100.00', ['2026-05-10', '2026-05-11']);
+        $this->pay($this->account, 'Bus', 'Travel', '900.00', ['2026-05-12']);
+
+        $this->getJson('/api/dashboard/widgets/money_story?'.self::JUNE)->assertOk()->assertJson(['data' => [
+            'spent' => '700.00',
+            'earned' => '20000.00',
+            'kept' => '19300.00',
+            'comparison' => [
+                'from' => '2026-05-01',
+                'to' => '2026-05-15',
+                'change' => '-400.00',
+                'grew' => ['name' => 'Food', 'amount' => '700.00', 'change' => '500.00'],
+                'fell' => ['name' => 'Travel', 'amount' => '0.00', 'change' => '900.00'],
+            ],
+            'largest_payment' => ['name' => 'Cafe', 'date' => '2026-06-10', 'amount' => '700.00'],
+        ]]);
+        $this->getJson('/api/dashboard/widgets/money_story?from=2025-01-01&to=2025-01-31')
+            ->assertJsonPath('data.comparison', null)
+            ->assertJsonPath('data.largest_payment', null);
+    }
 }

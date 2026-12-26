@@ -58,6 +58,17 @@ class LedgerTotals
             ->all();
     }
 
+    /** @return array<int, BigDecimal> top-level spending category id => total with its sub-categories */
+    public function byTopCategory(User $user, Period $period): array
+    {
+        return $this->lines($user, $period, CategoryKind::Expense)
+            ->selectRaw('COALESCE(ledger_accounts.parent_id, ledger_accounts.id) AS id, SUM(journal_lines.debit) AS debit, SUM(journal_lines.credit) AS credit')
+            ->groupByRaw('COALESCE(ledger_accounts.parent_id, ledger_accounts.id)')
+            ->get()
+            ->mapWithKeys(fn (object $row) => [$row->id => $this->net(CategoryKind::Expense, $row->debit, $row->credit)])
+            ->all();
+    }
+
     private function lines(User $user, Period $period, CategoryKind $kind): Builder
     {
         return JournalLine::query()
