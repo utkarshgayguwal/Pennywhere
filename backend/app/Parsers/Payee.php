@@ -19,8 +19,22 @@ final readonly class Payee
     {
         $id = strtolower($upiId);
         $kind = preg_match(self::SHOP, $id) === 1 ? MerchantKind::Shop : MerchantKind::Person;
-        $key = $name === null ? $id : strtolower(preg_replace('/\s+/', '', $name)).'|'.$id;
+        $sameOwner = self::sameOwner($id);
+        $key = $sameOwner ?? ($name === null ? $id : strtolower(preg_replace('/\s+/', '', $name)).'|'.$id);
 
         return new self($name ?? $id, $key, $kind);
+    }
+
+    /**
+     * What a person's different UPI IDs have in common: their phone number, or the email name that
+     * Google Pay puts in all of their @ok... IDs, with "-1", "-2" and so on behind it.
+     */
+    private static function sameOwner(string $id): ?string
+    {
+        return match (1) {
+            preg_match('/^(?:91)?([6-9]\d{9})(?:-\d+)?@/', $id, $match) => $match[1],
+            preg_match('/^(.+?)(?:-\d+)?@ok(?:axis|sbi|icici|hdfcbank)$/', $id, $match) => $match[1].'@ok',
+            default => null,
+        };
     }
 }
