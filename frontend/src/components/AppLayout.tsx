@@ -8,7 +8,9 @@ import { Button } from './Button'
 import { ErrorMessage } from './Message'
 
 // Each screen joins this list when it is built.
-const screens: { to: string; label: string }[] = []
+const screens = [
+  { to: '/settings/accounts', label: 'Bank accounts' },
+]
 
 function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(currentTheme)
