@@ -37,6 +37,7 @@ Both ways can share one account, so the same money is never counted twice:
 
 ## Rules worth knowing
 
+- The dashboard has a Goals block with the five goals that end soonest, and reached ones last. It is always as of today, whatever period you choose there.
 - What an account holds comes from [net worth](net-worth.md). So a value you type for your fund counts here too, and a rise in its price counts as added.
 - Only one goal for each account can count everything in it.
 - What you set aside stays the same when you spend from the account. If your goals have more set aside than there is, the screen says so.
@@ -52,6 +53,7 @@ Both ways can share one account, so the same money is never counted twice:
 | Progress, pace and setting aside | `backend/app/Services/Goals/GoalService.php` |
 | What each account held on a day | `assetsOn()` in `backend/app/Services/NetWorth/NetWorthService.php` |
 | Screen and dialogs | `frontend/src/features/goals/` |
+| Dashboard block | `backend/app/Widgets/GoalsWidget.php` and `frontend/src/widgets/GoalsWidget.tsx` |
 | Tables | `goals` (the plan) and `goal_savings` (what was set aside, by day) |
 
 ## Questions you may be asked

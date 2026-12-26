@@ -107,6 +107,7 @@ The starter dashboard has ten blocks. Each can be moved, resized or removed.
 | Fixed monthly outflow | SIPs, EMIs, recharges, subscriptions, and what is due next |
 | Needs review | Uncategorized total and suggested matches |
 | Budgets | The five limits closest to being used up |
+| Goals | The five goals that end soonest, as of today |
 | Money story | What changed, in a few plain sentences |
 
 Later you can keep several dashboards, such as “My month” and “Accountant”, and each remembers its own blocks and date range. Most new blocks need no new screen: pick a measure, a grouping, filters and a chart type.
