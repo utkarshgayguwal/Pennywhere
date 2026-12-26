@@ -66,4 +66,17 @@ class CategoryTest extends TestCase
         $this->patchJson("/api/categories/{$food->id}", ['parent_id' => $this->category('Home')->id])->assertUnprocessable();
         $this->patchJson("/api/categories/{$food->id}", ['parent_id' => $food->id])->assertUnprocessable();
     }
+
+    public function test_archiving_includes_sub_categories_and_restoring_brings_back_the_parent(): void
+    {
+        $food = $this->category('Food');
+        $groceries = $this->category('Groceries');
+
+        $this->postJson("/api/categories/{$food->id}/archive")->assertOk()->assertJsonPath('data.is_archived', true);
+        $this->assertTrue($groceries->refresh()->isArchived());
+
+        $this->postJson("/api/categories/{$groceries->id}/restore")->assertOk();
+        $this->assertFalse($food->refresh()->isArchived());
+        $this->assertTrue($this->category('Eating out')->isArchived());
+    }
 }

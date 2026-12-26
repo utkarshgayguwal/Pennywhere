@@ -38,4 +38,14 @@ class CategoryController extends Controller
             'Category saved.',
         );
     }
+
+    public function archive(LedgerAccount $category): JsonResponse
+    {
+        return $this->success(new CategoryResource($this->categories->archive($category)), 'Category archived.');
+    }
+
+    public function restore(LedgerAccount $category): JsonResponse
+    {
+        return $this->success(new CategoryResource($this->categories->restore($category)), 'Category restored.');
+    }
 }

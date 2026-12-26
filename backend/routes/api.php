@@ -31,5 +31,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::post('categories', [CategoryController::class, 'store']);
     Route::middleware('can:manage,category')->group(function () {
         Route::patch('categories/{category}', [CategoryController::class, 'update']);
+        Route::post('categories/{category}/archive', [CategoryController::class, 'archive']);
+        Route::post('categories/{category}/restore', [CategoryController::class, 'restore']);
     });
 });

@@ -3,9 +3,11 @@
 namespace App\Services\Categories;
 
 use App\Enums\CategoryKind;
+use App\Exceptions\ConflictException;
 use App\Models\LedgerAccount;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 class CategoryService
 {
@@ -36,5 +38,40 @@ class CategoryService
         $category->update($data);
 
         return $category;
+    }
+
+    /**
+     * Hides a category, and its sub-categories, from pickers. Old records keep it.
+     */
+    public function archive(LedgerAccount $category): LedgerAccount
+    {
+        $this->ensureNotSystem($category);
+
+        DB::transaction(function () use ($category): void {
+            $category->update(['archived_at' => now()]);
+            $category->children()->whereNull('archived_at')->update(['archived_at' => now()]);
+        });
+
+        return $category;
+    }
+
+    /**
+     * Brings back a category, and the parent it sits under.
+     */
+    public function restore(LedgerAccount $category): LedgerAccount
+    {
+        DB::transaction(function () use ($category): void {
+            $category->update(['archived_at' => null]);
+            $category->parent?->update(['archived_at' => null]);
+        });
+
+        return $category;
+    }
+
+    private function ensureNotSystem(LedgerAccount $category): void
+    {
+        if ($category->is_system) {
+            throw new ConflictException("The app needs “{$category->name}”, so it can only be renamed or recoloured.");
+        }
     }
 }
