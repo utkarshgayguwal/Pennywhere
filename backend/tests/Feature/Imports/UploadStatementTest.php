@@ -5,12 +5,14 @@ namespace Tests\Feature\Imports;
 use App\Enums\CategorySource;
 use App\Enums\ImportStatus;
 use App\Jobs\ProcessStatementJob;
+use App\Models\Bank;
 use App\Models\BankAccount;
 use App\Models\BankTransaction;
 use App\Models\StatementImport;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\ImportsStatements;
 use Tests\Support\StatementPdf;
 use Tests\TestCase;
@@ -107,6 +109,26 @@ class UploadStatementTest extends TestCase
         $account->update(['account_number' => '00000012345']);
         $this->assertSame(ImportStatus::Ready, $this->import($account, $this->aprilRows())->status);
         $this->assertSame(1, StatementImport::count());
+    }
+
+    #[TestWith(['9000008934'])]
+    #[TestWith(['XXXXXX8934'])]
+    #[TestWith(['******8934'])]
+    public function test_an_airtel_statement_is_matched_to_its_account(string $printed): void
+    {
+        $account = BankAccount::factory()->for($this->registeredUser())->create([
+            'bank_id' => Bank::where('parser_key', 'airtel')->sole()->id,
+            'account_number' => '9000004234',
+        ]);
+        $pdf = StatementPdf::airtel([['01-04-2026', 'PAYMENT RECEIVED', 'TXN1', null, '50.00', '50.00']], $printed);
+
+        $this->upload($account, $pdf)->assertAccepted();
+        $this->assertSame('This statement is for an account ending in 8934, not 4234.', StatementImport::sole()->error_message);
+
+        $account->update(['account_number' => '9000008934']);
+        $this->upload($account, $pdf)->assertAccepted();
+        $this->assertSame(ImportStatus::Ready, StatementImport::sole()->status);
+        $this->assertSame('TXN1', BankTransaction::sole()->reference);
     }
 
     public function test_a_discarded_import_is_skipped_by_its_job(): void

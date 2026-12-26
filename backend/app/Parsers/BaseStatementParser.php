@@ -363,11 +363,15 @@ abstract class BaseStatementParser
         return $text;
     }
 
-    /** @param list<Word> $words */
+    /**
+     * The account number as printed, which can be partly hidden, such as XXXXXX0001.
+     *
+     * @param  list<Word>  $words
+     */
     private function accountNumber(array $words): ?string
     {
         $text = implode(' ', array_column(array_slice($words, 0, 300), 'text'));
 
-        return preg_match('/Account\s*(?:Number|No\.?)\s*:?\s*(\d{9,18})\b/i', $text, $match) ? $match[1] : null;
+        return preg_match('/Account\s*(?:Number|No\.?)\s*:?\s*([\dX*]{5,14}\d{4})\b/i', $text, $match) ? $match[1] : null;
     }
 }

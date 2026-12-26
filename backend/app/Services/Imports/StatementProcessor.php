@@ -105,13 +105,18 @@ class StatementProcessor
 
     private function ensureSameAccount(BankAccount $account, ParsedStatement $statement): void
     {
-        if ($account->account_number === null || $statement->accountNumber === null) {
+        $printed = $statement->accountNumber;
+
+        if ($account->account_number === null || $printed === null) {
             return;
         }
 
-        if (ltrim($account->account_number, '0') !== ltrim($statement->accountNumber, '0')) {
-            $lastFour = substr($statement->accountNumber, -4);
+        $lastFour = substr($printed, -4);
+        $isSame = ctype_digit($printed)
+            ? ltrim($account->account_number, '0') === ltrim($printed, '0')
+            : $account->last_four === $lastFour;
 
+        if (! $isSame) {
             throw new StatementException("This statement is for an account ending in {$lastFour}, not {$account->last_four}.");
         }
     }
