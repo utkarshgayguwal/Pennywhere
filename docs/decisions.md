@@ -1,0 +1,51 @@
+# Decisions and reasons
+
+What Utkarsh decided or approved up to 26 December 2026. Later decisions win; add new ones here with a date.
+
+## Why this app exists
+
+After a month or six months, Utkarsh can't remember where the money went, and similar apps are paid. The app imports monthly or quarterly bank statement PDFs, sorts transactions into categories, shows fixed monthly outflow, and reconciles with the bank. It is for Utkarsh's own use first, but structured well enough to help staff accountants and general ledger accountants.
+
+## Decided
+
+| Topic | Decision | Reason |
+| --- | --- | --- |
+| Backend | Laravel 13, PHP 8.3 or newer | Laravel 12's security fixes end on 24 February 2027; 13 is covered until 17 March 2028 |
+| Frontend | React, Vite, Tailwind; desktop first | Utkarsh's choice |
+| Database | MySQL | Utkarsh's choice |
+| Code layout | Laravel layers, grouped by topic inside each layer | Utkarsh wants validation, filters, responses and services in their own files, with no module package and no folder per module |
+| API replies | `ApiResponseTrait` with a helper per common HTTP code | One consistent shape |
+| Money | `DECIMAL(15,2)` with `BigDecimal`, 2 decimals, `HALF_UP` | Floats drift and would not match the bank |
+| Users | Several users from the start; roles `admin` and `user` only | Keeps each person's data separate from day one |
+| First banks | SBI, IndusInd Bank, Airtel Payments Bank | The banks Utkarsh uses |
+| Statement readers | One parent class; each bank's class extends it and changes only what differs | Utkarsh's design; a new bank never touches the others |
+| No category found | Goes to a real "Uncategorized" bucket, shown as "needs review" | Totals still add up |
+| Categorizing a shop | The same merchant gets that category from then on, and the app learns from it | Less manual work over time |
+| Recurring payments | Subscriptions, recharges, SIPs and EMIs in one fixed monthly total | Shows what each month costs even with no new spending |
+| Reconciliation | Exact, likely and grouped matches | Utkarsh asked for the best option to be chosen |
+| Closing a month | Optional; each user closes and reopens their own months, and later changes are listed | Closest to QuickBooks; the app admin can do neither |
+| Admin access | Profile, counts and all-user totals (10 or more users) always; one user's totals or transactions only with that user's permission for 1, 7 or 30 days | Descriptions contain names and UPI IDs, and totals reveal income |
+| Questions in plain words | Fixed templates, no AI | An AI key is extra work and shares private data |
+| Light/dark mode | Toggle at the bottom-left corner of the side panel | Utkarsh's request |
+| Sign-in | Sanctum cookies, not API tokens | JavaScript can't read the cookie, so injected code can't steal the login |
+| Sign-up | Open to anyone as `user`; first admin made by a terminal command | Nobody can become an admin through the website |
+| Frontend language | TypeScript | Helps stop money strings being used as numbers |
+| PDF reading | `qpdf` to unlock, `pdftotext` to extract | The password can stay out of the process list |
+| SBI dates | Save both; use Value Date for now | To be checked on real statements |
+| Bank line to ledger link | `journal_entry_id` on `bank_transactions`, not unique | Tracing needs it in stage 1; both sides of an own-account transfer share one entry |
+| Category on a bank line | `ledger_account_id` holds only the preview choice | After import the journal entry is the source of truth |
+| Private details in descriptions | Mask account numbers; leave UPI IDs readable | Search and rules need the UPI IDs |
+| Statement text in the queue | Encrypted jobs | It would otherwise sit readable in the database |
+| Admin timing | Users, counts and import health end stage 1; permission-based access is stage 2 | Neither was in the plan; admins see no money data until then |
+| Commits | Base setup on `main`; new features that need testing on `feature/<feature-name>`; no pushing | Utkarsh's git rules |
+
+## Dropped or replaced
+
+Older notes may still mention these. Don't bring them back.
+
+- Laravel 12. Replaced by 13.
+- Storing money as whole paise, or as floats. Replaced by `DECIMAL(15,2)`.
+- `nwidart/laravel-modules` and per-module folders.
+- An admin unlocking a closed month. Only the user can.
+- Admins seeing everything except bank details, or one user's totals without permission.
+- Storing bank passwords. The first idea mentioned it; the app never needs them.

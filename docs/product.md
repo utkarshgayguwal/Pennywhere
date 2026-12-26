@@ -1,0 +1,117 @@
+# Product: what the app does
+
+In this file "you" means the person using the app.
+
+This is a desktop-first web app that turns bank statement PDFs into a real ledger. It answers three questions: where did my money go, what leaves every month regardless, and do my books agree with the bank.
+
+Reading statement PDFs is no longer unusual in India. Six things together set this app apart:
+
+- **Two views of the same data.** Simple view says “Food” and “Spent”. Accountant view shows the same records as debits, credits and a trial balance.
+- **Every number can be traced.** Click any total to see its transactions, then the statement page each one came from.
+- **Free to spend.** Income this month, minus what you’ve spent, minus fixed payments still due.
+- **A money story.** A few plain sentences explain a month or six months, such as which category grew most. Fixed rules write them, not AI.
+- **Teach it a new bank on screen.** You mark which column is the date, amount and description, and the app remembers.
+- **A guided month close.** Import, review, reconcile, lock.
+
+Four design choices matter most:
+
+- **A category is a ledger account.** You see “Food”; an accountant sees an expense account. One table serves both, so they can never disagree.
+- **Bank lines and ledger entries are stored separately.** The bank’s version is never edited, which is what makes reconciliation possible.
+- **A transfer between your own accounts is one entry, not two.** It never counts as spending. The same goes for buying mutual funds or stocks.
+- **Everything you might want to change is data.** Categories, rules, banks, budgets and accounts live in tables.
+
+## How a statement becomes data
+
+1. Upload the statement. The PDF password is used once and never saved.
+2. Read and check. Opening balance + money in - money out must equal the closing balance.
+3. Skip duplicates. Overlapping statements are safe to import.
+4. Find the category: your merchant rule, keyword rule, past choice, or Uncategorized.
+5. Match an entry you already have, or create a new one.
+6. After you confirm the preview, post to the ledger. Every amount has a place it left and a place it went.
+
+The ledger then feeds the dashboard, the fixed monthly outflow, and reconcile and close.
+
+You see a preview after step 5 and nothing reaches the ledger until you confirm it.
+
+## Choosing a category
+
+The first layer that gives an answer wins, and the transaction remembers which layer decided.
+
+1. A rule you made for that merchant.
+2. A keyword or pattern rule, in the order you set.
+3. The category you most often confirmed for similar text before.
+4. Uncategorized, shown on the dashboard as “needs review”.
+
+When you categorize a shop, the same merchant gets that category from then on. You see a preview before older transactions change. For a UPI payment to a person, the app asks first, because one friend can receive both rent and a dinner share.
+
+## Asking questions without AI
+
+The search box understands a few fixed sentence shapes and turns each into ordinary filters:
+
+- “food spending in March”
+- “how much to Swiggy this year”
+- “top 5 categories last quarter”
+- “compare travel this month and last month”
+
+If it doesn’t understand, it opens the filter panel rather than guessing. AI-based questions stay on hold.
+
+Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
+
+## Screens
+
+| Screen | What it answers |
+| --- | --- |
+| Dashboard | Spent, earned, invested and free to spend, for a month, quarter, 6 months, year or custom range |
+| Import | Upload, preview, balance check, duplicates skipped, layout for a new bank |
+| Transactions | Search, filter, change category, split, tag, apply to the same merchant |
+| Recurring | One fixed monthly total, a list by type, a calendar of what is due, price rises flagged |
+| Reconcile | Bank lines on the left, your records on the right, difference on top |
+| Reports | Category trends, money flow, budget against actual, net worth, saved reports |
+| Ledger | General ledger, trial balance, manual entries, month close checklist |
+| Settings | Accounts, categories, rules, alerts, features, periods, admin access log |
+| Admin | Users, counts, import health, access requests |
+
+## What can be changed without code
+
+### Dashboard layout (desktop)
+
+- **Left side panel:** Dashboard, Import, Transactions, Recurring, Reconcile, Reports, Ledger, Settings. The light/dark toggle sits in its **bottom-left corner**. It remembers each user's choice and follows the computer's setting on first open.
+- **Top bar:** Month | Quarter | 6 months | Year | Custom, then "+ Add block" and the Simple | Accountant switch.
+
+The starter dashboard has nine blocks. Each can be moved, resized or replaced.
+
+| Block | Shows |
+| --- | --- |
+| Spent | Total, compared with the last period |
+| Earned | All income |
+| Invested | Funds and stocks |
+| Free to spend | What is left after fixed costs |
+| Income and spending by month | Bar and line chart; click a month to open it |
+| Spending by category | Pie chart; click a slice for its sub-categories |
+| Fixed monthly outflow | SIPs, EMIs, recharges, subscriptions, and what is due next |
+| Needs review | Uncategorized total and suggested matches |
+| Money story | What changed, in a few plain sentences |
+
+You can keep several dashboards, such as “My month” and “Accountant”, and each remembers its own blocks and date range. Most new blocks need no new screen: pick a measure, a grouping, filters and a chart type.
+
+| You can change | How |
+| --- | --- |
+| Categories | Add, rename, nest, recolour, merge or archive |
+| Rules | Build “if description contains X and amount is above Y, then category Z”, and preview the result first |
+| Dashboards and reports | Drag, resize, add blocks, save any filter as a view |
+| Banks | Mark the columns of a new statement once and save the layout |
+| Features | Switch budgets, goals, tags or the ledger off if you don’t use them |
+| Periods | Calendar quarters or an April to March year |
+| Alerts | Choose the condition, the limit and where you are told |
+| Display | Light or dark mode from a toggle at the bottom left of the side panel, remembered for each user. Table columns, number and date format in Settings |
+
+A saved layout works for statements with a clear table. A bank with an unusual PDF still needs its own parser.
+
+### Built for a large screen
+
+- Filters, table and transaction details sit side by side, so you never lose your place.
+- Uncategorized items can be cleared with the keyboard: arrow keys to move, a letter to pick a category.
+- Many transactions can be selected and changed at once, with undo.
+- Ctrl+K opens search from anywhere.
+
+Phones get a simpler read-only layout later.

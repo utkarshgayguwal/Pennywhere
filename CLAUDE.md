@@ -1,0 +1,70 @@
+# Personal Expense Tracker
+
+Desktop-first web app that turns bank statement PDFs into a real ledger. It answers: where did my money go, what leaves every month regardless, and do my books agree with the bank.
+
+**Status (26 December 2026):** design finished, no code yet. Start with `docs/build-plan.md`.
+
+## Read before working on
+
+| Topic | File |
+| --- | --- |
+| What to build next, and what is still to choose | `docs/build-plan.md` |
+| Features, screens, dashboard | `docs/product.md` |
+| Tables and data rules | `docs/database.md` |
+| Folders, API replies, money handling | `docs/architecture.md` |
+| SBI, IndusInd and Airtel PDFs, parser classes | `docs/bank-statements.md` |
+| Ledger entries, matching, closing a month | `docs/ledger-and-reconciliation.md` |
+| Admin access, encryption, privacy | `docs/access-and-privacy.md` |
+| What was decided, why, and what was dropped | `docs/decisions.md` |
+| Similar apps (background only) | `docs/market-research.md` |
+
+If a request conflicts with these files, say so and ask. When a decision changes, update the file in the same piece of work.
+
+## Stack
+
+- `backend/`: Laravel 13 REST API, PHP 8.3+, MySQL, Sanctum, queued jobs, `spatie/laravel-permission`, `brick/math`
+- `frontend/`: React, TypeScript, Vite, Tailwind
+
+Check current package versions and docs before installing.
+
+## Code rules
+
+- Use Laravel's layers: validation in `Requests`, list filters in `Filters`, reply shape in `Resources`, logic in `Services`, permissions in `Policies`. Controllers stay thin.
+- Group files by topic inside each layer, such as `Services/Imports/`. No module package and no folder per module.
+- Every API reply goes through `ApiResponseTrait`: `success`, `message`, `data`, `errors`, plus `meta` for lists. Unexpected errors are mapped in `bootstrap/app.php`.
+- Each bank gets a class that extends `BaseStatementParser` and changes only what differs.
+- Anything a user may want to change (categories, rules, budgets, dashboards) lives in tables, not code.
+- Every table holding user data has `user_id`, and every query is limited to its owner (one exception: admin access the user has allowed, see `docs/access-and-privacy.md`).
+
+## Money rules
+
+- `DECIMAL(15,2)` in MySQL and `BigDecimal` in PHP, `HALF_UP` to 2 decimals. Never floats, in PHP or JavaScript.
+- Debits equal credits in every journal entry.
+- Transfers between own accounts and investments are not spending. Refunds are not income.
+- Never edit the bank's own values on an imported row.
+
+## Privacy rules
+
+- Never store bank passwords, UPI PINs or PDF passwords. Never put a PDF password in a log or a queued job.
+- Encrypt saved account numbers, the user's own UPI IDs, and queued jobs that carry statement text. Mask account numbers inside bank descriptions; UPI IDs there stay readable for search.
+- Never commit real statements, or copy their contents into tests, prompts or logs. Use made-up samples.
+- An admin sees one user's money data only while that user allows it. Enforce this in the backend, not only in React.
+- No LLM or outside AI service in the app. It is on hold until Utkarsh says otherwise.
+
+## Git rules
+
+- Base setup goes directly on `main`. For a new feature that needs testing, use a branch named `feature/<feature-name>`. Don't push.
+- Conventional Commits, one line only: `<type>[optional scope]: <description>`. No body unless asked.
+- Pick the type by what the change is. Don't default to `feat`:
+  - `feat` new functionality only; `fix` bug fix; `docs` documentation only
+  - `style` formatting only (visual UI work is `feat` or `fix`); `refactor` no behaviour change; `perf` faster
+  - `test` tests only; `build` build system or dependencies; `ci` CI setup; `revert` undo a commit
+  - `chore` maintenance or task work, such as wiring, seeders and config. This is the default for "did a task".
+- Breaking change: `!` before the colon, or a `BREAKING CHANGE:` footer.
+- Never mention Claude, Claude Code or Anthropic in commit messages, trailers (no `Co-Authored-By`), author or committer, branch names, or pull request titles and descriptions. Commits use Utkarsh's own git identity only.
+
+## Working with Utkarsh
+
+- Utkarsh is not from an accounting background. Explain accounting ideas simply, with an example.
+- Ask when something is unclear, and say so when you disagree, with the reason.
+- When Utkarsh leaves a choice to you, compare the options and pick the best-suited, industry-standard one.

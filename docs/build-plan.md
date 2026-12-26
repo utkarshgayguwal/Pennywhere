@@ -1,0 +1,53 @@
+# Build plan
+
+**Status on 26 December 2026:** design finished, no code written. Update this file as steps are completed.
+
+Build in this order. Stage 1 is the first version for daily use.
+
+## Stage 1: know where the money went
+
+1. Sign-in, roles, bank accounts and the starter categories.
+2. Statement import end to end, including ledger entries: SBI first, then IndusInd Bank and Airtel Payments Bank.
+3. Merchants, categories and rules.
+4. Dashboard with movable blocks, and transaction search.
+5. Recurring payments, free to spend and the money story.
+6. Admin screen: users, counts and import health. No money data.
+
+## Stage 2: trust the numbers
+
+1. Reconciliation, month close and accountant view.
+2. Budgets, tags, splits and net worth.
+3. Saved reports, money-flow chart and CSV export.
+4. On-screen layouts for more banks.
+5. Admin access with the user's permission, its log, and all-user totals.
+
+## Stage 3: plan ahead
+
+1. Goals, loan planner and forecast.
+2. Alerts and question templates.
+3. Family sharing, more currencies and GST tagging.
+
+The riskiest part is reading the PDFs, since every bank lays them out differently. That is why one real bank comes second, before any charts.
+
+## First step
+
+Set up `backend/` (Laravel 13) and `frontend/` (React, TypeScript, Vite, Tailwind) on `main`. Then, on `feature/<feature-name>` branches, build stage 1, step 1: sign-in, the two roles, bank accounts and the starter categories, together with `ApiResponseTrait` and the error handling in `bootstrap/app.php`.
+
+Utkarsh creates the MySQL database and login, and puts the details in `backend/.env`. `qpdf` must be installed before step 2.
+
+## Still to choose while building
+
+Recommend one, with the reason, and ask Utkarsh before depending on it.
+
+| Choice | Options so far |
+| --- | --- |
+| Chart library | Recharts or ECharts; compare them on reaching the dashboard |
+| SBI transaction date | Value Date for now, with Post Date saved too; confirm on real statements |
+
+Planned but not fixed: TanStack Query and React Router in the frontend.
+
+## Out of scope for now
+
+- **Future scope:** live bank connections, cancelling or negotiating bills, credit scores.
+- **On hold until Utkarsh says otherwise:** any LLM or outside AI service. Question search uses fixed templates.
+- A phone layout comes later. Desktop first.
