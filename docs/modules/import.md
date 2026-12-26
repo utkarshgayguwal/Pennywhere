@@ -4,9 +4,13 @@
 
 It reads SBI, IndusInd Bank and Airtel Payments Bank. The layouts themselves are described in [bank statements](../bank-statements.md).
 
+## Before the first import
+
+Add the account under **Bank accounts**, once. Every statement belongs to one account: its bank decides how the PDF is read, and its place in the ledger is where the rows go. Until you have an account, the Import screen shows a link to add one instead of the upload form. See [Bank accounts](bank-accounts.md).
+
 ## What happens to a PDF
 
-1. **You upload it** and type its password if it has one. The password is used once to open the file. It is never stored or logged.
+1. **You choose the account, upload the PDF** and type its password if it has one. The password is used once to open the file. It is never stored or logged.
 2. **The text is taken out.** `qpdf` unlocks the PDF and `pdftotext` returns each word with its place on the page. The PDF itself is thrown away.
 3. **A background worker reads it.** This is why `php artisan dev` must be running. The words travel to it encrypted.
 4. **The parser of that bank finds the rows.** It looks for the header, starts a row at each line with a date and a balance, and joins descriptions that were cut over several lines.

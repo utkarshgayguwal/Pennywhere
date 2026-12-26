@@ -1,6 +1,6 @@
 # Bank accounts
 
-**In one sentence:** you list your real accounts here, and each gets its own place in the ledger.
+**In one sentence:** you list your real accounts here, and each gets its own place in the ledger. Do this first, because a statement can only be imported into an account.
 
 ## Example
 

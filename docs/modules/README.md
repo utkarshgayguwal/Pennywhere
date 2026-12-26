@@ -4,9 +4,12 @@ Start here if you have been away for a while. Each file explains one part of the
 
 ## The app in one minute
 
-You upload a bank statement PDF. The app reads its rows, checks that no row is missing, and suggests a category for each one. After you agree, every row becomes an entry in a **ledger**: a list that says where money left and where it went. Every other screen only adds up that ledger in its own way.
+First you add your bank account, once. Then you upload a statement PDF of that account. The app reads its rows, checks that no row is missing, and suggests a category for each one. After you agree, every row becomes an entry in a **ledger**: a list that says where money left and where it went. Every other screen only adds up that ledger in its own way.
 
 ```
+Your bank account (added once)
+      │
+      ▼
 Statement PDF ──> Import ──> you check it ──> Ledger ──┬──> Dashboard
                     ▲                           ▲      ├──> Budgets
       Categories, shops and rules        Transactions  ├──> Recurring payments
@@ -15,11 +18,12 @@ Statement PDF ──> Import ──> you check it ──> Ledger ──┬──
 
 One example, all the way through: you pay ₹250 at a café from your SBI account.
 
-1. **Import** reads the row and sees that the balance went from ₹10,000 to ₹9,750, so it fits.
-2. **Categories** finds the keyword of a rule in the text and suggests *Eating out*.
-3. You press “Add to my ledger”. The **ledger** gets one entry: ₹250 left SBI, ₹250 went to Eating out.
-4. The **dashboard** shows ₹250 more spent, and the Food **budget** has ₹250 less left.
-5. At the end of the month, **month close** checks that SBI holds ₹9,750 in the app and at the bank.
+1. You add your SBI account under **Bank accounts**. This is needed once per account, because every statement belongs to one.
+2. You upload the statement and choose that account. **Import** reads the row and sees that the balance went from ₹10,000 to ₹9,750, so it fits.
+3. **Categories** finds the keyword of a rule in the text and suggests *Eating out*.
+4. You press “Add to my ledger”. The **ledger** gets one entry: ₹250 left SBI, ₹250 went to Eating out.
+5. The **dashboard** shows ₹250 more spent, and the Food **budget** has ₹250 less left.
+6. At the end of the month, **month close** checks that SBI holds ₹9,750 in the app and at the bank.
 
 ## The files
 
