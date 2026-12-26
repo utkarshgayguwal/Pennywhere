@@ -31,4 +31,9 @@ class RuleController extends Controller
     {
         return $this->success(new RuleResource($this->rules->update($rule, $request->validated())), 'Rule saved.');
     }
+
+    public function moveToFront(CategorizationRule $rule): JsonResponse
+    {
+        return $this->success(new RuleResource($this->rules->moveToFront($rule)), 'This rule is now tried first.');
+    }
 }

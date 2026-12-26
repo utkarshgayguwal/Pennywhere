@@ -48,6 +48,17 @@ class RuleService
         return $rule->load('ledgerAccount');
     }
 
+    /** The first rule that matches wins, so this one now beats all others. */
+    public function moveToFront(CategorizationRule $rule): CategorizationRule
+    {
+        DB::transaction(function () use ($rule): void {
+            $rule->update(['priority' => $this->makeRoomInFront($rule->user_id)]);
+            $this->previews->refresh($rule->user_id);
+        });
+
+        return $rule->load('ledgerAccount');
+    }
+
     /**
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>

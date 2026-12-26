@@ -98,4 +98,18 @@ class RuleTest extends TestCase
         $theirs = $this->rule('swiggy', $this->registeredUser());
         $this->patchJson("/api/rules/{$theirs->id}", ['is_active' => false])->assertNotFound();
     }
+
+    public function test_moving_a_rule_to_the_front(): void
+    {
+        $first = $this->user->categorizationRules()->orderBy('priority')->first();
+
+        // The rule already in front stays there, and its place in the database changes too.
+        foreach ([$this->rule('swiggy'), $this->rule('uber'), $this->rule('uber'), $first] as $rule) {
+            $this->postJson("/api/rules/{$rule->id}/move-to-front")->assertOk();
+            $this->getJson('/api/rules')->assertJsonPath('data.0.id', $rule->id);
+        }
+
+        $theirs = $this->rule('swiggy', $this->registeredUser());
+        $this->postJson("/api/rules/{$theirs->id}/move-to-front")->assertNotFound();
+    }
 }

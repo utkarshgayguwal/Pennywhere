@@ -45,6 +45,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::post('rules', [RuleController::class, 'store']);
     Route::middleware('can:manage,rule')->group(function () {
         Route::patch('rules/{rule}', [RuleController::class, 'update']);
+        Route::post('rules/{rule}/move-to-front', [RuleController::class, 'moveToFront']);
     });
 
     Route::get('merchants', [MerchantController::class, 'index']);
