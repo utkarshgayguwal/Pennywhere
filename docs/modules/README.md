@@ -1,0 +1,53 @@
+# How each module works
+
+Start here if you have been away for a while. Each file explains one part of the app in plain words, with an example, so that you can explain it to someone else. All amounts are made up.
+
+## The app in one minute
+
+You upload a bank statement PDF. The app reads its rows, checks that no row is missing, and suggests a category for each one. After you agree, every row becomes an entry in a **ledger**: a list that says where money left and where it went. Every other screen only adds up that ledger in its own way.
+
+```
+Statement PDF ──> Import ──> you check it ──> Ledger ──┬──> Dashboard
+                    ▲                           ▲      ├──> Budgets
+      Categories, shops and rules        Transactions  ├──> Recurring payments
+      (suggest a category)               (correct it)  └──> Month close
+```
+
+One example, all the way through: you pay ₹250 at a café from your SBI account.
+
+1. **Import** reads the row and sees that the balance went from ₹10,000 to ₹9,750, so it fits.
+2. **Categories** finds the keyword of a rule in the text and suggests *Eating out*.
+3. You press “Add to my ledger”. The **ledger** gets one entry: ₹250 left SBI, ₹250 went to Eating out.
+4. The **dashboard** shows ₹250 more spent, and the Food **budget** has ₹250 less left.
+5. At the end of the month, **month close** checks that SBI holds ₹9,750 in the app and at the bank.
+
+## The files
+
+| Module | Question it answers |
+| --- | --- |
+| [Sign-in](sign-in.md) | Who are you, and who may see what? |
+| [Bank accounts](bank-accounts.md) | Which accounts do I have, and what did they start with? |
+| [Import](import.md) | How does a PDF become rows I can trust? |
+| [Categories, shops and rules](categories.md) | How does the app know what a payment was for? |
+| [Transactions](transactions.md) | How do I find and correct a payment? Also transfers, cash entries and splits |
+| [Ledger](ledger.md) | What is the record behind all the numbers? |
+| [Dashboard](dashboard.md) | Where did my money go? |
+| [Recurring payments](recurring.md) | What leaves every month regardless? |
+| [Budgets](budgets.md) | How much may I still spend? |
+| [Month close](month-close.md) | Do my books agree with the bank? |
+| [Admin](admin.md) | Is the app healthy? |
+| [How it is built](how-it-is-built.md) | What happens in the code between a click and the answer? |
+
+## Words used everywhere
+
+| Word | Meaning |
+| --- | --- |
+| Bank row | One line of your statement. The app never changes what the bank printed |
+| Entry | One event in the ledger, with at least two sides: where money left and where it went |
+| Category | What a payment was for. In the ledger it is an account, like your bank account is |
+| Transfer | Money moving between two of your own accounts. Not spending, and not income |
+| Refund | Money that comes back for a payment. It lowers the spending and is not income |
+
+## Keeping these files right
+
+A change to how a module works is finished only when its file here says so too. Change the file in the same piece of work, and add a file and a row above for a new module. For the reasons behind a choice, see [decisions](../decisions.md); for what comes next, see the [build plan](../build-plan.md).

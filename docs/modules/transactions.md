@@ -1,0 +1,69 @@
+# Transactions
+
+**In one sentence:** one searchable list of every payment, and the place where you correct what a payment was.
+
+It holds the rows of your bank statements together with payments you added by hand.
+
+## Finding a payment
+
+- Search by name, UPI ID or any text from the bank. Filter by date, category, account, direction and amount.
+- The filters are part of the page's address, so a filtered list can be bookmarked. This is also how a number on the dashboard or a budget opens the payments behind it.
+- The line above the list adds up money in and out over all pages, not only the one you see.
+
+## Correcting a payment
+
+You can change the category of one payment, or tick several and change them together. Only the category side of the ledger entry changes. The amount, the date and the bank's text stay as printed.
+
+If a UPI payment was refunded in the same account, the refund moves along to the new category.
+
+## Transfers between your own accounts
+
+*Example: you send ₹500 from SBI to IndusInd. SBI shows −₹500 and IndusInd +₹500, but you spent nothing.*
+
+- With the same UPI number in both statements, the app pairs the two by itself.
+- NEFT and IMPS share no number. Choose “Transfer with my other account…” in the category list. The app then looks for the other row: same amount, opposite direction, at most 5 days apart.
+- If the other statement isn't imported yet, its row joins when it is.
+- Both rows then share one ledger entry, which counts as neither spending nor income. “Not a transfer” undoes it.
+
+## Entries added by hand
+
+*Example: you pay ₹200 in cash for vegetables. No statement will ever show that, so you use “Add entry”.*
+
+If you write down a **bank** payment and its statement comes later, the same payment would count twice. So the app asks “Is this row of your statement the same payment?” when the amount and direction are equal and the days are close: 7 days in the same account, 1 day in another.
+
+- “Same payment” joins them, with your words and category, and the bank's date and account.
+- The app always asks and never joins by itself, because two payments of ₹50 in one week are common.
+- “Not the same payment” makes them two again.
+
+## Splits
+
+*Example: a ₹1,000 supermarket bill is ₹700 of groceries and ₹300 for the house.*
+
+- Choose “Split between categories…” in the category list. You type every part but the last, which gets the rest. So the parts always add up.
+- Each part counts in its own category on the dashboard and in budgets.
+- A list filtered by *Groceries* shows the whole ₹1,000 payment, but its total counts ₹700, the same as the dashboard.
+- A full refund over UPI is divided the same way.
+- Remove parts until one is left to make it an ordinary payment again.
+- A split payment can't be marked as a transfer. Entries added by hand can't be split: add one entry per part.
+
+## Rules worth knowing
+
+- Nothing in a closed month can change until you reopen it.
+- An entry that was joined with a bank row can't be edited or deleted, because it follows the bank. Its category still can change.
+- “Mark as recurring” starts a [recurring payment](recurring.md).
+
+## Where it is in the code
+
+| Part | File |
+| --- | --- |
+| The list and its totals | `backend/app/Services/Transactions/TransactionService.php`, `backend/app/Filters/Transactions/` |
+| Change a category, split | `backend/app/Services/Transactions/RecategorizeService.php` |
+| Transfers | `backend/app/Services/Transactions/TransferService.php` |
+| Entries added by hand | `backend/app/Services/Transactions/ManualEntryService.php` |
+| “Same payment?” | `backend/app/Services/Reconciliation/EntryMatcher.php` |
+| Screen | `frontend/src/features/transactions/` |
+| Tables | `bank_transactions`, `journal_entries`, `journal_lines` |
+
+## Questions you may be asked
+
+**Can I change the amount of a bank row?** No. The bank's values are the proof that the books are right. You can only say what the payment was for.
