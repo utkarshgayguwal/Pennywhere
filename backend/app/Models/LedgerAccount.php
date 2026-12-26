@@ -7,6 +7,7 @@ use App\Enums\AccountType;
 use App\Enums\CategoryKind;
 use App\Enums\Direction;
 use App\Enums\SystemAccount;
+use App\Services\Categories\StarterChartOfAccounts;
 use Database\Factories\LedgerAccountFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -104,11 +105,14 @@ class LedgerAccount extends Model
         };
     }
 
-    /** Whether money moving this way can be filed here. Money coming in is never spending. */
+    /**
+     * Whether money moving this way can be filed here by itself. Money coming in is never spending, except from
+     * friends: they pay for each other in turn, so one category holds both sides and shows the user's own share.
+     */
     public function accepts(Direction $direction): bool
     {
         return ! $this->isArchived() && match ($this->type) {
-            AccountType::Expense => $direction === Direction::Out,
+            AccountType::Expense => $direction === Direction::Out || $this->code === StarterChartOfAccounts::FRIENDS,
             AccountType::Income => $direction === Direction::In,
             default => true,
         };

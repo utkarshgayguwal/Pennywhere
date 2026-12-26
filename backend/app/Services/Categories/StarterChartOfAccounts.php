@@ -12,6 +12,9 @@ use App\Models\User;
  */
 class StarterChartOfAccounts
 {
+    /** Shared costs. Money sent to a friend adds to it, and money a friend sends back is taken off. */
+    public const string FRIENDS = '5720';
+
     public function createFor(User $user): void
     {
         foreach ($this->accounts() as $account) {
@@ -87,6 +90,7 @@ class StarterChartOfAccounts
             ['code' => '5600', 'name' => 'Education', 'type' => $expense, 'colour' => '#4338CA'],
             ['code' => '5650', 'name' => 'Personal care', 'type' => $expense, 'colour' => '#B45309'],
             ['code' => '5700', 'name' => 'Family and gifts', 'type' => $expense, 'colour' => '#9F1239'],
+            ['code' => self::FRIENDS, 'name' => 'Friends', 'type' => $expense, 'colour' => '#6D28D9'],
             ['code' => '5750', 'name' => 'Insurance', 'type' => $expense, 'colour' => '#3F6212'],
             ['code' => '5800', 'name' => 'Loan interest', 'type' => $expense, 'colour' => '#7C2D12'],
             ['code' => '5850', 'name' => 'Taxes', 'type' => $expense, 'colour' => '#374151'],
