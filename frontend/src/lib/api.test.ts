@@ -1,5 +1,5 @@
 import { afterEach, vi } from 'vitest'
-import { api, ApiError } from './api'
+import { api, ApiError, apiPage } from './api'
 
 const reply = (status: number, body: object) => new Response(JSON.stringify(body), { status })
 
@@ -34,4 +34,21 @@ test('turns a refused request into an ApiError with its field errors', async () 
 test('explains when the server cannot be reached', async () => {
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('network')))
   await expect(api('GET', '/thing')).rejects.toMatchObject({ status: 0 })
+})
+
+test('sends a form as it is, so a file can be uploaded', async () => {
+  document.cookie = 'XSRF-TOKEN=token'
+  const fetch = vi.fn().mockResolvedValue(reply(202, { success: true, message: 'OK', data: null, errors: null }))
+  vi.stubGlobal('fetch', fetch)
+  const form = new FormData()
+
+  await api('POST', '/imports', form)
+  expect(fetch.mock.calls[0][1].body).toBe(form)
+  expect(fetch.mock.calls[0][1].headers['Content-Type']).toBeUndefined()
+})
+
+test('returns a page with its paging details', async () => {
+  const meta = { current_page: 1, last_page: 3, per_page: 1, total: 3 }
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(200, { success: true, message: 'OK', data: ['a'], errors: null, meta })))
+  await expect(apiPage('/things')).resolves.toEqual({ items: ['a'], meta })
 })

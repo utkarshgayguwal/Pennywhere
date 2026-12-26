@@ -5,7 +5,12 @@ type Reply<T> = {
   message: string
   data: T
   errors: FieldErrors | null
+  meta?: PageMeta
 }
+
+export type PageMeta = { current_page: number; last_page: number; per_page: number; total: number }
+
+export type Page<T> = { items: T[]; meta: PageMeta }
 
 export class ApiError extends Error {
   readonly status: number
@@ -32,18 +37,20 @@ async function refreshCsrfToken(): Promise<void> {
 function send(method: Method, path: string, body?: unknown): Promise<Response> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   const token = csrfToken()
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  // The browser sets the type itself for a form, because it has to include the boundary.
+  const isForm = body instanceof FormData
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
   if (method !== 'GET' && token) headers['X-XSRF-TOKEN'] = token
 
   return fetch(`/api${path}`, {
     method,
     headers,
     credentials: 'same-origin',
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: isForm ? body : body === undefined ? undefined : JSON.stringify(body),
   })
 }
 
-export async function api<T>(method: Method, path: string, body?: unknown): Promise<T> {
+async function request<T>(method: Method, path: string, body?: unknown): Promise<Reply<T> | null> {
   let response: Response
   try {
     if (method !== 'GET' && !csrfToken()) await refreshCsrfToken()
@@ -58,13 +65,25 @@ export async function api<T>(method: Method, path: string, body?: unknown): Prom
     throw new ApiError(0, 'Could not reach the server. Check that it is running, then try again.')
   }
 
-  if (response.status === 204) return undefined as T
+  if (response.status === 204) return null
 
   const reply = (await response.json().catch(() => null)) as Reply<T> | null
   if (!response.ok || !reply) {
     throw new ApiError(response.status, reply?.message ?? 'Something went wrong. Please try again.', reply?.errors)
   }
-  return reply.data
+  return reply
+}
+
+export async function api<T>(method: Method, path: string, body?: unknown): Promise<T> {
+  const reply = await request<T>(method, path, body)
+  return reply?.data as T
+}
+
+/** Loads one page of a list, together with its paging details. */
+export async function apiPage<T>(path: string): Promise<Page<T>> {
+  const reply = await request<T[]>('GET', path)
+  if (!reply?.meta) throw new ApiError(0, 'The server sent an unexpected reply.')
+  return { items: reply.data, meta: reply.meta }
 }
 
 export function fieldError(error: unknown, field: string): string | undefined {
