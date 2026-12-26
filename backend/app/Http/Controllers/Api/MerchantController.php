@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Merchants\UpdateMerchantRequest;
 use App\Http\Resources\Merchants\MerchantResource;
+use App\Models\Merchant;
 use App\Services\Merchants\MerchantService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,5 +22,10 @@ class MerchantController extends Controller
         $search = $request->validate(['search' => ['nullable', 'string', 'max:100']])['search'] ?? null;
 
         return $this->paginated($this->merchants->listFor($request->user(), $search), MerchantResource::class);
+    }
+
+    public function update(UpdateMerchantRequest $request, Merchant $merchant): JsonResponse
+    {
+        return $this->success(new MerchantResource($this->merchants->update($merchant, $request->validated())), 'Saved.');
     }
 }

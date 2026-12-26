@@ -4,11 +4,16 @@ namespace App\Services\Merchants;
 
 use App\Models\Merchant;
 use App\Models\User;
+use App\Services\Imports\PreviewCategorizer;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 
 class MerchantService
 {
+    public function __construct(private readonly PreviewCategorizer $previews) {}
+
     /** @return LengthAwarePaginator<int, Merchant> */
     public function listFor(User $user, ?string $search): LengthAwarePaginator
     {
@@ -24,5 +29,25 @@ class MerchantService
             ->orderBy('name')
             ->orderBy('id')
             ->paginate(50);
+    }
+
+    /** @param array{name?: string, kind?: string, category_id?: ?int} $data */
+    public function update(Merchant $merchant, array $data): Merchant
+    {
+        DB::transaction(function () use ($merchant, $data): void {
+            if (array_key_exists('category_id', $data)) {
+                $merchant->default_ledger_account_id = $data['category_id'];
+            }
+
+            $merchant->fill(Arr::only($data, ['name', 'kind']))->save();
+            $this->previews->refresh($merchant->user_id);
+        });
+
+        return $this->withDetails($merchant);
+    }
+
+    private function withDetails(Merchant $merchant): Merchant
+    {
+        return $merchant->load('defaultCategory', 'aliases')->loadCount('transactions');
     }
 }

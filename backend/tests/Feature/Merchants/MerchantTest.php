@@ -44,4 +44,34 @@ class MerchantTest extends TestCase
         $this->getJson('/api/merchants?search=sample_store')->assertJsonPath('data.*.bank_names', [['sample_store@ybl']]);
         $this->getJson('/api/merchants?search=%25')->assertJsonPath('meta.total', 0);
     }
+
+    public function test_a_new_name_and_category_reach_the_waiting_preview(): void
+    {
+        $import = $this->import($this->sbiAccount($this->user), $this->aprilRows());
+        $merchant = $this->user->merchants()->sole();
+
+        $this->patchJson("/api/merchants/{$merchant->id}", ['name' => 'Office cafe', 'kind' => 'shop', 'category_id' => $this->category('Mess')->id])
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Office cafe')
+            ->assertJsonPath('data.category.name', 'Mess')
+            ->assertJsonPath('data.transactions_count', 1);
+        $this->getJson("/api/imports/{$import->id}/transactions")
+            ->assertJsonPath('data.0.category.name', 'Mess')
+            ->assertJsonPath('data.0.merchant.name', 'Office cafe');
+
+        $this->patchJson("/api/merchants/{$merchant->id}", ['category_id' => null])->assertOk()->assertJsonPath('data.category', null);
+        $this->getJson("/api/imports/{$import->id}/transactions")->assertJsonPath('data.0.category_source', 'none');
+    }
+
+    public function test_changes_are_checked(): void
+    {
+        $merchant = $this->merchant('paytmqr1@ptys');
+
+        foreach ([['name' => ''], ['kind' => 'bank'], ['category_id' => LedgerAccount::factory()->create()->id]] as $wrong) {
+            $this->patchJson("/api/merchants/{$merchant->id}", $wrong)->assertUnprocessable();
+        }
+
+        $theirs = $this->merchant('theirs@ybl', $this->registeredUser());
+        $this->patchJson("/api/merchants/{$theirs->id}", ['name' => 'Mine'])->assertNotFound();
+    }
 }
