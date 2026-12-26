@@ -12,7 +12,8 @@ cd backend
 composer install
 cp .env.example .env        # first time only; then fill in the DB_ values
 php artisan key:generate    # first time only
-php artisan migrate
+php artisan migrate --seed  # also adds the roles and banks
+php artisan app:create-admin # optional: makes an admin
 php artisan serve
 
 # Frontend, http://localhost:5173 (open this one)
