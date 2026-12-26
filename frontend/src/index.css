@@ -80,7 +80,9 @@
       right: 0;
       margin-left: auto;
       padding-left: 0.75em;
-      background: inherit;
+      background: var(--surface);
+      /* Covers the text in the padding after it. */
+      box-shadow: 12px 0 0 var(--surface);
       font-size: 0.75em;
     }
     ::picker(select) {
