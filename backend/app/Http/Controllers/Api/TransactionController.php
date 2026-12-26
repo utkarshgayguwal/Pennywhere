@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Transactions\ListTransactionsRequest;
+use App\Http\Requests\Transactions\UpdateManyTransactionsRequest;
 use App\Http\Requests\Transactions\UpdateTransactionRequest;
 use App\Http\Resources\Transactions\TransactionResource;
 use App\Models\BankTransaction;
@@ -27,6 +28,13 @@ class TransactionController extends Controller
             TransactionResource::class,
             $this->transactions->totalsFor($request->user(), $filters),
         );
+    }
+
+    public function updateMany(UpdateManyTransactionsRequest $request, RecategorizeService $categories): JsonResponse
+    {
+        $count = $categories->changeMany($request->user(), $request->validated('ids'), $request->integer('category_id'));
+
+        return $this->success(['updated' => $count], 'Categories saved.');
     }
 
     public function update(UpdateTransactionRequest $request, BankTransaction $transaction, RecategorizeService $categories): JsonResponse

@@ -7,6 +7,7 @@ use App\Enums\CategorySource;
 use App\Exceptions\ConflictException;
 use App\Models\BankTransaction;
 use App\Models\JournalLine;
+use App\Models\User;
 use App\Services\Merchants\MerchantService;
 use Illuminate\Support\Facades\DB;
 
@@ -18,25 +19,51 @@ class RecategorizeService
 {
     public function __construct(private readonly MerchantService $merchants) {}
 
+    /**
+     * Files many transactions at once: all of them, or none. Nothing is remembered for later payments.
+     *
+     * @param  list<int>  $ids
+     */
+    public function changeMany(User $user, array $ids, int $categoryId): int
+    {
+        return DB::transaction(function () use ($user, $ids, $categoryId): int {
+            $transactions = BankTransaction::where('user_id', $user->id)
+                ->whereNotNull('journal_entry_id')
+                ->with('bankAccount')
+                ->findOrFail($ids);
+
+            foreach ($transactions as $transaction) {
+                $this->fileWithRefunds($transaction, $categoryId);
+            }
+
+            return $transactions->count();
+        });
+    }
+
     public function change(BankTransaction $transaction, int $categoryId, bool $remember): void
     {
         DB::transaction(function () use ($transaction, $categoryId, $remember): void {
-            $this->file($transaction, $categoryId, CategorySource::User);
+            $this->fileWithRefunds($transaction, $categoryId);
             $this->merchants->learn($transaction, $categoryId, $remember);
-
-            // A refund cancels this spending, so it moves along.
-            $refunds = $transaction->upi_number === null ? [] : BankTransaction::oppositeUpiPayment(
-                $transaction->user_id, $transaction->upi_number, $transaction->amount, $transaction->direction,
-            )
-                ->where('bank_account_id', $transaction->bank_account_id)
-                ->where('category_source', CategorySource::Refund)
-                ->whereNotNull('journal_entry_id')
-                ->get();
-
-            foreach ($refunds as $refund) {
-                $this->file($refund, $categoryId, CategorySource::Refund);
-            }
         });
+    }
+
+    private function fileWithRefunds(BankTransaction $transaction, int $categoryId): void
+    {
+        $this->file($transaction, $categoryId, CategorySource::User);
+
+        // A refund cancels this spending, so it moves along.
+        $refunds = $transaction->upi_number === null ? [] : BankTransaction::oppositeUpiPayment(
+            $transaction->user_id, $transaction->upi_number, $transaction->amount, $transaction->direction,
+        )
+            ->where('bank_account_id', $transaction->bank_account_id)
+            ->where('category_source', CategorySource::Refund)
+            ->whereNotNull('journal_entry_id')
+            ->get();
+
+        foreach ($refunds as $refund) {
+            $this->file($refund, $categoryId, CategorySource::Refund);
+        }
     }
 
     private function file(BankTransaction $transaction, int $categoryId, CategorySource $source): void

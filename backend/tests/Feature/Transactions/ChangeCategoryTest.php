@@ -108,4 +108,23 @@ class ChangeCategoryTest extends TestCase
 
         $this->actingAs($this->registeredUser())->patchJson("/api/transactions/{$row->id}", ['category_id' => $mess])->assertNotFound();
     }
+
+    public function test_changing_many_at_once_is_all_or_nothing(): void
+    {
+        $this->confirmed($this->account, $this->aprilRows());
+        $ids = BankTransaction::where('narration', 'ATM CASH 1234')->pluck('id')->all();
+        $travel = $this->category('Travel');
+
+        $this->patchJson('/api/transactions', ['ids' => $ids, 'category_id' => $travel->id])->assertOk()->assertJsonPath('data.updated', 2);
+        $this->assertSame(2, $travel->journalLines()->count());
+
+        $this->confirmed($this->sbiAccount($this->registeredUser()), $this->aprilRows());
+        $theirs = BankTransaction::latest('id')->value('id');
+        $this->actingAs($this->user)
+            ->patchJson('/api/transactions', ['ids' => [...$ids, $theirs], 'category_id' => $this->category('Mess')->id])
+            ->assertNotFound();
+        $this->assertSame(2, $travel->journalLines()->count());
+
+        $this->patchJson('/api/transactions', ['ids' => [], 'category_id' => $travel->id])->assertUnprocessable();
+    }
 }

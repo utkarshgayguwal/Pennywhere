@@ -59,6 +59,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     });
 
     Route::get('transactions', [TransactionController::class, 'index']);
+    Route::patch('transactions', [TransactionController::class, 'updateMany']);
     Route::patch('transactions/{transaction}', [TransactionController::class, 'update'])->can('manage', 'transaction');
 
     Route::get('imports', [ImportController::class, 'index']);
