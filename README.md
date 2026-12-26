@@ -4,7 +4,7 @@ Turns bank statement PDFs into a real ledger. Start with [the build plan](docs/b
 
 ## Run it
 
-Needs PHP 8.3+, Composer, MySQL and Node. Statement import will also need `qpdf` and `pdftotext`.
+Needs PHP 8.3+, Composer, MySQL and Node. Statement import also needs `qpdf` and `pdftotext`.
 
 ```sh
 # Backend, http://localhost:8000
@@ -14,13 +14,15 @@ cp .env.example .env        # first time only; then fill in the DB_ values
 php artisan key:generate    # first time only
 php artisan migrate --seed  # also adds the roles and banks
 php artisan app:create-admin # optional: makes an admin
-php artisan serve
+php artisan dev              # the server, plus the worker that reads statements
 
 # Frontend, http://localhost:5173 (open this one)
 cd frontend
 npm install
 npm run dev
 ```
+
+PHP often limits uploads to 2 MB. For larger statements, raise `upload_max_filesize` in `php.ini`.
 
 ## Check it
 
