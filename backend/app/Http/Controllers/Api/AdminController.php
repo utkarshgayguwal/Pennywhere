@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Only admins reach this: see the "can:use-admin-screen" middleware in routes/api.php. No reply here holds money data
- * of one person.
+ * of one person: that is UserAccessController, with the user's permission.
  */
 class AdminController extends Controller
 {
@@ -34,6 +34,6 @@ class AdminController extends Controller
     {
         $search = $request->validate(['search' => ['nullable', 'string', 'max:100']])['search'] ?? null;
 
-        return $this->paginated($directory->list($search), UserSummaryResource::class);
+        return $this->paginated($directory->list($request->user(), $search), UserSummaryResource::class);
     }
 }

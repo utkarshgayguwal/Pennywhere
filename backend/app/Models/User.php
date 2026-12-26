@@ -105,6 +105,12 @@ class User extends Authenticatable
         return $this->hasMany(Dashboard::class);
     }
 
+    /** @return HasMany<AccessGrant, $this> requests of admins to see this user's money data, and the answers */
+    public function accessGrants(): HasMany
+    {
+        return $this->hasMany(AccessGrant::class);
+    }
+
     /** @return HasMany<UserSetting, $this> */
     public function settings(): HasMany
     {

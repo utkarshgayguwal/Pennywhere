@@ -16,4 +16,7 @@ enum AuditAction: string
     case EntryMatched = 'entry_matched';
     case EntryUnmatched = 'entry_unmatched';
     case OpeningBalanceChanged = 'opening_balance_changed';
+
+    /** An admin looked at money data that the user allowed. Belongs to no month. */
+    case AccessUsed = 'access_used';
 }

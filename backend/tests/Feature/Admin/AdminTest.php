@@ -70,6 +70,7 @@ class AdminTest extends TestCase
                 'imports_count' => 1,
                 'last_import_at' => '2026-06-15T12:00:00.000000Z',
                 'failures_count' => 1,
+                'access' => [],
             ]);
     }
 

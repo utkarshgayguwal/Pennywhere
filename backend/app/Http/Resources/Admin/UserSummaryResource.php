@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Admin;
 
 use App\Enums\Role;
+use App\Models\AccessGrant;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -28,6 +29,13 @@ class UserSummaryResource extends JsonResource
             'imports_count' => $this->statement_imports_count,
             'last_import_at' => $lastImport === null ? null : Carbon::parse($lastImport),
             'failures_count' => $this->import_failures_count,
+            // What this admin asked of the user, and may see now. Empty for most.
+            'access' => $this->accessGrants->map(fn (AccessGrant $grant) => [
+                'id' => $grant->id,
+                'status' => $grant->status(),
+                'scope' => $grant->scope,
+                'expires_at' => $grant->expires_at,
+            ]),
         ];
     }
 }

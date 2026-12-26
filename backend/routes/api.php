@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AccessGrantController;
 use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BankAccountController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\Api\SplitController;
 use App\Http\Controllers\Api\TagController;
 use App\Http\Controllers\Api\TransactionController;
 use App\Http\Controllers\Api\TransferController;
+use App\Http\Controllers\Api\UserAccessController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
 
@@ -46,6 +48,17 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::get('health', [AdminController::class, 'health']);
         Route::get('users', [AdminController::class, 'users']);
         Route::get('totals', [AdminController::class, 'totals']);
+        Route::post('users/{user}/access', [UserAccessController::class, 'store']);
+        Route::get('users/{user}/totals', [UserAccessController::class, 'totals']);
+        Route::get('users/{user}/transactions', [UserAccessController::class, 'transactions']);
+        Route::delete('access/{grant}', [UserAccessController::class, 'destroy'])->can('withdraw', 'grant');
+    });
+
+    Route::get('access', [AccessGrantController::class, 'index']);
+    Route::middleware('can:manage,grant')->group(function () {
+        Route::post('access/{grant}/allow', [AccessGrantController::class, 'allow']);
+        Route::post('access/{grant}/decline', [AccessGrantController::class, 'decline']);
+        Route::post('access/{grant}/stop', [AccessGrantController::class, 'stop']);
     });
 
     Route::get('banks', [BankController::class, 'index']);

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Enums\Role;
+use App\Models\AccessGrant;
 use App\Models\BankAccount;
 use App\Models\BankTransaction;
 use App\Models\JournalEntry;
@@ -27,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Names for the "record" of an audit log. The role tables keep using the class name of User.
         Relation::morphMap([
+            'access_grant' => AccessGrant::class,
             'bank_account' => BankAccount::class,
             'bank_transaction' => BankTransaction::class,
             'journal_entry' => JournalEntry::class,
