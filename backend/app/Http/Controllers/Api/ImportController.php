@@ -7,6 +7,7 @@ use App\Http\Requests\Imports\StoreImportRequest;
 use App\Http\Resources\Imports\ImportDetailResource;
 use App\Http\Resources\Imports\ImportResource;
 use App\Models\StatementImport;
+use App\Services\Imports\ImportPostingService;
 use App\Services\Imports\StatementImportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,5 +37,12 @@ class ImportController extends Controller
     public function show(StatementImport $import): JsonResponse
     {
         return $this->success(new ImportDetailResource($import->load('bankAccount')));
+    }
+
+    public function confirm(StatementImport $import, ImportPostingService $posting): JsonResponse
+    {
+        $import = $posting->confirm($import);
+
+        return $this->success(new ImportDetailResource($import->load('bankAccount')), 'Added to your ledger.');
     }
 }

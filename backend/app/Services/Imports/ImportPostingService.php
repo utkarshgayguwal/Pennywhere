@@ -1,0 +1,166 @@
+<?php
+
+namespace App\Services\Imports;
+
+use App\Enums\CategorySource;
+use App\Enums\Direction;
+use App\Enums\EntrySource;
+use App\Enums\ImportStatus;
+use App\Enums\SystemAccount;
+use App\Exceptions\ConflictException;
+use App\Models\BankAccount;
+use App\Models\BankTransaction;
+use App\Models\JournalLine;
+use App\Models\LedgerAccount;
+use App\Models\StatementImport;
+use App\Services\Ledger\LedgerService;
+use App\Services\Ledger\OpeningBalanceService;
+use Brick\Math\BigDecimal;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Puts a reviewed statement into the ledger: all of its rows, or none.
+ */
+class ImportPostingService
+{
+    public function __construct(
+        private readonly LedgerService $ledger,
+        private readonly OpeningBalanceService $openingBalances,
+    ) {}
+
+    public function confirm(StatementImport $import): StatementImport
+    {
+        return DB::transaction(function () use ($import): StatementImport {
+            $import = StatementImport::with('bankAccount.ledgerAccount', 'bankAccount.user')->lockForUpdate()->findOrFail($import->id);
+
+            if ($import->status !== ImportStatus::Ready) {
+                throw new ConflictException('This statement is no longer waiting for review.');
+            }
+
+            if ($import->balance_breaks !== []) {
+                throw new ConflictException('The balances in this statement don’t add up, so a row may be missing. It can’t be added to your ledger.');
+            }
+
+            $this->setOpeningBalance($import);
+
+            foreach ($import->transactions()->with('ledgerAccount')->orderBy('id')->get() as $transaction) {
+                $this->post($import->bankAccount, $transaction);
+            }
+
+            $import->update(['status' => ImportStatus::Confirmed]);
+
+            return $import;
+        });
+    }
+
+    /** The earliest statement decides what the account started with. The bank's figure wins over a typed one. */
+    private function setOpeningBalance(StatementImport $import): void
+    {
+        if (! $import->isEarliest()) {
+            return;
+        }
+
+        $import->bankAccount->update([
+            'opening_balance' => $import->opening_balance,
+            'opening_date' => $import->period_start,
+        ]);
+        $this->openingBalances->sync($import->bankAccount);
+    }
+
+    private function post(BankAccount $account, BankTransaction $transaction): void
+    {
+        if ($transaction->category_source !== CategorySource::User && $this->joinTransfer($account, $transaction)) {
+            return;
+        }
+
+        $category = $this->category($account, $transaction);
+        $bank = $account->ledgerAccount;
+        $isOut = $transaction->direction === Direction::Out;
+
+        $entry = $this->ledger->move(
+            $account->user,
+            $transaction->transaction_date->toDateString(),
+            $transaction->narration,
+            EntrySource::Import,
+            to: $isOut ? $category : $bank,
+            from: $isOut ? $bank : $category,
+            amount: BigDecimal::of($transaction->amount),
+        );
+
+        $transaction->update(['journal_entry_id' => $entry->id]);
+    }
+
+    /**
+     * When the other account of a transfer is already in the ledger, both bank lines share its entry:
+     * the category it was filed under is replaced by this account.
+     */
+    private function joinTransfer(BankAccount $account, BankTransaction $transaction): bool
+    {
+        if ($transaction->upi_number === null) {
+            return false;
+        }
+
+        $otherSide = $this->oppositePayment($transaction)
+            ->where('bank_account_id', '!=', $account->id)
+            ->whereNotNull('journal_entry_id')
+            ->with('bankAccount')
+            ->first();
+
+        $lines = $otherSide === null
+            ? collect()
+            : JournalLine::where('journal_entry_id', $otherSide->journal_entry_id)
+                ->where('ledger_account_id', '!=', $otherSide->bankAccount->ledger_account_id)
+                ->get();
+
+        // More lines mean the user split it. A bank account there means it is already paired.
+        if ($lines->count() !== 1 || BankAccount::where('ledger_account_id', $lines->first()->ledger_account_id)->exists()) {
+            return false;
+        }
+
+        $lines->first()->update(['ledger_account_id' => $account->ledger_account_id]);
+        $transaction->update([
+            'journal_entry_id' => $otherSide->journal_entry_id,
+            'ledger_account_id' => $otherSide->bankAccount->ledger_account_id,
+            'category_source' => CategorySource::Transfer,
+        ]);
+
+        return true;
+    }
+
+    private function category(BankAccount $account, BankTransaction $transaction): LedgerAccount
+    {
+        return match ($transaction->category_source) {
+            CategorySource::Refund => $this->refundedCategory($transaction) ?? $transaction->ledgerAccount,
+            // Its other side is gone or already paired, so it is an ordinary row again.
+            CategorySource::Transfer => $this->uncategorized($account, $transaction->direction),
+            default => $transaction->ledgerAccount,
+        };
+    }
+
+    /** A refund cancels the original spending, in whatever category that is now. */
+    private function refundedCategory(BankTransaction $transaction): ?LedgerAccount
+    {
+        return $this->oppositePayment($transaction)
+            ->where('bank_account_id', $transaction->bank_account_id)
+            ->whereNotNull('journal_entry_id')
+            ->with('bankAccount', 'journalEntry.lines.ledgerAccount', 'ledgerAccount')
+            ->first()
+            ?->currentCategory();
+    }
+
+    private function uncategorized(BankAccount $account, Direction $direction): LedgerAccount
+    {
+        $system = $direction === Direction::Out ? SystemAccount::Uncategorized : SystemAccount::UncategorizedIncome;
+
+        return $account->user->ledgerAccounts()->system($system)->firstOrFail();
+    }
+
+    /** @return Builder<BankTransaction> */
+    private function oppositePayment(BankTransaction $transaction): Builder
+    {
+        return BankTransaction::oppositeUpiPayment(
+            $transaction->user_id, $transaction->upi_number, $transaction->amount, $transaction->direction,
+        );
+    }
+}
