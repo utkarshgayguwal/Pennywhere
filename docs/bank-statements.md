@@ -47,7 +47,7 @@ A future bank with different columns gets its own class and changes only the ste
 
 Known limit: a missing first or last row can't be seen from the balances alone. The preview warns when the opening balance differs from the end of the previous statement.
 
-**Not yet checked on a real SBI PDF.** It is built from the patterns below and tested on made-up statements only.
+**Not yet checked on a real SBI or Airtel PDF.** Both are built from the patterns below and tested on made-up statements only.
 
 ## Description patterns
 

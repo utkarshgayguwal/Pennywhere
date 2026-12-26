@@ -1,13 +1,13 @@
 # Build plan
 
-**Status on 26 December 2026:** base setup, stage 1 step 1, and SBI import from step 2 are built. Next: check SBI on real statements, then IndusInd Bank and Airtel Payments Bank. Update this file as steps are completed.
+**Status on 26 December 2026:** base setup, stage 1 step 1, and SBI and Airtel import from step 2 are built. Next: check both on real statements, then IndusInd Bank. Update this file as steps are completed.
 
 Build in this order. Stage 1 is the first version for daily use.
 
 ## Stage 1: know where the money went
 
 1. **Done.** Sign-in, roles, bank accounts and the starter categories.
-2. **SBI done.** Statement import end to end, including ledger entries: SBI first, then IndusInd Bank and Airtel Payments Bank.
+2. **SBI and Airtel done.** Statement import end to end, including ledger entries: SBI first, then IndusInd Bank and Airtel Payments Bank.
 3. Merchants, categories and rules.
 4. Dashboard with movable blocks, and transaction search.
 5. Recurring payments, free to spend and the money story.
@@ -51,7 +51,7 @@ The frontend uses TanStack Query and React Router.
 ## Left for later from step 1
 
 - Password reset and email checks need a mail service. None is set up.
-- `upi_ids` comes with IndusInd and Airtel. Until then, transfers are paired by UPI number only.
+- `upi_ids` comes with IndusInd. Until then, transfers are paired by UPI number only.
 - Merging categories comes with step 3.
 
 ## Out of scope for now
