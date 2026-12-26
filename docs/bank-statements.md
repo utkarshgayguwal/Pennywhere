@@ -47,7 +47,9 @@ A future bank with different columns gets its own class and changes only the ste
 
 Known limit: a missing first or last row can't be seen from the balances alone. The preview warns when the opening balance differs from the end of the previous statement.
 
-**Not yet checked on a real SBI PDF.** It is built from the patterns below and tested on made-up statements only. A real Airtel statement was read with every balance correct; the repairs below came from it and still need a second look on that statement.
+A header can be missing from the text. In SBI's account statement PDF only the word “Balance” is text; the other headings are not. The columns are then worked out from the rows themselves: reference, money out, money in, balance. The balance check would show it if a bank used another order.
+
+**SBI is checked on the layout of one real statement**, with its contents hidden: every row was found and complete. The amounts and balances still need a look on the real one. A real Airtel statement was read with every balance correct; the repairs below came from it and still need a second look on that statement.
 
 ## Description patterns
 
@@ -59,6 +61,7 @@ Read from screenshots, with every real value replaced by a placeholder. Confirm 
 WDL TFR UPI/DR/<12-digit UPI no>/<short name>/<bank code>/<short UPI ID>/UPI <digits> AT <branch code> <BRANCH>
 DEP TFR UPI/CR/<12-digit UPI no>/<short name>/<bank code>/<short UPI ID>/... 
 DEP TFR NEFT*<IFSC>*<reference>*<sender> ...
+DEP TFR UPI/REF/<12-digit UPI no>/CR ...      (looks like a refund; carries no name)
 ATM WDL ATM CASH <number> <ATM location>
 DEBIT ACHDr <mandate code> <company>          (automatic debit, such as a SIP)
 ```

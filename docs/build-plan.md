@@ -1,6 +1,6 @@
 # Build plan
 
-**Status on 26 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, step 3 and step 4 are built. Next: check SBI on a real statement, then IndusInd Bank or step 5. Update this file as steps are completed.
+**Status on 26 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, step 3 and step 4 are built. Next: confirm the amounts of a real SBI statement, then IndusInd Bank or step 5. Update this file as steps are completed.
 
 Build in this order. Stage 1 is the first version for daily use.
 
