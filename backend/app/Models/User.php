@@ -57,6 +57,12 @@ class User extends Authenticatable
         return $this->hasMany(StatementImport::class);
     }
 
+    /** @return HasMany<CategorizationRule, $this> */
+    public function categorizationRules(): HasMany
+    {
+        return $this->hasMany(CategorizationRule::class);
+    }
+
     /** @return HasMany<UserSetting, $this> */
     public function settings(): HasMany
     {
