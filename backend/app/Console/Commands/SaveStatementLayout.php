@@ -22,8 +22,17 @@ class SaveStatementLayout extends Command
 {
     private const string OUTPUT = 'statement-layout.txt';
 
-    /** Table words that every statement shares. Any other letter becomes x and any digit 9. */
-    private const string SHARED_WORDS = '/^(date|particulars|details|transaction|id|debit|credit|balance|page|payment|made|received|via|upi|to|from|vpa|vp|against|rrn)$/i';
+    /** Words that banks print in every customer's statement. Any other letter becomes x and any digit 9. */
+    private const array SHARED_WORDS = [
+        // Table headings
+        'date', 'value', 'post', 'txn', 'transaction', 'id', 'particulars', 'details', 'description', 'narration', 'remarks',
+        'ref', 'reference', 'no', 'number', 'cheque', 'chq', 'branch', 'code', 'debit', 'credit', 'debits', 'credits',
+        'withdrawal', 'withdrawals', 'deposit', 'deposits', 'amount', 'balance', 'inr', 'rs', 'dr', 'cr',
+        // Around the table
+        'page', 'statement', 'account', 'summary', 'total', 'opening', 'closing', 'brought', 'carried', 'forward',
+        // Descriptions
+        'payment', 'made', 'received', 'via', 'upi', 'to', 'from', 'vpa', 'vp', 'against', 'rrn', 'wdl', 'dep', 'tfr', 'neft', 'imps', 'atm',
+    ];
 
     public function handle(PdfTextReader $reader): int
     {
@@ -49,9 +58,12 @@ class SaveStatementLayout extends Command
 
     private function describe(Word $word): string
     {
-        $text = preg_match(self::SHARED_WORDS, $word->text) === 1
-            ? $word->text
-            : preg_replace(['/\p{N}/u', '/[\p{L}\p{M}]/u'], ['9', 'x'], $word->text);
+        // Each run of letters is looked at alone, so the headings in "Ref.No./Cheque" stay readable.
+        $text = preg_replace_callback(
+            '/[\p{L}\p{M}]+/u',
+            fn (array $run) => in_array(strtolower($run[0]), self::SHARED_WORDS, true) ? $run[0] : str_repeat('x', mb_strlen($run[0])),
+            preg_replace('/\p{N}/u', '9', $word->text),
+        );
 
         return sprintf('p%d x%.1f-%.1f y%.1f-%.1f %s', $word->page, $word->left, $word->right, $word->top, $word->bottom, $text);
     }
