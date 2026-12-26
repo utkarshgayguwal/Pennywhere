@@ -15,6 +15,7 @@ use App\Models\LedgerAccount;
 use App\Models\StatementImport;
 use App\Services\Ledger\LedgerService;
 use App\Services\Ledger\OpeningBalanceService;
+use App\Services\Recurring\RecurringService;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +28,7 @@ class ImportPostingService
     public function __construct(
         private readonly LedgerService $ledger,
         private readonly OpeningBalanceService $openingBalances,
+        private readonly RecurringService $recurring,
     ) {}
 
     public function confirm(StatementImport $import): StatementImport
@@ -49,6 +51,7 @@ class ImportPostingService
             }
 
             $import->update(['status' => ImportStatus::Confirmed]);
+            $this->recurring->refresh($import->bankAccount->user);
 
             return $import;
         });
