@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BankAccountController;
 use App\Http\Controllers\Api\BankController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Middleware\EnsureUserIsActive;
@@ -17,4 +18,6 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::patch('settings', [SettingController::class, 'update']);
 
     Route::get('banks', [BankController::class, 'index']);
+
+    Route::get('bank-accounts', [BankAccountController::class, 'index']);
 });
