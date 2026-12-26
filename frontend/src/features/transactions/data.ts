@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { api, apiPage } from '../../lib/api'
 import type { Frequency } from '../recurring/data'
 
@@ -12,6 +12,7 @@ export type Transaction = {
   page: number
   category: { id: number; name: string }
   is_transfer: boolean
+  is_matched: boolean
   can_repeat: boolean
   repeats: Frequency | null
   merchant: { id: number; name: string; remembered_category_id: number | null } | null
@@ -34,6 +35,24 @@ export function useTransactions(params: URLSearchParams) {
   })
 }
 
+/** Everything that adds up or lists what a transaction is filed under. */
+function reload(client: QueryClient) {
+  for (const key of ['merchants', 'imports', 'recurring', 'dashboard', 'ledger', 'months']) client.invalidateQueries({ queryKey: [key] })
+  return client.invalidateQueries({ queryKey: ['transactions'] })
+}
+
+/** Without an account, the transaction is no transfer after all. */
+export function useTransfer() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, accountId }: { id: number; accountId?: number }) =>
+      accountId === undefined
+        ? api<unknown>('DELETE', `/transactions/${id}/transfer`)
+        : api<unknown>('POST', `/transactions/${id}/transfer`, { bank_account_id: accountId }),
+    onSuccess: () => reload(client),
+  })
+}
+
 type Choice = { ids: number[]; categoryId: number; remember?: boolean }
 
 export function useRecategorize() {
@@ -43,9 +62,6 @@ export function useRecategorize() {
       ids.length === 1
         ? api<unknown>('PATCH', `/transactions/${ids[0]}`, { category_id: categoryId, remember })
         : api<unknown>('PATCH', '/transactions', { ids, category_id: categoryId }),
-    onSuccess: () => {
-      for (const key of ['merchants', 'imports', 'recurring', 'dashboard']) client.invalidateQueries({ queryKey: [key] })
-      return client.invalidateQueries({ queryKey: ['transactions'] })
-    },
+    onSuccess: () => reload(client),
   })
 }

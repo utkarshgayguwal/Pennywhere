@@ -11,9 +11,10 @@ import { useCategoryChoices } from '../imports/choices'
 import { RememberPrompt } from '../imports/RememberPrompt'
 import { frequencyNames } from '../recurring/data'
 import { useBankAccounts } from '../settings/data'
-import { useRecategorize, useTransactions, type FilterName, type Transaction } from './data'
+import { useRecategorize, useTransactions, useTransfer, type FilterName, type Transaction } from './data'
 import { Filters } from './Filters'
 import { RepeatDialog } from './RepeatDialog'
+import { TransferDialog } from './TransferDialog'
 
 export function TransactionsPage() {
   const [params, setParams] = useSearchParams()
@@ -23,6 +24,8 @@ export function TransactionsPage() {
   const change = useRecategorize()
   const [selected, setSelected] = useState<number[]>([])
   const [askingFor, setAskingFor] = useState<number | null>(null)
+  const undoTransfer = useTransfer()
+  const [moving, setMoving] = useState<Transaction | null>(null)
   const [repeating, setRepeating] = useState<Transaction | null>(null)
 
   function filter(changes: Partial<Record<FilterName, string>>) {
@@ -68,7 +71,7 @@ export function TransactionsPage() {
       />
 
       <div className="mt-6">
-        <ErrorMessage error={transactions.error ?? choices.error ?? accounts.error ?? change.error} />
+        <ErrorMessage error={transactions.error ?? choices.error ?? accounts.error ?? change.error ?? undoTransfer.error} />
         {transactions.isPending && <p className="text-muted">Loading…</p>}
         {transactions.isSuccess && items.length === 0 && (
           <p>
@@ -162,7 +165,18 @@ export function TransactionsPage() {
                     </td>
                     <td className="py-2">
                       {item.is_transfer ? (
-                        <span className="block py-1 text-muted">Transfer: {item.category.name}</span>
+                        <div className="py-1">
+                          <span className="block text-muted">Transfer: {item.category.name}</span>
+                          {!item.is_matched && <span className="block text-muted">Not in that account’s statements yet</span>}
+                          <button
+                            type="button"
+                            className="text-muted underline underline-offset-4 hover:text-ink"
+                            disabled={undoTransfer.isPending}
+                            onClick={() => undoTransfer.mutate({ id: item.id })}
+                          >
+                            Not a transfer
+                          </button>
+                        </div>
                       ) : (
                         <CategoryPicker
                           label={`Category for ${item.narration}`}
@@ -170,6 +184,7 @@ export function TransactionsPage() {
                           choices={choices.data}
                           disabled={change.isPending && change.variables.ids.includes(item.id)}
                           onChange={(categoryId) => change.mutate({ ids: [item.id], categoryId }, { onSuccess: () => setAskingFor(item.id) })}
+                          onTransfer={() => setMoving(item)}
                         />
                       )}
                       {askingFor === item.id && item.merchant && item.merchant.remembered_category_id !== item.category.id && (
@@ -190,6 +205,7 @@ export function TransactionsPage() {
           </>
         )}
       </div>
+      {moving && <TransferDialog item={moving} accounts={accounts.data ?? []} onClose={() => setMoving(null)} />}
       {repeating && <RepeatDialog item={repeating} onClose={() => setRepeating(null)} />}
     </>
   )
