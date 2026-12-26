@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Transactions\ListTransactionsRequest;
 use App\Http\Requests\Transactions\UpdateManyTransactionsRequest;
 use App\Http\Requests\Transactions\UpdateTransactionRequest;
+use App\Http\Resources\Transactions\ListedTransactionResource;
 use App\Http\Resources\Transactions\TransactionResource;
 use App\Models\BankTransaction;
 use App\Services\Transactions\RecategorizeService;
@@ -25,7 +26,7 @@ class TransactionController extends Controller
 
         return $this->paginated(
             $this->transactions->listFor($request->user(), $filters),
-            TransactionResource::class,
+            ListedTransactionResource::class,
             $this->transactions->totalsFor($request->user(), $filters),
         );
     }

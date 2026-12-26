@@ -20,6 +20,7 @@ class TransactionResource extends JsonResource
 
         return [
             'id' => $this->id,
+            'by_hand' => false,
             'date' => $this->transaction_date->toDateString(),
             'narration' => $this->narration,
             'direction' => $this->direction,

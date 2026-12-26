@@ -100,6 +100,32 @@ class ManualEntryTest extends TestCase
         $this->assertSame(0, JournalEntry::count());
     }
 
+    public function test_the_transaction_list_shows_entries_among_the_rows_of_the_bank(): void
+    {
+        $this->postJson("/api/imports/{$this->import($this->bank, $this->aprilRows())->id}/confirm")->assertOk();
+        $this->add(['date' => '2026-04-03'])->assertCreated();
+        $this->add(['account_id' => $this->bank->ledger_account_id, 'direction' => 'in', 'amount' => '70000', 'category_id' => $this->account('Salary'), 'description' => 'Bonus'])->assertCreated();
+
+        $list = $this->getJson('/api/transactions')->assertOk()->assertJsonPath('meta.total', 6)
+            ->assertJsonPath('meta.money_in', '120000.00')->assertJsonPath('meta.money_out', '4450.00')->json('data');
+        $this->assertSame([true, false, false, true, false, false], array_column($list, 'by_hand'));
+        $this->assertSame('70000.00', $this->getJson('/api/transactions?sort=-amount')->json('data.0.amount'));
+
+        $cash = $this->account('Cash');
+        foreach ([
+            'by_hand=1' => 2, 'search=veget' => 1, 'search=bonus' => 1, 'from=2026-04-04' => 3, 'to=2026-04-03' => 3, "account_id={$this->bank->id}" => 5,
+            "account_id={$this->bank->id}&by_hand=1" => 1, 'direction=in&by_hand=1' => 1, 'min_amount=200.01&by_hand=1' => 1, 'max_amount=200&by_hand=1' => 1,
+            "category_id={$cash}" => 3, "category_id={$this->account('Food')}" => 1, 'kind=income&by_hand=1' => 1, 'needs_review=1&by_hand=1' => 0, 'transfers=1' => 0, "merchant_id={$this->user->merchants()->sole()->id}" => 1,
+        ] as $query => $count) {
+            $this->assertCount($count, $this->getJson("/api/transactions?{$query}")->assertOk()->json('data'), $query);
+        }
+
+        $this->add(['amount' => '900', 'description' => 'New chair']);
+        $this->getJson('/api/dashboard/widgets/money_story?from=2026-04-01&to=2026-04-30')
+            ->assertJsonPath('data.largest_payment', ['name' => 'New chair', 'date' => '2026-04-10', 'amount' => '900.00']);
+        $this->actingAs($this->registeredUser())->getJson('/api/transactions')->assertJsonCount(0, 'data');
+    }
+
     public function test_wrong_input_is_refused(): void
     {
         $other = $this->registeredUser();

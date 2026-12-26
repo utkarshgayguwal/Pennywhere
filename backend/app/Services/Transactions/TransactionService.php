@@ -3,15 +3,20 @@
 namespace App\Services\Transactions;
 
 use App\Enums\Direction;
+use App\Enums\EntrySource;
+use App\Filters\Transactions\EntryFilter;
 use App\Filters\Transactions\TransactionFilter;
 use App\Models\BankTransaction;
+use App\Models\JournalEntry;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
+use Illuminate\Support\Facades\DB;
 
 /**
- * Bank lines that are in the ledger.
+ * Bank rows that are in the ledger, together with the entries added by hand that belong to none of them.
  */
 class TransactionService
 {
@@ -19,18 +24,24 @@ class TransactionService
 
     /**
      * @param  array<string, mixed>  $filters
-     * @return LengthAwarePaginator<int, BankTransaction>
+     * @return LengthAwarePaginator<int, BankTransaction|JournalEntry>
      */
     public function listFor(User $user, array $filters): LengthAwarePaginator
     {
         $sort = $filters['sort'] ?? '-date';
         $order = str_starts_with($sort, '-') ? 'desc' : 'asc';
 
-        return $this->query($user, $filters)
-            ->with(self::RELATIONS)
-            ->orderBy(ltrim($sort, '-') === 'amount' ? 'amount' : 'transaction_date', $order)
+        $page = $this->query($user, $filters)
+            ->orderBy(ltrim($sort, '-') === 'amount' ? 'amount' : 'day', $order)
+            ->orderBy('by_hand', $order)
             ->orderBy('id', $order)
             ->paginate(50);
+
+        $ids = fn (int $byHand) => $page->getCollection()->where('by_hand', $byHand)->pluck('id');
+        $rows = BankTransaction::with(self::RELATIONS)->findMany($ids(0))->keyBy('id');
+        $entries = JournalEntry::with(ManualEntryService::RELATIONS)->findMany($ids(1))->keyBy('id');
+
+        return $page->through(fn (object $item) => $item->by_hand ? $entries[$item->id] : $rows[$item->id]);
     }
 
     /** @param array<string, mixed> $filters */
@@ -48,7 +59,6 @@ class TransactionService
     public function totalsFor(User $user, array $filters): array
     {
         $sums = $this->query($user, $filters)
-            ->toBase()
             ->groupBy('direction')
             ->selectRaw('direction, SUM(amount) AS total')
             ->pluck('total', 'direction');
@@ -59,12 +69,23 @@ class TransactionService
 
     /**
      * @param  array<string, mixed>  $filters
-     * @return Builder<BankTransaction>
      */
     private function query(User $user, array $filters): Builder
     {
-        return (new TransactionFilter($filters))->apply(
-            BankTransaction::query()->where('user_id', $user->id)->whereNotNull('journal_entry_id'),
-        );
+        $rows = (new TransactionFilter($filters))
+            ->apply(BankTransaction::query()->where('user_id', $user->id)->whereNotNull('journal_entry_id'))
+            ->selectRaw('id, 0 AS by_hand, transaction_date AS day, direction, amount');
+
+        $entries = (new EntryFilter($filters))
+            ->apply(JournalEntry::query()
+                ->join('journal_lines AS own', fn (JoinClause $join) => $join
+                    ->on('own.journal_entry_id', '=', 'journal_entries.id')
+                    ->on('own.ledger_account_id', '=', 'journal_entries.own_account_id'))
+                ->where('journal_entries.user_id', $user->id)
+                ->where('source', EntrySource::Manual)
+                ->whereDoesntHave('bankTransactions'))
+            ->selectRaw("journal_entries.id, 1 AS by_hand, entry_date AS day, CASE WHEN own.credit > 0 THEN 'out' ELSE 'in' END AS direction, own.debit + own.credit AS amount");
+
+        return DB::query()->fromSub($rows->toBase()->unionAll($entries->toBase()), 'transactions');
     }
 }

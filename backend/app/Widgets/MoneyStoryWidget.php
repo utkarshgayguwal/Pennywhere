@@ -4,6 +4,7 @@ namespace App\Widgets;
 
 use App\Enums\CategoryKind;
 use App\Models\BankTransaction;
+use App\Models\JournalEntry;
 use App\Models\User;
 use App\Services\Reports\LedgerTotals;
 use App\Services\Reports\Period;
@@ -76,16 +77,23 @@ class MoneyStoryWidget implements Widget
     private function largestPayment(User $user, Period $period): ?array
     {
         [$from, $to] = $period->dates();
-        /** @var ?BankTransaction $payment */
         $payment = $this->transactions->listFor($user, [
             'kind' => CategoryKind::Expense->value, 'direction' => 'out', 'from' => $from, 'to' => $to, 'sort' => '-amount',
         ])->first();
 
-        return $payment === null ? null : [
-            'name' => $payment->merchant->name ?? $payment->narration,
-            'date' => $payment->transaction_date->toDateString(),
-            'amount' => $payment->amount,
-        ];
+        return match (true) {
+            $payment instanceof BankTransaction => [
+                'name' => $payment->merchant->name ?? $payment->narration,
+                'date' => $payment->transaction_date->toDateString(),
+                'amount' => $payment->amount,
+            ],
+            $payment instanceof JournalEntry => [
+                'name' => $payment->description,
+                'date' => $payment->entry_date->toDateString(),
+                'amount' => $payment->amount(),
+            ],
+            default => null,
+        };
     }
 
     /** @param array<int, BigDecimal> $amounts */
