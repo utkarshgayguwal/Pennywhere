@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button } from '../../components/Button'
-import { SelectField, TextField } from '../../components/Field'
+import { DateField, SelectField, TextField } from '../../components/Field'
 import { cleanAmount } from '../../lib/money'
 import { CategoryOptions } from '../imports/CategoryPicker'
 import type { Choice } from '../imports/choices'
@@ -34,8 +34,8 @@ export function Filters({ params, onChange, onClear, accounts, choices, merchant
         <div className="col-span-2">
           <Typed label="Search" type="search" value={value('search')} onSettled={(search) => onChange({ search })} hint="A name, UPI ID or any text from the bank." />
         </div>
-        <TextField label="From" type="date" value={value('from')} max={value('to') || undefined} onChange={(event) => onChange({ from: event.target.value })} />
-        <TextField label="To" type="date" value={value('to')} min={value('from') || undefined} onChange={(event) => onChange({ to: event.target.value })} />
+        <DateField label="From" value={value('from')} max={value('to') || undefined} onChange={(from) => onChange({ from })} />
+        <DateField label="To" value={value('to')} min={value('from') || undefined} onChange={(to) => onChange({ to })} />
         <SelectField label="Category" value={value('category_id')} onChange={(event) => onChange({ category_id: event.target.value })}>
           <option value="">All</option>
           <CategoryOptions choices={choices} />

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
-import { SelectField, TextField } from '../../components/Field'
+import { DateField, SelectField, TextField } from '../../components/Field'
 import { ErrorMessage } from '../../components/Message'
 import { fieldError } from '../../lib/api'
 import { formatDate } from '../../lib/date'
@@ -75,6 +75,7 @@ export function AccountsPage() {
 function AccountDialog({ account, onClose }: { account: BankAccount | null; onClose: () => void }) {
   const banks = useBanks()
   const change = useChange('bank-accounts')
+  const [openingDate, setOpeningDate] = useState(account?.opening_date ?? '')
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -91,7 +92,7 @@ function AccountDialog({ account, onClose }: { account: BankAccount | null; onCl
           nickname: text('nickname'),
           ...(account?.opening_locked
             ? {}
-            : { opening_balance: cleanAmount(text('opening_balance')) || '0', opening_date: text('opening_date') || null }),
+            : { opening_balance: cleanAmount(text('opening_balance')) || '0', opening_date: openingDate || null }),
           // The saved number is never sent back to the browser, so blank means "leave it as it is".
           ...(accountNumber ? { account_number: accountNumber } : {}),
         },
@@ -144,11 +145,10 @@ function AccountDialog({ account, onClose }: { account: BankAccount | null; onCl
                 hint="What was in the account just before your first statement."
                 error={fieldError(change.error, 'opening_balance')}
               />
-              <TextField
+              <DateField
                 label="Opening balance date (optional)"
-                name="opening_date"
-                type="date"
-                defaultValue={account?.opening_date ?? ''}
+                value={openingDate}
+                onChange={setOpeningDate}
                 error={fieldError(change.error, 'opening_date')}
               />
             </>

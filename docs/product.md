@@ -109,7 +109,7 @@ Later you can keep several dashboards, such as “My month” and “Accountant�
 | Features | Switch budgets, goals, tags or the ledger off if you don’t use them |
 | Periods | Calendar quarters or an April to March year |
 | Alerts | Choose the condition, the limit and where you are told |
-| Display | Light or dark mode from a toggle at the bottom left of the side panel, remembered for each user. Table columns, number and date format in Settings |
+| Display | Light or dark mode from a toggle at the bottom left of the side panel, remembered for each user. Table columns and number format in Settings. Dates are always dd/mm/yyyy, also in date fields, whatever the browser's language |
 
 A saved layout works for statements with a clear table. A bank with an unusual PDF still needs its own parser.
 

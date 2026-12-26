@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { periodName, today, type Period } from '../lib/period'
 import { Button } from './Button'
-import { TextField } from './Field'
+import { DateField } from './Field'
 import type { Range } from './usePeriod'
 
 const ranges: { range: Range; label: string }[] = [
@@ -49,7 +49,7 @@ export function PeriodBar({ range, period, onRange, onStep, onDates }: Props) {
   )
 }
 
-/** Keeps what is being typed. A half-typed date is empty or has a year such as 0002, and is not used until it is complete. */
+/** Keeps what is being typed. The two dates are not used until both are there and in order. */
 function CustomDates({ period, onDates }: { period: Period; onDates: (period: Period) => void }) {
   const [typed, setTyped] = useState(period)
   const [shown, setShown] = useState(period)
@@ -62,18 +62,17 @@ function CustomDates({ period, onDates }: { period: Period; onDates: (period: Pe
 
   function change(next: Period) {
     setTyped(next)
-    if (next.from >= '2000-01-01' && next.to >= next.from && next.to <= '2099-12-31') onDates(next)
+    if (next.from >= '2000-01-01' && next.to >= next.from) onDates(next)
   }
 
   return (
     <div className="flex gap-3">
-      <TextField label="From" type="date" value={typed.from} onChange={(event) => change({ ...typed, from: event.target.value })} />
-      <TextField
+      <DateField label="From" value={typed.from} onChange={(from) => change({ ...typed, from })} />
+      <DateField
         label="To"
-        type="date"
         value={typed.to}
         error={typed.from && typed.to && typed.to < typed.from ? 'This is before the first date.' : undefined}
-        onChange={(event) => change({ ...typed, to: event.target.value })}
+        onChange={(to) => change({ ...typed, to })}
       />
     </div>
   )
