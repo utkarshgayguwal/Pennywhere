@@ -9,6 +9,7 @@ use App\Widgets\FixedOutflowWidget;
 use App\Widgets\FreeToSpendWidget;
 use App\Widgets\GoalsWidget;
 use App\Widgets\InvestedWidget;
+use App\Widgets\LoansWidget;
 use App\Widgets\MoneyStoryWidget;
 use App\Widgets\MonthsWidget;
 use App\Widgets\NeedsReviewWidget;
@@ -25,6 +26,7 @@ enum WidgetType: string
     case FixedOutflow = 'fixed_outflow';
     case Budgets = 'budgets';
     case Goals = 'goals';
+    case Loans = 'loans';
     case MoneyStory = 'money_story';
     case Months = 'months';
     case Categories = 'categories';
@@ -41,6 +43,7 @@ enum WidgetType: string
             self::FixedOutflow => FixedOutflowWidget::class,
             self::Budgets => BudgetsWidget::class,
             self::Goals => GoalsWidget::class,
+            self::Loans => LoansWidget::class,
             self::MoneyStory => MoneyStoryWidget::class,
             self::Months => MonthsWidget::class,
             self::Categories => CategoriesWidget::class,
@@ -54,7 +57,7 @@ enum WidgetType: string
         return match ($this) {
             self::Spent, self::Earned, self::Invested => WidgetSize::Small,
             self::FreeToSpend, self::FixedOutflow, self::Months, self::Categories => WidgetSize::Medium,
-            self::Budgets, self::Goals, self::MoneyStory, self::NeedsReview => WidgetSize::Large,
+            self::Budgets, self::Goals, self::Loans, self::MoneyStory, self::NeedsReview => WidgetSize::Large,
         };
     }
 }

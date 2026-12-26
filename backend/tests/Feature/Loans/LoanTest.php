@@ -87,6 +87,18 @@ class LoanTest extends TestCase
         $this->getJson('/api/loans')->assertJsonPath('data.loans.0.owed', '10000.00');
     }
 
+    public function test_the_dashboard_shows_the_loans_that_are_not_paid_back(): void
+    {
+        $id = $this->add();
+        $this->add(['name' => 'Paid back', 'owed_on' => '2026-01-01']);
+
+        $url = '/api/dashboard/widgets/loans?from=2025-01-01&to=2025-01-31';
+        $this->getJson($url)->assertOk()->assertJsonPath('data', [
+            'total' => '10000.00', 'monthly' => '5000.00', 'items' => [['id' => $id, 'name' => 'Bike', 'owed' => '10000.00', 'end' => '2026-09-05']],
+        ]);
+        $this->actingAs($this->registeredUser())->getJson($url)->assertJsonPath('data.items', []);
+    }
+
     public function test_a_loan_without_interest(): void
     {
         $this->add(['yearly_rate' => '0', 'emi' => '2500']);
