@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\BankAccountController;
 use App\Http\Controllers\Api\BankController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ImportController;
+use App\Http\Controllers\Api\ImportTransactionController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
@@ -41,5 +42,6 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::post('imports', [ImportController::class, 'store']);
     Route::middleware('can:manage,import')->group(function () {
         Route::get('imports/{import}', [ImportController::class, 'show']);
+        Route::get('imports/{import}/transactions', [ImportTransactionController::class, 'index']);
     });
 });

@@ -51,4 +51,18 @@ class BankTransaction extends Model
     {
         return $this->belongsTo(JournalEntry::class);
     }
+
+    /**
+     * The account on the other side of this bank line: from the ledger once posted, else the preview choice.
+     */
+    public function currentCategory(): LedgerAccount
+    {
+        if ($this->journalEntry === null) {
+            return $this->ledgerAccount;
+        }
+
+        return $this->journalEntry->lines
+            ->firstOrFail(fn (JournalLine $line) => $line->ledger_account_id !== $this->bankAccount->ledger_account_id)
+            ->ledgerAccount;
+    }
 }

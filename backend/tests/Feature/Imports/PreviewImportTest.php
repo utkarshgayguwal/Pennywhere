@@ -47,4 +47,19 @@ class PreviewImportTest extends TestCase
             ->assertJsonPath('data.gap.previous_closing_balance', '55750.00')
             ->assertJsonPath('data.sets_opening_balance', false);
     }
+
+    public function test_listing_the_rows_of_an_import(): void
+    {
+        $import = $this->import($this->sbiAccount($this->registeredUser()), $this->aprilRows());
+
+        $this->getJson("/api/imports/{$import->id}/transactions")
+            ->assertOk()
+            ->assertJsonPath('meta.total', 4)
+            ->assertJsonPath('data.0.amount', '250.00')
+            ->assertJsonPath('data.0.direction', 'out')
+            ->assertJsonPath('data.0.category.name', 'Uncategorized')
+            ->assertJsonPath('data.1.category.name', 'Uncategorized income');
+
+        $this->actingAs($this->registeredUser())->getJson("/api/imports/{$import->id}/transactions")->assertNotFound();
+    }
 }
