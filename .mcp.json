@@ -2,7 +2,10 @@
     "mcpServers": {
         "laravel-boost": {
             "command": "php",
-            "args": ["backend/artisan", "boost:mcp"]
+            "args": ["backend/artisan", "boost:mcp"],
+            "env": {
+                "DB_DATABASE": "expense_tracker_test"
+            }
         }
     }
 }
