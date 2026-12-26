@@ -75,7 +75,12 @@
     }
     select::picker-icon {
       color: var(--muted);
+      /* Stays in view when the text is longer than the field. */
+      position: sticky;
+      right: 0;
       margin-left: auto;
+      padding-left: 0.75em;
+      background: inherit;
       font-size: 0.75em;
     }
     ::picker(select) {
