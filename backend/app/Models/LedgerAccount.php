@@ -60,6 +60,12 @@ class LedgerAccount extends Model
         return $this->hasMany(JournalLine::class);
     }
 
+    /** @return HasMany<AccountValuation, $this> oldest first */
+    public function valuations(): HasMany
+    {
+        return $this->hasMany(AccountValuation::class)->orderBy('valued_on');
+    }
+
     /** @param Builder<self> $query */
     public function scopeCategories(Builder $query): void
     {
