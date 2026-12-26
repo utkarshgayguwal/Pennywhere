@@ -5,11 +5,14 @@ namespace App\Services\Accounts;
 use App\Enums\SystemAccount;
 use App\Models\BankAccount;
 use App\Models\User;
+use App\Services\Ledger\OpeningBalanceService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class BankAccountService
 {
+    public function __construct(private readonly OpeningBalanceService $openingBalances) {}
+
     /** @return Collection<int, BankAccount> */
     public function listFor(User $user): Collection
     {
@@ -33,9 +36,10 @@ class BankAccountService
                 'subtype' => $parent->subtype,
             ]);
 
-            return $user->bankAccounts()
-                ->create([...$data, 'ledger_account_id' => $ledgerAccount->id])
-                ->load('bank');
+            $account = $user->bankAccounts()->create([...$data, 'ledger_account_id' => $ledgerAccount->id])->refresh();
+            $this->openingBalances->sync($account);
+
+            return $account->load('bank');
         });
     }
 
@@ -45,6 +49,7 @@ class BankAccountService
         return DB::transaction(function () use ($account, $data): BankAccount {
             $account->update($data);
             $account->ledgerAccount->update(['name' => $account->nickname]);
+            $this->openingBalances->sync($account);
 
             return $account->load('bank');
         });
@@ -54,6 +59,7 @@ class BankAccountService
     {
         DB::transaction(function () use ($account): void {
             $ledgerAccount = $account->ledgerAccount;
+            $this->openingBalances->remove($account);
             $account->delete();
             $ledgerAccount->delete();
         });
