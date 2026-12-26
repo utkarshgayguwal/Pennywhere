@@ -10,6 +10,7 @@ use App\Exceptions\WrongPdfPasswordException;
 use App\Jobs\ProcessStatementJob;
 use App\Models\BankAccount;
 use App\Models\BankTransaction;
+use App\Models\ImportFailure;
 use App\Models\Merchant;
 use App\Models\StatementImport;
 use App\Parsers\ParserRegistry;
@@ -44,6 +45,8 @@ class StatementImportService
         } catch (WrongPdfPasswordException $exception) {
             throw ValidationException::withMessages(['password' => $exception->getMessage()]);
         } catch (StatementException $exception) {
+            ImportFailure::record($account, $exception->getMessage());
+
             throw ValidationException::withMessages(['file' => $exception->getMessage()]);
         }
 

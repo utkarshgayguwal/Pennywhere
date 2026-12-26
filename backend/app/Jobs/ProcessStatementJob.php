@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Enums\ImportStatus;
 use App\Exceptions\StatementException;
+use App\Models\ImportFailure;
 use App\Models\StatementImport;
 use App\Parsers\Word;
 use App\Services\Imports\StatementProcessor;
@@ -56,8 +57,12 @@ class ProcessStatementJob implements ShouldBeEncrypted, ShouldQueue
 
     private function markFailed(string $message = 'Something went wrong while reading this statement.'): void
     {
-        StatementImport::whereKey($this->importId)
+        $failed = StatementImport::whereKey($this->importId)
             ->where('status', ImportStatus::Processing)
             ->update(['status' => ImportStatus::Failed, 'error_message' => $message]);
+
+        if ($failed === 1) {
+            ImportFailure::record(StatementImport::with('bankAccount')->findOrFail($this->importId)->bankAccount, $message);
+        }
     }
 }

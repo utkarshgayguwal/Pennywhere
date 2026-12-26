@@ -57,6 +57,12 @@ class User extends Authenticatable
         return $this->hasMany(StatementImport::class);
     }
 
+    /** @return HasMany<ImportFailure, $this> */
+    public function importFailures(): HasMany
+    {
+        return $this->hasMany(ImportFailure::class);
+    }
+
     /** @return HasMany<Merchant, $this> */
     public function merchants(): HasMany
     {
