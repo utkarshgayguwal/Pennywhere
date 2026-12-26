@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BankAccountController;
 use App\Http\Controllers\Api\BankController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\ImportController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
@@ -35,4 +36,6 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::post('categories/{category}/restore', [CategoryController::class, 'restore']);
         Route::delete('categories/{category}', [CategoryController::class, 'destroy']);
     });
+
+    Route::post('imports', [ImportController::class, 'store']);
 });

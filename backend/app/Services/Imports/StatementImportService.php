@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Services\Imports;
+
+use App\Enums\ImportStatus;
+use App\Exceptions\ConflictException;
+use App\Exceptions\StatementException;
+use App\Exceptions\WrongPdfPasswordException;
+use App\Jobs\ProcessStatementJob;
+use App\Models\BankAccount;
+use App\Models\StatementImport;
+use App\Parsers\ParserRegistry;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use SensitiveParameter;
+
+class StatementImportService
+{
+    public function __construct(
+        private readonly PdfTextReader $reader,
+        private readonly ParserRegistry $parsers,
+    ) {}
+
+    /**
+     * Opens the PDF now, while the password is at hand, and leaves the reading to a background job.
+     */
+    public function start(BankAccount $account, UploadedFile $file, #[SensitiveParameter] ?string $password): StatementImport
+    {
+        if ($this->parsers->for($account->bank) === null) {
+            throw ValidationException::withMessages(['bank_account_id' => "Statements from {$account->bank->name} can’t be read yet."]);
+        }
+
+        $hash = hash_file('sha256', $file->getPathname());
+        $this->ensureNew($account, $hash);
+
+        try {
+            $words = $this->reader->read($file->getPathname(), $password);
+        } catch (WrongPdfPasswordException $exception) {
+            throw ValidationException::withMessages(['password' => $exception->getMessage()]);
+        } catch (StatementException $exception) {
+            throw ValidationException::withMessages(['file' => $exception->getMessage()]);
+        }
+
+        return DB::transaction(function () use ($account, $hash, $words): StatementImport {
+            // Two uploads at the same moment wait for each other here.
+            BankAccount::whereKey($account->id)->lockForUpdate()->first();
+            $this->ensureNew($account, $hash);
+            $account->imports()->where('status', ImportStatus::Failed)->delete();
+
+            $import = $account->imports()->create([
+                'user_id' => $account->user_id,
+                'file_hash' => $hash,
+                'status' => ImportStatus::Processing,
+            ]);
+
+            ProcessStatementJob::dispatch($import->id, $words);
+
+            return $import;
+        });
+    }
+
+    /**
+     * Throws away an import that has not reached the ledger, with its rows.
+     */
+    public function discard(StatementImport $import): void
+    {
+        DB::transaction(function () use ($import): void {
+            if (StatementImport::lockForUpdate()->findOrFail($import->id)->status === ImportStatus::Confirmed) {
+                throw new ConflictException('This statement is already in your ledger, so it can’t be discarded.');
+            }
+
+            $import->delete();
+        });
+    }
+
+    private function ensureNew(BankAccount $account, string $hash): void
+    {
+        if ($account->imports()->where('status', ImportStatus::Confirmed)->where('file_hash', $hash)->exists()) {
+            throw new ConflictException('You already imported this file.');
+        }
+
+        // Rows waiting in one preview would look like duplicates in another, so finish one at a time.
+        if ($account->imports()->whereIn('status', [ImportStatus::Processing, ImportStatus::Ready])->exists()) {
+            throw new ConflictException('Another statement for this account is waiting. Confirm or discard it first.');
+        }
+    }
+}
