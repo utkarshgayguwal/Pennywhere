@@ -29,13 +29,7 @@ class SbiParser extends BaseStatementParser
             return Payee::company($match[1]);
         }
 
-        $parts = explode('/', strstr($narration, 'UPI/') ?: '');
-
-        if (count($parts) < 6 || trim($parts[3]) === '') {
-            return null;
-        }
-
-        return Payee::upi(str_replace(' ', '', $parts[5]), trim($parts[3]));
+        return Payee::fromUpiText($narration);
     }
 
     protected function upiNumber(string $compactNarration): ?string

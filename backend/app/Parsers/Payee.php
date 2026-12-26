@@ -25,6 +25,18 @@ final readonly class Payee
         return new self($name ?? $id, $key, $kind);
     }
 
+    /** Reads text where the name is the fourth part and the UPI ID the sixth, such as UPI/DR/<number>/<name>/<bank>/<UPI ID>. */
+    public static function fromUpiText(string $narration): ?self
+    {
+        $parts = explode('/', strstr($narration, 'UPI/') ?: '');
+
+        if (count($parts) < 6 || trim($parts[3]) === '') {
+            return null;
+        }
+
+        return self::upi(str_replace(' ', '', $parts[5]), trim($parts[3]));
+    }
+
     /** A company that takes money automatically, such as for a SIP, an EMI or insurance. */
     public static function company(string $name): self
     {
