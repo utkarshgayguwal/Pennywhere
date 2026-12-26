@@ -15,6 +15,8 @@ export type Transaction = {
   category: { id: number; name: string }
   is_transfer: boolean
   is_matched: boolean
+  /** What the user had added by hand about this payment. */
+  entry: { id: number; description: string } | null
   can_repeat: boolean
   repeats: Frequency | null
   merchant: { id: number; name: string; remembered_category_id: number | null } | null
@@ -30,6 +32,9 @@ export type Entry = {
   amount: string
   account: { id: number; nickname: string }
   category: { id: number; name: string }
+  /** Only a bank payment can turn up in a statement. */
+  is_bank_payment: boolean
+  look_alikes: { id: number; date: string; narration: string }[]
 }
 
 /** The filters live in the address bar, so a filtered list can be linked to, bookmarked and gone back to. */
@@ -81,6 +86,18 @@ export function useSaveEntry() {
 export function useDeleteEntry() {
   const client = useQueryClient()
   return useMutation({ mutationFn: (id: number) => api<void>('DELETE', `/entries/${id}`), onSuccess: () => reload(client) })
+}
+
+/** Without a bank row, the entry and the row it had are two payments again. */
+export function useMatch() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ entryId, rowId }: { entryId: number; rowId?: number }) =>
+      rowId === undefined
+        ? api<unknown>('DELETE', `/entries/${entryId}/match`)
+        : api<unknown>('POST', `/entries/${entryId}/match`, { transaction_id: rowId }),
+    onSuccess: () => reload(client),
+  })
 }
 
 type Choice = { ids: number[]; categoryId: number; remember?: boolean }

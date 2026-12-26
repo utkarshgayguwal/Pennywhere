@@ -107,8 +107,13 @@ function Accounts({ accounts }: { accounts: AccountCheck[] }) {
               ))}
               {account.only_in_records.map((entry, index) => (
                 <span key={index} className="block">
-                  You marked a transfer of {formatRupees(entry.amount.replace('-', ''))} on {dayName(entry.date)} that is not in this account’s statements:{' '}
-                  {entry.description}
+                  {entry.by_hand ? 'You added a payment' : 'You marked a transfer'} of {formatRupees(entry.amount.replace('-', ''))} on {dayName(entry.date)} that is not in this
+                  account’s statements: {entry.description}{' '}
+                  {entry.by_hand && (
+                    <Link to={`/transactions?${new URLSearchParams({ by_hand: '1', from: entry.date, to: entry.date })}`} className={link}>
+                      Look at it
+                    </Link>
+                  )}
                 </span>
               ))}
             </td>

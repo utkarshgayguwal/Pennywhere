@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, apiPage, type Page } from '../../lib/api'
+import { reload } from '../transactions/data'
 
 export type ImportStatus = 'processing' | 'ready' | 'failed' | 'confirmed'
 
@@ -20,6 +21,8 @@ export type StatementImport = {
 export type ImportDetail = StatementImport & {
   sets_opening_balance: boolean
   gap: { previous_closing_balance: string } | null
+  /** Payments added by hand that seem to be in this statement too. */
+  look_alikes: number
 }
 
 export type ImportRow = {
@@ -86,11 +89,8 @@ export function useConfirmImport(id: string) {
   return useMutation({
     mutationFn: () => api<ImportDetail>('POST', `/imports/${id}/confirm`),
     onSuccess: () => {
-      client.invalidateQueries({ queryKey: listKey })
       client.invalidateQueries({ queryKey: ['bank-accounts'] })
-      client.invalidateQueries({ queryKey: ['transactions'] })
-      client.invalidateQueries({ queryKey: ['recurring'] })
-      client.invalidateQueries({ queryKey: ['dashboard'] })
+      return reload(client)
     },
   })
 }

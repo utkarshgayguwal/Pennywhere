@@ -31,6 +31,15 @@ export function ImportPage() {
         </p>
       )}
       {(status === 'ready' || status === 'confirmed') && <Summary statement={statement.data} />}
+      {statement.data.look_alikes > 0 && (
+        <p className="mt-5 rounded-md bg-selected p-4">
+          {statement.data.look_alikes === 1 ? 'A payment you added by hand looks' : `${statement.data.look_alikes} payments you added by hand look`} like a row of this statement.{' '}
+          <Link to="/transactions?by_hand=1" className="font-medium text-accent underline underline-offset-4">
+            Check whether it is the same one
+          </Link>
+          , so that it doesn’t count twice.
+        </p>
+      )}
       {status !== 'confirmed' && <Actions statement={statement.data} />}
       {(status === 'ready' || status === 'confirmed') && <Rows id={id} editable={status === 'ready'} />}
     </>

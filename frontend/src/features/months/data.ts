@@ -17,13 +17,24 @@ export type AccountCheck = {
   difference: string | null
   last_row_date: string | null
   gaps: { after: string; before: string; amount: string }[]
-  only_in_records: { date: string; description: string; amount: string }[]
+  only_in_records: { date: string; description: string; amount: string; by_hand: boolean }[]
 }
 
 export type HistoryEntry = {
   id: number
-  action: 'month_closed' | 'month_reopened' | 'category_changed' | 'categories_merged' | 'statement_added' | 'opening_balance_changed'
-  changes: { reason?: string; from?: string; to?: string; account?: string; balance?: string }
+  action:
+    | 'month_closed'
+    | 'month_reopened'
+    | 'category_changed'
+    | 'categories_merged'
+    | 'statement_added'
+    | 'opening_balance_changed'
+    | 'entry_added'
+    | 'entry_changed'
+    | 'entry_removed'
+    | 'entry_matched'
+    | 'entry_unmatched'
+  changes: { reason?: string; from?: string; to?: string; account?: string; balance?: string; description?: string; amount?: string }
   transaction: { date: string; narration: string; amount: string; direction: 'in' | 'out' } | null
   created_at: string
 }

@@ -11,7 +11,7 @@ import { useCategoryChoices } from '../imports/choices'
 import { RememberPrompt } from '../imports/RememberPrompt'
 import { frequencyNames } from '../recurring/data'
 import { useBankAccounts } from '../settings/data'
-import { useRecategorize, useTransactions, useTransfer, type Entry, type FilterName, type Transaction } from './data'
+import { useMatch, useRecategorize, useTransactions, useTransfer, type Entry, type FilterName, type Transaction } from './data'
 import { EntryDialog } from './EntryDialog'
 import { EntryRow } from './EntryRow'
 import { Filters } from './Filters'
@@ -27,6 +27,7 @@ export function TransactionsPage() {
   const [selected, setSelected] = useState<number[]>([])
   const [askingFor, setAskingFor] = useState<number | null>(null)
   const undoTransfer = useTransfer()
+  const undoMatch = useMatch()
   const [moving, setMoving] = useState<Transaction | null>(null)
   const [entering, setEntering] = useState<Entry | 'new' | null>(null)
   const [repeating, setRepeating] = useState<Transaction | null>(null)
@@ -80,7 +81,7 @@ export function TransactionsPage() {
       />
 
       <div className="mt-6">
-        <ErrorMessage error={transactions.error ?? choices.error ?? accounts.error ?? change.error ?? undoTransfer.error} />
+        <ErrorMessage error={transactions.error ?? choices.error ?? accounts.error ?? change.error ?? undoTransfer.error ?? undoMatch.error} />
         {transactions.isPending && <p className="text-muted">Loading…</p>}
         {transactions.isSuccess && items.length === 0 && (
           <p>
@@ -170,7 +171,7 @@ export function TransactionsPage() {
                         )}
                       </td>
                       <td className="py-3 pr-4 tabular-nums">{formatDate(item.date)}</td>
-                      <Description item={item} onRepeat={() => setRepeating(item)} />
+                      <Description item={item} onRepeat={() => setRepeating(item)} onUnmatch={(entryId) => undoMatch.mutate({ entryId })} />
                       <td className="py-3 pr-4 text-right tabular-nums">
                         {item.direction === 'in' ? '+' : '−'}
                         {formatRupees(item.amount)}
@@ -227,7 +228,7 @@ export function TransactionsPage() {
   )
 }
 
-function Description({ item, onRepeat }: { item: Transaction; onRepeat: () => void }) {
+function Description({ item, onRepeat, onUnmatch }: { item: Transaction; onRepeat: () => void; onUnmatch: (entryId: number) => void }) {
   return (
     <td className="py-3 pr-4 break-words">
       {item.merchant && (
@@ -239,6 +240,14 @@ function Description({ item, onRepeat }: { item: Transaction; onRepeat: () => vo
       <span className="block text-muted">
         {item.account.nickname}, statement page {item.page}
       </span>
+      {item.entry && (
+        <span className="block">
+          Your entry: {item.entry.description}{' '}
+          <button type="button" className="ml-2 text-muted underline underline-offset-4 hover:text-ink" onClick={() => item.entry && onUnmatch(item.entry.id)}>
+            Not the same payment
+          </button>
+        </span>
+      )}
       {item.repeats ? (
         <Link to="/recurring" className="text-accent underline underline-offset-4">
           {frequencyNames[item.repeats]}
