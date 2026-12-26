@@ -40,4 +40,47 @@ class RuleTest extends TestCase
         $this->assertCount($this->user->categorizationRules()->count(), $values);
         $this->assertLessThan(array_search('swiggy', $values, true), array_search('instamart', $values, true));
     }
+
+    public function test_a_new_rule_is_tried_first_and_reaches_the_waiting_preview(): void
+    {
+        $import = $this->import($this->sbiAccount($this->user), $this->aprilRows());
+        $rows = "/api/imports/{$import->id}/transactions";
+        $this->getJson($rows)->assertJsonPath('data.0.category_source', 'none')->assertJsonPath('data.2.category.name', 'Cash');
+
+        foreach (['sample cafe' => 'Mess', 'atm cash 1234' => 'Travel'] as $value => $category) {
+            $this->postJson('/api/rules', ['value' => $value, 'category_id' => $this->category($category)->id])
+                ->assertCreated()
+                ->assertJsonPath('data.is_active', true)
+                ->assertJsonPath('data.operator', 'contains');
+        }
+
+        $this->getJson('/api/rules')->assertJsonPath('data.0.value', 'atm cash 1234')->assertJsonPath('data.1.value', 'sample cafe');
+        $this->getJson($rows)->assertJsonPath('data.0.category.name', 'Mess')->assertJsonPath('data.2.category.name', 'Travel');
+    }
+
+    public function test_a_new_rule_never_replaces_what_i_chose_myself(): void
+    {
+        $import = $this->import($this->sbiAccount($this->user), $this->aprilRows());
+        $row = $import->transactions()->first();
+        $this->patchJson("/api/imports/{$import->id}/transactions/{$row->id}", ['category_id' => $this->category('Groceries')->id]);
+
+        $this->postJson('/api/rules', ['value' => 'sample cafe', 'category_id' => $this->category('Mess')->id])->assertCreated();
+
+        $this->getJson("/api/imports/{$import->id}/transactions")->assertJsonPath('data.0.category.name', 'Groceries');
+    }
+
+    public function test_a_new_rule_is_checked(): void
+    {
+        $category = $this->category('Mess')->id;
+
+        foreach ([
+            'value' => [['category_id' => $category], ['value' => 'ab', 'category_id' => $category], ['value' => 'Swiggy', 'category_id' => $category]],
+            'category_id' => [['value' => 'sample'], ['value' => 'sample', 'category_id' => LedgerAccount::factory()->create()->id]],
+            'operator' => [['value' => 'sample', 'category_id' => $category, 'operator' => 'regex']],
+        ] as $field => $wrong) {
+            foreach ($wrong as $data) {
+                $this->postJson('/api/rules', $data)->assertUnprocessable()->assertJsonStructure(['errors' => [$field]]);
+            }
+        }
+    }
 }

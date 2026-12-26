@@ -42,6 +42,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     });
 
     Route::get('rules', [RuleController::class, 'index']);
+    Route::post('rules', [RuleController::class, 'store']);
 
     Route::get('merchants', [MerchantController::class, 'index']);
     Route::middleware('can:manage,merchant')->group(function () {

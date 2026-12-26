@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Rules\SaveRuleRequest;
 use App\Http\Resources\Rules\RuleResource;
 use App\Services\Categories\RuleService;
 use Illuminate\Http\JsonResponse;
@@ -18,5 +19,10 @@ class RuleController extends Controller
     public function index(Request $request): JsonResponse
     {
         return $this->success(RuleResource::collection($this->rules->listFor($request->user())));
+    }
+
+    public function store(SaveRuleRequest $request): JsonResponse
+    {
+        return $this->created(new RuleResource($this->rules->create($request->user(), $request->validated())), 'Rule added.');
     }
 }
