@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ImportController;
 use App\Http\Controllers\Api\ImportTransactionController;
+use App\Http\Controllers\Api\LedgerController;
 use App\Http\Controllers\Api\MerchantController;
 use App\Http\Controllers\Api\MonthController;
 use App\Http\Controllers\Api\RecurringController;
@@ -76,6 +77,9 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::post('recurring', [RecurringController::class, 'store']);
     Route::post('recurring/refresh', [RecurringController::class, 'refresh']);
     Route::patch('recurring/{item}', [RecurringController::class, 'update'])->can('manage', 'item');
+
+    Route::get('ledger/trial-balance', [LedgerController::class, 'trialBalance']);
+    Route::get('ledger/accounts/{account}', [LedgerController::class, 'account'])->can('manage', 'account');
 
     Route::get('months', [MonthController::class, 'index']);
     Route::prefix('months/{month}')->where(['month' => '20\d{2}-(0[1-9]|1[0-2])'])->group(function () {

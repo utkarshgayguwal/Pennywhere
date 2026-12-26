@@ -27,4 +27,10 @@ class JournalEntry extends Model
     {
         return $this->hasMany(JournalLine::class);
     }
+
+    /** @return HasMany<BankTransaction, $this> two for a transfer between own accounts */
+    public function bankTransactions(): HasMany
+    {
+        return $this->hasMany(BankTransaction::class);
+    }
 }

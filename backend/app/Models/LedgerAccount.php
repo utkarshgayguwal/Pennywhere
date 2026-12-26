@@ -118,6 +118,12 @@ class LedgerAccount extends Model
         };
     }
 
+    /** Such as "Food > Groceries". */
+    public function fullName(): string
+    {
+        return $this->parent === null ? $this->name : "{$this->parent->name} > {$this->name}";
+    }
+
     public function isArchived(): bool
     {
         return $this->archived_at !== null;

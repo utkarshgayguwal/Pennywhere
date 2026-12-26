@@ -18,6 +18,12 @@ class JournalLine extends Model
         return ['debit' => 'decimal:2', 'credit' => 'decimal:2'];
     }
 
+    /** @return BelongsTo<JournalEntry, $this> */
+    public function journalEntry(): BelongsTo
+    {
+        return $this->belongsTo(JournalEntry::class);
+    }
+
     /** @return BelongsTo<LedgerAccount, $this> */
     public function ledgerAccount(): BelongsTo
     {
