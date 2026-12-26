@@ -59,6 +59,14 @@ class RuleService
         return $rule->load('ledgerAccount');
     }
 
+    public function delete(CategorizationRule $rule): void
+    {
+        DB::transaction(function () use ($rule): void {
+            $rule->delete();
+            $this->previews->refresh($rule->user_id);
+        });
+    }
+
     /**
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>

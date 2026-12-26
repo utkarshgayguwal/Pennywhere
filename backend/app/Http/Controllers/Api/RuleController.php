@@ -9,6 +9,7 @@ use App\Models\CategorizationRule;
 use App\Services\Categories\RuleService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 /**
  * Ownership of {rule} is checked by the "can:manage" middleware in routes/api.php.
@@ -35,5 +36,12 @@ class RuleController extends Controller
     public function moveToFront(CategorizationRule $rule): JsonResponse
     {
         return $this->success(new RuleResource($this->rules->moveToFront($rule)), 'This rule is now tried first.');
+    }
+
+    public function destroy(CategorizationRule $rule): Response
+    {
+        $this->rules->delete($rule);
+
+        return $this->noContent();
     }
 }

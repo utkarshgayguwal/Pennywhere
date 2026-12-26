@@ -112,4 +112,16 @@ class RuleTest extends TestCase
         $theirs = $this->rule('swiggy', $this->registeredUser());
         $this->postJson("/api/rules/{$theirs->id}/move-to-front")->assertNotFound();
     }
+
+    public function test_deleting_a_rule(): void
+    {
+        $import = $this->import($this->sbiAccount($this->user), $this->aprilRows());
+
+        $this->deleteJson("/api/rules/{$this->rule('atmcash')->id}")->assertNoContent();
+        $this->getJson("/api/imports/{$import->id}/transactions")->assertJsonPath('data.2.category_source', 'none');
+
+        $theirs = $this->rule('swiggy', $this->registeredUser());
+        $this->deleteJson("/api/rules/{$theirs->id}")->assertNotFound();
+        $this->assertModelExists($theirs);
+    }
 }
