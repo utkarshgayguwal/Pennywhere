@@ -2,6 +2,7 @@
 
 namespace App\Services\Reports;
 
+use App\Enums\AccountSubtype;
 use App\Enums\CategoryKind;
 use App\Models\JournalLine;
 use App\Models\User;
@@ -20,6 +21,18 @@ class LedgerTotals
             ->first();
 
         return $this->net($kind, $sums->debit, $sums->credit);
+    }
+
+    /** Money paid back on loans. Money borrowed is not taken off, because it is no payment. */
+    public function loanPayments(User $user, Period $period): BigDecimal
+    {
+        return BigDecimal::of(JournalLine::query()
+            ->join('journal_entries', 'journal_entries.id', '=', 'journal_lines.journal_entry_id')
+            ->join('ledger_accounts', 'ledger_accounts.id', '=', 'journal_lines.ledger_account_id')
+            ->where('journal_lines.user_id', $user->id)
+            ->where('ledger_accounts.subtype', AccountSubtype::Loan)
+            ->whereBetween('journal_entries.entry_date', $period->dates())
+            ->sum('journal_lines.debit'))->toScale(2);
     }
 
     /** @return array<string, BigDecimal> month, such as "2026-04", => total. Months without entries are left out. */

@@ -26,7 +26,7 @@ final readonly class Period
      */
     public function previous(): self
     {
-        $today = CarbonImmutable::parse(CarbonImmutable::now(self::TIMEZONE)->toDateString());
+        $today = self::today();
         $isRunning = $today >= $this->from && $today < $this->to;
         $dayBefore = $this->from->subDay();
 
@@ -40,6 +40,14 @@ final readonly class Period
         $start = $this->from->subDays($this->days());
 
         return new self($start, $isRunning ? $start->addDays((int) $this->from->diffInDays($today)) : $dayBefore);
+    }
+
+    /** The days from today on, for what is still to come. */
+    public static function comingDays(int $days): self
+    {
+        $today = self::today();
+
+        return new self($today, $today->addDays($days));
     }
 
     /** At least six months, up to the month this period ends in, so that a chart has something to compare. */
@@ -67,6 +75,11 @@ final readonly class Period
     public function dates(): array
     {
         return [$this->from->toDateString(), $this->to->toDateString()];
+    }
+
+    private static function today(): CarbonImmutable
+    {
+        return CarbonImmutable::parse(CarbonImmutable::now(self::TIMEZONE)->toDateString());
     }
 
     private function isWholeMonths(): bool
