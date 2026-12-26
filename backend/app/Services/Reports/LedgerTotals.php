@@ -22,6 +22,17 @@ class LedgerTotals
         return $this->net($kind, $sums->debit, $sums->credit);
     }
 
+    /** @return array<string, BigDecimal> month, such as "2026-04", => total. Months without entries are left out. */
+    public function byMonth(User $user, Period $period, CategoryKind $kind): array
+    {
+        return $this->lines($user, $period, $kind)
+            ->selectRaw("DATE_FORMAT(journal_entries.entry_date, '%Y-%m') AS month, SUM(journal_lines.debit) AS debit, SUM(journal_lines.credit) AS credit")
+            ->groupBy('month')
+            ->get()
+            ->mapWithKeys(fn (object $row) => [$row->month => $this->net($kind, $row->debit, $row->credit)])
+            ->all();
+    }
+
     private function lines(User $user, Period $period, CategoryKind $kind): Builder
     {
         return JournalLine::query()

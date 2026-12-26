@@ -87,4 +87,18 @@ class WidgetTest extends TestCase
         $this->widget('spent', '2026-04-30', '2026-04-01')->assertUnprocessable();
         $this->widget('spent', 'april')->assertUnprocessable();
     }
+
+    public function test_months_show_at_least_six_and_fill_the_empty_ones(): void
+    {
+        $this->move('2025-10-31', '1.00', 'Mess', 'Cash');
+        $this->move('2025-11-01', '10.00', 'Mess', 'Cash');
+        $this->move('2026-04-30', '20.00', 'Travel', 'Cash');
+        $this->move('2026-04-30', '30.00', 'Cash', 'Salary');
+
+        $this->widget('months')
+            ->assertJsonCount(6, 'data.months')
+            ->assertJsonPath('data.months.0', ['month' => '2025-11', 'earned' => '0.00', 'spent' => '10.00'])
+            ->assertJsonPath('data.months.1.spent', '0.00')
+            ->assertJsonPath('data.months.5', ['month' => '2026-04', 'earned' => '30.00', 'spent' => '20.00']);
+    }
 }
