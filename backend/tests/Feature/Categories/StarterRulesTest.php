@@ -19,6 +19,7 @@ class StarterRulesTest extends TestCase
             'short word cut by the bank' => ['TRIP WITH UB ER', 'Cabs and autos'],
             'short word inside a name' => ['UPI/DR/1/KUBER TRADERS/HDFC', null],
             'short word across two words' => ['HUB ERODE', null],
+            'recharge in Google Pay' => ['TO VPA gpayrecharge1@ok', 'Mobile recharge'],
             'cash machine' => ['ATM WDL 1234', 'Cash'],
             'unknown shop' => ['UPI/DR/1/SAMPLE CAFE/YESB', null],
         ];

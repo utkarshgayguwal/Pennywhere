@@ -20,7 +20,7 @@ class StarterRules
         '5210' => ['indianoil', 'hindustanpetroleum', 'bharatpetroleum', 'hpcl', 'bpcl', 'petrol'],
         '5220' => ['uber', 'olacabs', 'rapido'],
         '5230' => ['irctc', 'pmpml', 'bmtc', 'metrorail', 'dmrc', 'msrtc', 'ksrtc'],
-        '5310' => ['jioprepaid', 'airtelprepaid', 'airtelrecharge', 'jiorecharge', 'mobilerecharge', 'vodafoneidea'],
+        '5310' => ['jioprepaid', 'airtelprepaid', 'airtelrecharge', 'jiorecharge', 'mobilerecharge', 'gpayrecharge', 'vodafoneidea'],
         '5320' => ['actfibernet', 'jiofiber', 'airtelfiber', 'broadband', 'hathway'],
         '5350' => ['netflix', 'spotify', 'hotstar', 'youtube', 'googleplay', 'primevideo', 'playstore', 'appleservices'],
         '5410' => ['myntra', 'ajio'],
