@@ -13,6 +13,7 @@
 | Fixed monthly outflow | What leaves every month | From [Recurring payments](recurring.md) |
 | Budgets | The five closest to their limit | From [Budgets](budgets.md) |
 | Goals | What you save for, the nearest date first, five at most | From [Goals](goals.md), always as of today |
+| Loans | What you still owe, and when each loan ends | From [Loans](loans.md), always as of today |
 | Money story | The period in a few sentences | Fixed rules pick the facts. No AI |
 | Income and spending by month | Bars, at least six months | Click a month to open it |
 | Spending by category | A ring and a list | Click a category for its sub-categories |

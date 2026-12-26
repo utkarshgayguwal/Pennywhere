@@ -42,6 +42,7 @@ One example, all the way through: you pay ₹250 at a café from your SBI accoun
 | [Recurring payments](recurring.md) | What leaves every month regardless? |
 | [Budgets](budgets.md) | How much may I still spend? |
 | [Goals](goals.md) | Do I save enough for what I want? |
+| [Loans](loans.md) | When does my loan end, and what do I save by paying extra? |
 | [Tags](tags.md) | What did the whole trip cost? |
 | [Net worth](net-worth.md) | What do I own, less what I owe? |
 | [Reports](reports.md) | How does it develop over time, and how do I get it into a spreadsheet? |
