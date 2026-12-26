@@ -11,4 +11,5 @@ Route::middleware('throttle:sign-in')->group(function () {
 
 Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function () {
     Route::get('user', [AuthController::class, 'user']);
+    Route::post('logout', [AuthController::class, 'logout']);
 });

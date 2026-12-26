@@ -50,6 +50,17 @@ class SignInTest extends TestCase
             ->assertJsonStructure(['message', 'errors' => ['name', 'email', 'password']]);
     }
 
+    public function test_sign_in_and_sign_out(): void
+    {
+        $user = $this->registeredUser();
+
+        $this->postJson('/api/login', ['email' => $user->email, 'password' => 'correct-horse-battery'])->assertOk();
+        $this->assertAuthenticatedAs($user, 'web');
+
+        $this->postJson('/api/logout')->assertNoContent();
+        $this->assertGuest('web');
+    }
+
     public function test_wrong_password_is_refused_and_then_limited(): void
     {
         $user = $this->registeredUser();
