@@ -16,7 +16,11 @@ export function usePeriod(usualRange: DateRange) {
   }
   // The address changes a moment before the screen does. Quick clicks must build on each other, so they start from the address.
   const latest = () => periodIn(new URLSearchParams(window.location.search))
-  const show = (nextRange: Range, next: Period) => setParams({ range: nextRange, ...next })
+  const show = (nextRange: Range, next: Period) => {
+    // A screen can keep something else in its address, such as which kind of category it shows.
+    const others = Object.fromEntries(new URLSearchParams(window.location.search))
+    setParams({ ...others, range: nextRange, ...next })
+  }
 
   function changeRange(next: Range) {
     const { to } = latest()

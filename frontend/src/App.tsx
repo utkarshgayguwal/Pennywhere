@@ -15,6 +15,9 @@ import { LedgerPage } from './features/ledger/LedgerPage'
 import { MonthPage } from './features/months/MonthPage'
 import { MonthsPage } from './features/months/MonthsPage'
 import { NetWorthPage } from './features/networth/NetWorthPage'
+import { CategoriesReport } from './features/reports/CategoriesReport'
+import { MoneyFlowReport } from './features/reports/MoneyFlowReport'
+import { ReportsPage } from './features/reports/ReportsPage'
 import { AccountsPage } from './features/settings/AccountsPage'
 import { CategoriesPage } from './features/settings/CategoriesPage'
 import { MerchantsPage } from './features/settings/MerchantsPage'
@@ -54,6 +57,11 @@ export default function App() {
         <Route path="/budgets" element={<BudgetsPage />} />
         <Route path="/tags" element={<TagsPage />} />
         <Route path="/net-worth" element={<NetWorthPage />} />
+        <Route path="/reports" element={<ReportsPage />}>
+          <Route index element={<Navigate to="/reports/money-flow" replace />} />
+          <Route path="money-flow" element={<MoneyFlowReport />} />
+          <Route path="categories" element={<CategoriesReport />} />
+        </Route>
         <Route path="/ledger" element={<LedgerPage />} />
         <Route path="/ledger/:id" element={<LedgerAccountPage />} />
         <Route path="/months" element={<MonthsPage />} />

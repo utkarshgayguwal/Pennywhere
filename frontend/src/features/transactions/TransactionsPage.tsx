@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '../../components/Button'
+import { DownloadLink } from '../../components/DownloadLink'
 import { SelectField } from '../../components/Field'
 import { ErrorMessage } from '../../components/Message'
 import { Pager } from '../../components/Pager'
@@ -10,11 +11,12 @@ import { CategoryOptions, CategoryPicker } from '../imports/CategoryPicker'
 import { useCategoryChoices } from '../imports/choices'
 import { RememberPrompt } from '../imports/RememberPrompt'
 import { frequencyNames } from '../recurring/data'
+import { SaveView } from '../reports/SaveView'
 import { useBankAccounts } from '../settings/data'
 import { useTags, type Tagging } from '../tags/data'
 import { TagDialog } from '../tags/TagDialog'
 import { TagLine } from '../tags/TagLine'
-import { useMatch, useRecategorize, useTransactions, useTransfer, type Entry, type FilterName, type Transaction } from './data'
+import { knownFilters, useMatch, useRecategorize, useTransactions, useTransfer, type Entry, type FilterName, type Transaction } from './data'
 import { EntryDialog } from './EntryDialog'
 import { EntryRow } from './EntryRow'
 import { Filters } from './Filters'
@@ -50,6 +52,9 @@ export function TransactionsPage() {
     }
     setParams(next, { replace: true })
   }
+
+  const filters = knownFilters(params)
+  filters.delete('page')
 
   const items = transactions.data?.items ?? []
   const selectable = items.filter((item) => !item.by_hand && canSelect(item))
@@ -108,10 +113,16 @@ export function TransactionsPage() {
         )}
         {transactions.data && choices.data && items.length > 0 && (
           <>
-            <p className="text-sm tabular-nums" role="status">
-              {transactions.data.meta.total} {transactions.data.meta.total === 1 ? 'transaction' : 'transactions'}. In{' '}
-              {formatRupees(transactions.data.meta.money_in)}, out {formatRupees(transactions.data.meta.money_out)}.
-            </p>
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-sm tabular-nums" role="status">
+                {transactions.data.meta.total} {transactions.data.meta.total === 1 ? 'transaction' : 'transactions'}. In{' '}
+                {formatRupees(transactions.data.meta.money_in)}, out {formatRupees(transactions.data.meta.money_out)}.
+              </p>
+              <div className="flex gap-2">
+                {filters.size > 0 && <SaveView screen="transactions" filters={Object.fromEntries(filters)} label="Save this list" note="It keeps the filters, and shows new transactions that match them." />}
+                <DownloadLink href={`/api/transactions/export?${filters}`}>Download CSV</DownloadLink>
+              </div>
+            </div>
 
             {selected.length > 0 && (
               <form

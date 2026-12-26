@@ -48,8 +48,12 @@ export const filterNames = [
 
 export type FilterName = (typeof filterNames)[number]
 
+/** What the address says that this screen understands. */
+export const knownFilters = (params: URLSearchParams) =>
+  new URLSearchParams([...params].filter(([name, value]) => value !== '' && (filterNames as readonly string[]).includes(name)))
+
 export function useTransactions(params: URLSearchParams) {
-  const known = new URLSearchParams([...params].filter(([name, value]) => value !== '' && (filterNames as readonly string[]).includes(name)))
+  const known = knownFilters(params)
   const query = known.toString()
   return useQuery({
     queryKey: ['transactions', query],
@@ -60,7 +64,7 @@ export function useTransactions(params: URLSearchParams) {
 
 /** Everything that adds up or lists what a transaction is filed under. */
 export function reload(client: QueryClient) {
-  for (const key of ['merchants', 'imports', 'recurring', 'dashboard', 'budgets', 'tags', 'ledger', 'months', 'net-worth']) client.invalidateQueries({ queryKey: [key] })
+  for (const key of ['merchants', 'imports', 'recurring', 'dashboard', 'budgets', 'tags', 'ledger', 'months', 'net-worth', 'reports']) client.invalidateQueries({ queryKey: [key] })
   return client.invalidateQueries({ queryKey: ['transactions'] })
 }
 
