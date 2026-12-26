@@ -7,12 +7,14 @@ use App\Enums\CategoryKind;
 use App\Exceptions\ConflictException;
 use App\Models\BankTransaction;
 use App\Models\CategorizationRule;
+use App\Models\Goal;
 use App\Models\GroupedEntry;
 use App\Models\JournalEntry;
 use App\Models\LedgerAccount;
 use App\Models\Merchant;
 use App\Models\User;
 use App\Services\Budgets\BudgetService;
+use App\Services\Goals\GoalService;
 use App\Services\Ledger\MonthLock;
 use App\Services\NetWorth\NetWorthService;
 use Brick\Math\BigDecimal;
@@ -26,6 +28,7 @@ class CategoryService
         private readonly MonthLock $lock,
         private readonly BudgetService $budgets,
         private readonly NetWorthService $netWorth,
+        private readonly GoalService $goals,
     ) {}
 
     /** @return Collection<int, LedgerAccount> */
@@ -104,6 +107,10 @@ class CategoryService
             throw new ConflictException('This is part of your net worth, so archive it instead.');
         }
 
+        if (Goal::where('ledger_account_id', $category->id)->exists()) {
+            throw new ConflictException('A savings goal uses this, so archive it instead.');
+        }
+
         $category->delete();
     }
 
@@ -124,6 +131,7 @@ class CategoryService
             $this->lock->record($category->user_id, $dates, AuditAction::CategoriesMerged, $into, ['from' => $category->name, 'to' => $into->name]);
 
             $this->netWorth->merge($category, $into);
+            $this->goals->merge($category, $into);
             $this->joinParts($category, $into);
             $category->journalLines()->update($moved);
             BankTransaction::where('ledger_account_id', $category->id)->update($moved);

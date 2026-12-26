@@ -5,6 +5,7 @@ namespace App\Services\Accounts;
 use App\Enums\SystemAccount;
 use App\Exceptions\ConflictException;
 use App\Models\BankAccount;
+use App\Models\Goal;
 use App\Models\GroupedEntry;
 use App\Models\User;
 use App\Services\Ledger\OpeningBalanceService;
@@ -77,6 +78,10 @@ class BankAccountService
 
             if ($ledgerAccount->journalLines()->exists() || GroupedEntry::where('own_account_id', $ledgerAccount->id)->exists()) {
                 throw new ConflictException('Transfers or entries you added use this account, so it can’t be deleted.');
+            }
+
+            if (Goal::where('ledger_account_id', $ledgerAccount->id)->exists()) {
+                throw new ConflictException('A savings goal uses this account. Choose another account for the goal first.');
             }
 
             $account->delete();

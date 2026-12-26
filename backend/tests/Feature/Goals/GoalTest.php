@@ -163,6 +163,24 @@ class GoalTest extends TestCase
         $this->postJson("/api/goals/{$id}/savings", ['amount' => '5', 'date' => '2026-06-22'])->assertUnprocessable();
     }
 
+    public function test_an_account_with_a_goal_stays(): void
+    {
+        $bank = $this->sbiAccount($this->user);
+        $this->add(['ledger_account_id' => $bank->ledger_account_id]);
+        $this->deleteJson("/api/bank-accounts/{$bank->id}")->assertConflict();
+
+        $gold = $this->postJson('/api/categories', ['name' => 'Gold coins', 'kind' => 'investment'])->assertCreated()->json('data.id');
+        $id = $this->add(['ledger_account_id' => $gold]);
+        $funds = $this->add();
+        $this->deleteJson("/api/categories/{$gold}")->assertConflict();
+        $merge = ['into_id' => $this->account('Mutual funds')->id];
+        $this->postJson("/api/categories/{$gold}/merge", $merge)->assertConflict();
+
+        $this->deleteJson("/api/goals/{$funds}")->assertNoContent();
+        $this->postJson("/api/categories/{$gold}/merge", $merge)->assertOk();
+        $this->assertGoal($id, ['account_id' => $merge['into_id']]);
+    }
+
     public function test_nobody_else_can_reach_a_goal(): void
     {
         $id = $this->add(['counts_all' => false, 'saved' => '500']);
