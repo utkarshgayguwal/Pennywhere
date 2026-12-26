@@ -9,7 +9,7 @@ In this file "you" means the person using the app.
 - Every entry balances: total debits equal total credits.
 - A transfer between your own accounts is one entry and never counts as spending. Buying mutual funds or stocks moves money into an asset, so it is not spending either.
 - A refund cancels the original spending. It is not income.
-- A starter chart of accounts is created at sign-up and is fully editable: assets (bank, cash, wallet, investments), liabilities (credit cards, loans), equity, income (salary, interest, dividends) and expenses (the categories).
+- A starter chart of accounts is created at sign-up and is fully editable: assets (bank, cash, wallet, investments), liabilities (credit cards, loans), equity, income (salary, allowance from family, interest, dividends) and expenses (the categories).
 
 ## What a ledger entry looks like
 

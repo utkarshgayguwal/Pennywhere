@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Categories;
 
+use App\Enums\AccountType;
 use App\Enums\EntrySource;
 use App\Models\LedgerAccount;
 use App\Models\User;
@@ -39,6 +40,18 @@ class CategoryTest extends TestCase
     public function test_mess_is_a_starter_category_under_food(): void
     {
         $this->assertSame('Food', $this->category('Mess')->parent->name);
+    }
+
+    public function test_allowance_is_income_and_users_from_before_it_get_it_once(): void
+    {
+        $this->assertSame(AccountType::Income, $this->category('Allowance')->type);
+        $this->category('Allowance')->delete();
+
+        $migration = require database_path('migrations/2026_12_26_200000_add_allowance_category_to_existing_users.php');
+        $migration->up();
+        $migration->up();
+
+        $this->assertSame(['4050', AccountType::Income], [$this->category('Allowance')->code, $this->category('Allowance')->type]);
     }
 
     public function test_choices_add_cash_and_cards_but_leave_out_bank_accounts_and_archived_ones(): void

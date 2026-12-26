@@ -60,6 +60,8 @@ class StarterChartOfAccounts
             ['code' => '3000', 'name' => 'Opening balances', 'type' => AccountType::Equity],
 
             ['code' => '4000', 'name' => 'Salary', 'type' => $income, 'colour' => '#15803D'],
+            // Money the user's family sends them.
+            ['code' => '4050', 'name' => 'Allowance', 'type' => $income, 'colour' => '#BE185D'],
             ['code' => '4100', 'name' => 'Interest', 'type' => $income, 'colour' => '#0F766E'],
             ['code' => '4200', 'name' => 'Dividends', 'type' => $income, 'colour' => '#1D4ED8'],
             ['code' => '4300', 'name' => 'Cashback and rewards', 'type' => $income, 'colour' => '#A16207'],
