@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Categories\StoreCategoryRequest;
+use App\Http\Requests\Categories\UpdateCategoryRequest;
 use App\Http\Resources\Categories\CategoryResource;
+use App\Models\LedgerAccount;
 use App\Services\Categories\CategoryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,5 +29,13 @@ class CategoryController extends Controller
         $category = $this->categories->create($request->user(), $request->validated());
 
         return $this->created(new CategoryResource($category), 'Category added.');
+    }
+
+    public function update(UpdateCategoryRequest $request, LedgerAccount $category): JsonResponse
+    {
+        return $this->success(
+            new CategoryResource($this->categories->update($category, $request->validated())),
+            'Category saved.',
+        );
     }
 }

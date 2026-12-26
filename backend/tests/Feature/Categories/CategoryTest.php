@@ -54,4 +54,16 @@ class CategoryTest extends TestCase
                 ->assertJsonStructure(['errors' => ['parent_id']]);
         }
     }
+
+    public function test_renaming_and_moving(): void
+    {
+        $travel = $this->category('Travel');
+
+        $this->patchJson("/api/categories/{$travel->id}", ['name' => 'Trips', 'parent_id' => $this->category('Entertainment')->id])->assertOk();
+        $this->assertSame('Entertainment', $travel->refresh()->parent->name);
+
+        $food = $this->category('Food');
+        $this->patchJson("/api/categories/{$food->id}", ['parent_id' => $this->category('Home')->id])->assertUnprocessable();
+        $this->patchJson("/api/categories/{$food->id}", ['parent_id' => $food->id])->assertUnprocessable();
+    }
 }

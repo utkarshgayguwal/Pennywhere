@@ -29,4 +29,12 @@ class CategoryService
             'subtype' => $kind->subtype(),
         ]);
     }
+
+    /** @param array<string, mixed> $data */
+    public function update(LedgerAccount $category, array $data): LedgerAccount
+    {
+        $category->update($data);
+
+        return $category;
+    }
 }
