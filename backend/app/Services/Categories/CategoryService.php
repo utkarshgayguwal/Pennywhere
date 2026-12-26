@@ -13,6 +13,7 @@ use App\Models\Merchant;
 use App\Models\User;
 use App\Services\Budgets\BudgetService;
 use App\Services\Ledger\MonthLock;
+use App\Services\NetWorth\NetWorthService;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -20,7 +21,11 @@ use Illuminate\Support\Facades\DB;
 
 class CategoryService
 {
-    public function __construct(private readonly MonthLock $lock, private readonly BudgetService $budgets) {}
+    public function __construct(
+        private readonly MonthLock $lock,
+        private readonly BudgetService $budgets,
+        private readonly NetWorthService $netWorth,
+    ) {}
 
     /** @return Collection<int, LedgerAccount> */
     public function listFor(User $user): Collection
@@ -94,6 +99,10 @@ class CategoryService
             throw new ConflictException('Transactions use this category, so archive it instead.');
         }
 
+        if ($category->valuations()->exists()) {
+            throw new ConflictException('This is part of your net worth, so archive it instead.');
+        }
+
         $category->delete();
     }
 
@@ -113,6 +122,7 @@ class CategoryService
             $this->lock->ensureOpen($category->user_id, $dates);
             $this->lock->record($category->user_id, $dates, AuditAction::CategoriesMerged, $into, ['from' => $category->name, 'to' => $into->name]);
 
+            $this->netWorth->merge($category, $into);
             $this->joinParts($category, $into);
             $category->journalLines()->update($moved);
             BankTransaction::where('ledger_account_id', $category->id)->update($moved);

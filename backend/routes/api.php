@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\ImportTransactionController;
 use App\Http\Controllers\Api\LedgerController;
 use App\Http\Controllers\Api\MerchantController;
 use App\Http\Controllers\Api\MonthController;
+use App\Http\Controllers\Api\NetWorthController;
 use App\Http\Controllers\Api\RecurringController;
 use App\Http\Controllers\Api\RuleController;
 use App\Http\Controllers\Api\SettingController;
@@ -96,6 +97,10 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::put('budgets/{category}', [BudgetController::class, 'update']);
         Route::delete('budgets/{category}', [BudgetController::class, 'destroy']);
     });
+
+    Route::get('net-worth', [NetWorthController::class, 'show']);
+    Route::put('net-worth/accounts/{account}', [NetWorthController::class, 'setValue'])->can('manage', 'account');
+    Route::delete('net-worth/values/{valuation}', [NetWorthController::class, 'removeValue'])->can('manage', 'valuation');
 
     Route::get('ledger/trial-balance', [LedgerController::class, 'trialBalance']);
     Route::get('ledger/accounts/{account}', [LedgerController::class, 'account'])->can('manage', 'account');
