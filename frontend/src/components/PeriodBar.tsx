@@ -33,18 +33,24 @@ export function PeriodBar({ range, period, onRange, onStep, onDates }: Props) {
       {range === 'custom' ? (
         <CustomDates period={period} onDates={onDates} />
       ) : (
-        <div className="flex items-center gap-2">
-          <Button look="secondary" aria-label="Earlier" onClick={() => onStep(-1)}>
-            ←
-          </Button>
-          <span role="status" className="min-w-44 text-center font-medium">
-            {periodName(period)}
-          </span>
-          <Button look="secondary" aria-label="Later" disabled={period.to >= today()} onClick={() => onStep(1)}>
-            →
-          </Button>
-        </div>
+        <PeriodSteps period={period} onStep={onStep} />
       )}
+    </div>
+  )
+}
+
+export function PeriodSteps({ period, onStep }: Pick<Props, 'period' | 'onStep'>) {
+  return (
+    <div className="flex items-center gap-2">
+      <Button look="secondary" aria-label="Earlier" onClick={() => onStep(-1)}>
+        ←
+      </Button>
+      <span role="status" className="min-w-44 text-center font-medium">
+        {periodName(period)}
+      </span>
+      <Button look="secondary" aria-label="Later" disabled={period.to >= today()} onClick={() => onStep(1)}>
+        →
+      </Button>
     </div>
   )
 }
