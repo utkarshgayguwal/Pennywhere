@@ -31,15 +31,18 @@ Everything that is done and everything that is left, in the order to build it. T
 - [x] Categories month by month
 - [x] Saved reports and lists
 - [x] CSV export
-- [ ] **Next:** on-screen layouts for more banks
 - [ ] Admin access with the user's permission, its log, and all-user totals
-- [ ] Matching several entries added by hand with one bank row
+- [ ] Matching several entries added by hand with one bank row (suggested next)
 
 **Stage 3**
 
 - [ ] Goals, loan planner and forecast
 - [ ] Alerts and question templates
 - [ ] Family sharing, more currencies and GST tagging
+
+**Future scope**
+
+- [ ] More banks, including on-screen layouts: marking the columns of a new bank's statement on screen, so that it needs no code. SBI, IndusInd and Airtel are enough for now (Utkarsh, 27 December 2026)
 
 **On hold until Utkarsh says so**
 
@@ -85,7 +88,7 @@ Build in this order. Stage 1 is the first version for daily use.
    - **Done.** Tags: own labels on payments, and what each cost altogether.
    - **Done.** Net worth: what you own less what you owe, month by month, with typed values for investments and loans.
 3. **Done.** Saved reports, money-flow chart, categories month by month and CSV export.
-4. On-screen layouts for more banks.
+4. **Moved to future scope.** On-screen layouts for more banks.
 5. Admin access with the user's permission, its log, and all-user totals.
 
 ## Stage 3: plan ahead
@@ -142,6 +145,6 @@ The frontend uses TanStack Query and React Router.
 
 ## Out of scope for now
 
-- **Future scope:** live bank connections, cancelling or negotiating bills, credit scores.
+- **Future scope:** more banks and on-screen layouts for them, live bank connections, cancelling or negotiating bills, credit scores.
 - **On hold until Utkarsh says otherwise:** any LLM or outside AI service. Question search uses fixed templates.
 - A phone layout comes later. Desktop first.

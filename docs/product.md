@@ -72,7 +72,7 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 | Screen | What it answers |
 | --- | --- |
 | Dashboard | Spent, earned, invested and free to spend, for a month, quarter, 6 months, year or custom range |
-| Import | Upload, preview, balance check, duplicates skipped, layout for a new bank |
+| Import | Upload, preview, balance check, duplicates skipped. Future scope: a layout for a new bank |
 | Transactions | Bank rows and entries added by hand together. Search, filter, add an entry, change category, mark a transfer between own accounts, split, tag, apply to the same merchant |
 | Recurring | One fixed monthly total, a list by type, a calendar of what is due, price rises flagged |
 | Budgets | A limit for a category, each month or each year: what is used, what is left, and how much a day until the end of the month |
@@ -115,7 +115,7 @@ Later you can keep several dashboards, such as “My month” and “Accountant�
 | Shops and people | Name them, set their category, merge two entries for the same one |
 | Rules | Build “if description contains X, then category Z”, preview the result first, and choose which rule is tried first. Later: “and amount is above Y” |
 | Dashboards and reports | Drag, resize, add blocks, save any filter as a view |
-| Banks | Mark the columns of a new statement once and save the layout |
+| Banks (future scope) | Mark the columns of a new statement once and save the layout |
 | Features | Switch budgets, goals, tags or the ledger off if you don’t use them |
 | Periods | Calendar quarters or an April to March year |
 | Alerts | Choose the condition, the limit and where you are told |

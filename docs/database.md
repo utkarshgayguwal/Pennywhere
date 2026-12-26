@@ -53,7 +53,7 @@ The design has 30 app tables, plus the role tables that Spatie’s package creat
 | `dashboard_widgets` | The blocks on it | dashboard_id, type, position, size; later measure, group_by, filters, chart_type |
 | `saved_views` | Saved filters and reports | screen, name, filters (as in the address of that screen, sorting included) |
 | `user_settings` | Features on or off, periods, display | key, value |
-| `statement_layouts` | How to read a bank’s columns | bank_id, column_map, date_format, version |
+| `statement_layouts` | How to read a bank’s columns (future scope) | bank_id, column_map, date_format, version |
 
 ## Richer features and access
 

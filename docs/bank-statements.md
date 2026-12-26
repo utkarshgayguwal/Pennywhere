@@ -20,7 +20,7 @@ All three statements are tables with a running balance after every row, so one p
 | --- | --- |
 | `BaseStatementParser` (parent) | Opens the PDF, finds the table, joins wrapped lines, reads dates and amounts, checks every balance, builds the duplicate check, returns rows in one standard shape |
 | `SbiParser`, `IndusIndParser`, `AirtelParser` | State only what differs: column names, date format, row order, and how to find the name and UPI number in a description |
-| `LayoutParser` (stage 2) | Reads those same differences from a layout you set on screen, so a simple new bank needs no code |
+| `LayoutParser` (future scope) | Reads those same differences from a layout you set on screen, so a simple new bank needs no code |
 
 A future bank with different columns gets its own class and changes only the steps it needs. The rest of the app always receives the same standard row, so nothing else changes.
 
