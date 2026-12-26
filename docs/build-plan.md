@@ -33,7 +33,7 @@ The riskiest part is reading the PDFs, since every bank lays them out differentl
 
 Set up `backend/` (Laravel 13) and `frontend/` (React, TypeScript, Vite, Tailwind) on `main`. Then, on `feature/<feature-name>` branches, build stage 1, step 1: sign-in, the two roles, bank accounts and the starter categories, together with `ApiResponseTrait` and the error handling in `bootstrap/app.php`.
 
-Utkarsh creates the MySQL database, named `expense-tracker`. The connection details go in the `backend/.env` that Laravel creates, which is never committed. `qpdf` must be installed before step 2.
+Utkarsh creates the MySQL database, named `expense_tracker`. The connection details go in the `backend/.env` that Laravel creates, which is never committed. `qpdf` must be installed before step 2.
 
 ## Still to choose while building
 
