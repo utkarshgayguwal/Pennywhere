@@ -2,7 +2,7 @@ import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '../../components/Button'
 import { ErrorMessage } from '../../components/Message'
-import { periodAround, today, type DateRange, type Period } from '../../lib/period'
+import { periodAround, shiftPeriod, today, type DateRange, type Period } from '../../lib/period'
 import { NeedsReviewWidget } from '../../widgets/NeedsReviewWidget'
 import { TotalWidget } from '../../widgets/TotalWidget'
 import { widgetTitles, widgetWidths } from '../../widgets/titles'
@@ -30,15 +30,21 @@ export function DashboardPage() {
   // The address holds the period, so that coming back from a list of transactions shows the same one.
   const chosen = params.get('range')
   const range: Range = isRange(chosen) ? chosen : dashboard.data.date_range
-  const [from, to] = [params.get('from'), params.get('to')]
-  const period: Period = from && to ? { from, to } : periodAround(range === 'custom' ? 'month' : range, today())
+  const periodIn = (address: URLSearchParams): Period => {
+    const [from, to] = [address.get('from'), address.get('to')]
+    return from && to ? { from, to } : periodAround(range === 'custom' ? 'month' : range, today())
+  }
+  const period = periodIn(params)
+  // The address changes a moment before the screen does. Quick clicks must build on each other, so they start from the address.
+  const latest = () => periodIn(new URLSearchParams(window.location.search))
 
   const show = (nextRange: Range, next: Period) => setParams({ range: nextRange, ...next })
 
   function changeRange(next: Range) {
-    if (next === 'custom') return show('custom', period)
+    const { to } = latest()
+    if (next === 'custom') return show('custom', latest())
     // Stay near what is on screen, but never beyond today.
-    show(next, periodAround(next, period.to < today() ? period.to : today()))
+    show(next, periodAround(next, to < today() ? to : today()))
     save.mutate({ date_range: next as DateRange })
   }
 
@@ -61,7 +67,7 @@ export function DashboardPage() {
         </Button>
       </div>
       <div className="mt-6">
-        <PeriodBar range={range} period={period} onRange={changeRange} onPeriod={(next) => show(range, next)} />
+        <PeriodBar range={range} period={period} onRange={changeRange} onStep={(steps) => range !== 'custom' && show(range, shiftPeriod(range, latest(), steps))} onDates={(next) => show('custom', next)} />
       </div>
       <ErrorMessage error={save.error} />
       {isEmpty && (
