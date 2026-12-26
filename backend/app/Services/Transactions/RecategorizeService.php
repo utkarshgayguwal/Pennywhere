@@ -96,7 +96,7 @@ class RecategorizeService
         }
 
         if ($lines->first()->ledgerAccount->subtype === AccountSubtype::Bank) {
-            throw new ConflictException('This is a transfer between your own accounts, so it has no category.');
+            throw new ConflictException('This is a transfer between your own accounts, so it has no category. Choose “Not a transfer” first.');
         }
 
         $line = $lines->first();

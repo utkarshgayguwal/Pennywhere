@@ -11,6 +11,7 @@ use App\Models\CategorizationRule;
 use App\Models\LedgerAccount;
 use App\Models\Merchant;
 use App\Parsers\StatementRow;
+use App\Services\Transactions\TransferService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -19,12 +20,20 @@ use Illuminate\Database\Eloquent\Collection;
  */
 class CategorySuggester
 {
+    public function __construct(private readonly TransferService $transfers) {}
+
     /**
      * @param  Collection<int, CategorizationRule>  $rules  in the order they are tried
      * @return array{ledger_account_id: int, category_source: CategorySource}
      */
     public function suggest(BankAccount $account, StatementRow $row, ?Merchant $merchant, Collection $rules): array
     {
+        $marked = $this->transfers->awaiting($account, $row->direction, (string) $row->amount, $row->date, $row->upiNumber);
+
+        if ($marked !== null) {
+            return ['ledger_account_id' => $marked->bankAccount->ledger_account_id, 'category_source' => CategorySource::Transfer];
+        }
+
         if ($row->upiNumber !== null) {
             $original = $row->direction === Direction::In
                 ? $this->sameUpiPayment($account, $row)->where('bank_account_id', $account->id)->first()

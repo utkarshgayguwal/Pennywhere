@@ -19,6 +19,7 @@ use App\Services\Ledger\LedgerService;
 use App\Services\Ledger\MonthLock;
 use App\Services\Ledger\OpeningBalanceService;
 use App\Services\Recurring\RecurringService;
+use App\Services\Transactions\TransferService;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +34,7 @@ class ImportPostingService
         private readonly OpeningBalanceService $openingBalances,
         private readonly RecurringService $recurring,
         private readonly MonthLock $lock,
+        private readonly TransferService $transfers,
     ) {}
 
     public function confirm(StatementImport $import): StatementImport
@@ -55,6 +57,9 @@ class ImportPostingService
             foreach ($import->transactions()->with('ledgerAccount')->orderBy('id')->get() as $transaction) {
                 $this->post($import->bankAccount, $transaction);
             }
+
+            // Transfers marked before this statement came may have found their row in it.
+            $this->openingBalances->adjust($import->bankAccount);
 
             $import->update(['status' => ImportStatus::Confirmed]);
             $this->lock->record($import->user_id, $dates, AuditAction::StatementAdded, $import, ['account' => $import->bankAccount->nickname]);
@@ -80,7 +85,7 @@ class ImportPostingService
 
     private function post(BankAccount $account, BankTransaction $transaction): void
     {
-        if ($transaction->category_source !== CategorySource::User && $this->joinTransfer($account, $transaction)) {
+        if ($transaction->category_source !== CategorySource::User && ($this->joinMarked($account, $transaction) || $this->joinTransfer($account, $transaction))) {
             return;
         }
 
@@ -99,6 +104,26 @@ class ImportPostingService
         );
 
         $transaction->update(['journal_entry_id' => $entry->id]);
+    }
+
+    /** The user already filed the other side of this payment as a transfer with this account. */
+    private function joinMarked(BankAccount $account, BankTransaction $transaction): bool
+    {
+        $marked = $this->transfers->awaiting(
+            $account, $transaction->direction, $transaction->amount, $transaction->transaction_date->toDateString(), $transaction->upi_number,
+        );
+
+        if ($marked === null) {
+            return false;
+        }
+
+        $transaction->update([
+            'journal_entry_id' => $marked->journal_entry_id,
+            'ledger_account_id' => $marked->bankAccount->ledger_account_id,
+            'category_source' => CategorySource::Transfer,
+        ]);
+
+        return true;
     }
 
     /**

@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\RecurringController;
 use App\Http\Controllers\Api\RuleController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\TransactionController;
+use App\Http\Controllers\Api\TransferController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
 
@@ -91,6 +92,11 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('transactions', [TransactionController::class, 'index']);
     Route::patch('transactions', [TransactionController::class, 'updateMany']);
     Route::patch('transactions/{transaction}', [TransactionController::class, 'update'])->can('manage', 'transaction');
+
+    Route::middleware('can:manage,transaction')->group(function () {
+        Route::post('transactions/{transaction}/transfer', [TransferController::class, 'store']);
+        Route::delete('transactions/{transaction}/transfer', [TransferController::class, 'destroy']);
+    });
 
     Route::get('imports', [ImportController::class, 'index']);
     Route::post('imports', [ImportController::class, 'store']);

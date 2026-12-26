@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class TransactionService
 {
-    public const array RELATIONS = ['bankAccount', 'merchant', 'recurringItem', 'journalEntry.lines.ledgerAccount'];
+    public const array RELATIONS = ['bankAccount', 'merchant', 'recurringItem', 'journalEntry.lines.ledgerAccount', 'journalEntry.bankTransactions'];
 
     /**
      * @param  array<string, mixed>  $filters

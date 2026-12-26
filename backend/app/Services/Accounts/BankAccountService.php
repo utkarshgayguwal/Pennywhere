@@ -73,6 +73,11 @@ class BankAccountService
 
             $ledgerAccount = $account->ledgerAccount;
             $this->openingBalances->remove($account);
+
+            if ($ledgerAccount->journalLines()->exists()) {
+                throw new ConflictException('You marked transfers to or from this account, so it can’t be deleted.');
+            }
+
             $account->delete();
             $ledgerAccount->delete();
         });

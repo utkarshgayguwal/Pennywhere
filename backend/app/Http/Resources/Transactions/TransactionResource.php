@@ -28,6 +28,8 @@ class TransactionResource extends JsonResource
             'page' => $this->source_page,
             'category' => ['id' => $category->id, 'name' => $category->name],
             'is_transfer' => $category->subtype === AccountSubtype::Bank,
+            // A transfer whose row in the other account's statement is still missing has only one.
+            'is_matched' => $this->journalEntry->bankTransactions->count() > 1,
             'can_repeat' => $this->direction === Direction::Out && $this->merchant !== null && RecurringService::canRepeat($category),
             // The frequency of the recurring payment it belongs to. A suggestion does not count until the user agrees.
             'repeats' => $this->recurringItem?->status === RecurringStatus::Active ? $this->recurringItem->frequency : null,
