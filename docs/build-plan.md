@@ -1,6 +1,6 @@
 # Build plan
 
-**Status on 27 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, so its step 1 is complete except for grouped matches. From its step 2, budgets, splits, tags and net worth are built, so it is complete. Update this file as steps are completed.
+**Status on 27 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, so its step 1 is complete except for grouped matches. From its step 2, budgets, splits, tags and net worth are built, so it is complete. Its step 3, reports, is built too. Update this file as steps are completed.
 
 ## To-do list
 
@@ -27,8 +27,11 @@ Everything that is done and everything that is left, in the order to build it. T
 - [x] Split payments
 - [x] Tags
 - [x] Net worth
-- [ ] **Next:** saved reports, money-flow chart and CSV export
-- [ ] On-screen layouts for more banks
+- [x] Money-flow chart
+- [x] Categories month by month
+- [x] Saved reports and lists
+- [x] CSV export
+- [ ] **Next:** on-screen layouts for more banks
 - [ ] Admin access with the user's permission, its log, and all-user totals
 - [ ] Matching several entries added by hand with one bank row
 
@@ -49,6 +52,7 @@ Everything that is done and everything that is left, in the order to build it. T
 - [ ] Rules that look at the amount
 - [ ] Several dashboards, and a net worth block on the dashboard
 - [ ] Ctrl+K search, undo for a bulk change, years from April to March
+- [ ] Saving a transaction list with dates that move along, such as “this month”
 - [ ] Carrying unspent budget over to the next month
 - [ ] Loans to friends, with who owes what
 - [ ] Suspending a user from the admin screen
@@ -80,7 +84,7 @@ Build in this order. Stage 1 is the first version for daily use.
    - **Done.** Splits: one payment divided between categories.
    - **Done.** Tags: own labels on payments, and what each cost altogether.
    - **Done.** Net worth: what you own less what you owe, month by month, with typed values for investments and loans.
-3. Saved reports, money-flow chart and CSV export.
+3. **Done.** Saved reports, money-flow chart, categories month by month and CSV export.
 4. On-screen layouts for more banks.
 5. Admin access with the user's permission, its log, and all-user totals.
 

@@ -80,7 +80,7 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 | Net worth | What you own less what you owe, today and month by month |
 | Month close | Does each account agree with the bank, what to check first, close and reopen, later changes |
 | Reconcile | Bank lines on the left, your records on the right, difference on top |
-| Reports | Category trends, money flow, budget against actual, saved reports |
+| Reports | Money flow, categories month by month, saved reports and lists, CSV files. Budget against actual is on the Budgets screen |
 | Ledger | Accountant view: trial balance on any day, and each account’s entries with a running balance, linked to the statement |
 | Settings | Accounts, categories, rules, alerts, features, periods, admin access log |
 | Admin | Users, counts, import health, access requests |

@@ -71,6 +71,8 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | Tags | On the ledger entry, without a colour, and allowed in a closed month | Both rows of a transfer are one event; a name is enough to tell tags apart; a tag changes no amount |
 | Value of investments and loans | Typed by the user for a day, kept outside the ledger, and moved by the payments before and after it | No statement shows it; a profit nobody has paid out is not income, and the books stay as the bank has them |
 | A loan with only payments known | Counted as zero and shown as “Not known” | The payments alone would look like something the user owns |
+| Saved report | Keeps the filters, not the amounts; a month or year opens with the current one | It can't go out of date. Fixed dates are still possible with Custom |
+| Dates in a CSV file | 2026-04-01, unlike dd/mm/yyyy on screen | A computer set to American dates would swap day and month without a warning |
 | Money left in a budget at the end of a month | Not carried over | Simplest to follow; can be added later |
 | Dropdown lists | Chrome's newer list that opens beside the field (`appearance: base-select`), styled once in `index.css` | The ordinary one covered the pointer when the list was long, so a single click picked a wrong category. Browsers without it keep their own list |
 

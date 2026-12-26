@@ -8,6 +8,7 @@ It holds the rows of your bank statements together with payments you added by ha
 
 - Search by name, UPI ID or any text from the bank. Filter by date, category, account, tag, direction and amount.
 - The filters are part of the page's address, so a filtered list can be bookmarked. This is also how a number on the dashboard or a budget opens the payments behind it.
+- “Save this list” keeps your filters under a name, and “Download CSV” gives the whole list as a file. See [Reports](reports.md).
 - The line above the list adds up money in and out over all pages, not only the one you see.
 
 ## Correcting a payment
