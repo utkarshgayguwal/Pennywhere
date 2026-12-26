@@ -1,0 +1,31 @@
+# Personal Expense Tracker
+
+Turns bank statement PDFs into a real ledger. Start with [the build plan](docs/build-plan.md).
+
+## Run it
+
+Needs PHP 8.3+, Composer, MySQL and Node. Statement import will also need `qpdf` and `pdftotext`.
+
+```sh
+# Backend, http://localhost:8000
+cd backend
+composer install
+cp .env.example .env        # first time only; then fill in the DB_ values
+php artisan key:generate    # first time only
+php artisan migrate
+php artisan serve
+
+# Frontend, http://localhost:5173 (open this one)
+cd frontend
+npm install
+npm run dev
+```
+
+## Check it
+
+Backend tests use a separate MySQL database named `expense_tracker_test`, which must exist. They wipe it on each run.
+
+```sh
+cd backend  && php artisan test && vendor/bin/pint --test
+cd frontend && npm run typecheck && npm run lint && npm test && npm run build
+```
