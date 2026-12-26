@@ -25,6 +25,7 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | Reconciliation | Exact, likely and grouped matches | Utkarsh asked for the best option to be chosen |
 | Closing a month | Optional; each user closes and reopens their own months, and later changes are listed | Closest to QuickBooks; the app admin can do neither |
 | What stops a month from being closed | Only a difference with the bank, or a month that is not over | Uncategorized rows don't make the totals wrong, so the app mentions them and lets the user decide |
+| Accountant view | Its own Ledger screen, not a Simple / Accountant switch for the whole app | A switch would need two versions of every screen; one screen shows the same records and is always one click away |
 | Admin access | Profile, counts and all-user totals (10 or more users) always; one user's totals or transactions only with that user's permission for 1, 7 or 30 days | Descriptions contain names and UPI IDs, and totals reveal income |
 | Questions in plain words | Fixed templates, no AI | An AI key is extra work and shares private data |
 | Light/dark mode | Toggle at the bottom-left corner of the side panel | Utkarsh's request |

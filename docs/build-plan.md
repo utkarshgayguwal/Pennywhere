@@ -1,6 +1,6 @@
 # Build plan
 
-**Status on 26 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. Stage 2 has started with closing a month. Update this file as steps are completed.
+**Status on 26 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month and the accountant view are built. Update this file as steps are completed.
 
 Build in this order. Stage 1 is the first version for daily use.
 
@@ -17,8 +17,8 @@ Build in this order. Stage 1 is the first version for daily use.
 
 1. Reconciliation, month close and accountant view.
    - **Done.** Balance check against the bank, closing and reopening a month, and the list of later changes.
-   - Next: accountant view (general ledger and trial balance).
-   - Then: manual entries, such as cash notes, and matching them with bank rows.
+   - **Done.** Accountant view: the Ledger screen with a trial balance and the entries of each account.
+   - Next: manual entries, such as cash notes, and matching them with bank rows.
 2. Budgets, tags, splits and net worth.
 3. Saved reports, money-flow chart and CSV export.
 4. On-screen layouts for more banks.

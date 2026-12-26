@@ -22,6 +22,13 @@ Each entry says where money left and where it went. These amounts are examples.
 | Credit card bill, ₹8,200 | Credit card (reduces what you owe) | Savings account | No, the card purchases already counted |
 | Salary, ₹60,000 | Savings account | Salary (income) | No |
 
+## Reading the ledger as an accountant
+
+- **Debit and credit** are only the two sides of an entry. Debit (Dr) is where money went, credit (Cr) is where it came from. A ₹450 Swiggy order is a debit of Food and a credit of the savings account.
+- **The general ledger** is the list of entries of one account, with the balance after each.
+- **The trial balance** lists the balance of every account on one day, debits and credits in separate columns. Both must add up to the same total. If they do, no entry is missing a side. It can't show a wrong category, because the amount is still there, only under another name.
+- Balances count from the first entry, also for income and expenses. The app does not reset them at the end of a year.
+
 ## Reconciling, in plain words
 
 Reconciling means proving your records and the bank tell the same story. It catches a missing statement, a cash note entered twice, or a transfer seen from only one side.
