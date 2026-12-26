@@ -39,6 +39,12 @@ class User extends Authenticatable
         return $this->hasMany(LedgerAccount::class);
     }
 
+    /** @return HasMany<UserSetting, $this> */
+    public function settings(): HasMany
+    {
+        return $this->hasMany(UserSetting::class);
+    }
+
     public function isActive(): bool
     {
         return $this->status === UserStatus::Active;

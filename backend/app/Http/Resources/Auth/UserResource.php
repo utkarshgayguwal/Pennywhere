@@ -17,6 +17,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'roles' => $this->getRoleNames(),
+            'settings' => (object) $this->settings()->pluck('value', 'key')->all(),
         ];
     }
 }
