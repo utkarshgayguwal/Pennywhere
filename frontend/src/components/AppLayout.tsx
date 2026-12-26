@@ -9,6 +9,7 @@ import { ErrorMessage } from './Message'
 
 // Each screen joins this list when it is built.
 const screens = [
+  { to: '/imports', label: 'Import' },
   { to: '/settings/accounts', label: 'Bank accounts' },
   { to: '/settings/categories', label: 'Categories' },
 ]
