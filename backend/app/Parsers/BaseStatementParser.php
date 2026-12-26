@@ -36,7 +36,7 @@ abstract class BaseStatementParser
     abstract protected function upiNumber(string $compactNarration): ?string;
 
     /** Finds who was paid, or who paid, in a description. */
-    protected function payee(string $narration): ?Payee
+    public function payee(string $narration): ?Payee
     {
         return null;
     }

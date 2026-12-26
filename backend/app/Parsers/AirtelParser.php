@@ -33,7 +33,7 @@ class AirtelParser extends BaseStatementParser
         return ! str_contains($compactNarration, 'VIAUPI') || preg_match('~@[a-z0-9.]+(AGAINST|FROM)RRN\d{12}$~i', $compactNarration) === 1;
     }
 
-    protected function payee(string $narration): ?Payee
+    public function payee(string $narration): ?Payee
     {
         $found = preg_match('~VPA(.+?@[a-z0-9.]+?)(?:AGAINST|FROM)RRN~i', str_replace(' ', '', $narration), $match);
 

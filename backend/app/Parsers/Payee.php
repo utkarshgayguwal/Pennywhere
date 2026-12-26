@@ -25,6 +25,14 @@ final readonly class Payee
         return new self($name ?? $id, $key, $kind);
     }
 
+    /** A company that takes money automatically, such as for a SIP, an EMI or insurance. */
+    public static function company(string $name): self
+    {
+        $name = trim(preg_replace('/\s+/', ' ', $name));
+
+        return new self($name, 'company|'.strtolower(str_replace(' ', '', $name)), MerchantKind::Shop);
+    }
+
     /**
      * What a person's different UPI IDs have in common: their phone number, or the email name that
      * Google Pay puts in all of their @ok... IDs, with "-1", "-2" and so on behind it.
