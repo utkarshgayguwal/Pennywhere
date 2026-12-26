@@ -8,6 +8,7 @@ import { formatRupees } from '../../lib/money'
 import { CategoryPicker } from './CategoryPicker'
 import { useCategoryChoices } from './choices'
 import { useChooseCategory, useConfirmImport, useDiscardImport, useImport, useImportRows, type ImportDetail, type ImportRow } from './data'
+import { RememberPrompt } from './RememberPrompt'
 
 export function ImportPage() {
   const { id = '' } = useParams()
@@ -195,23 +196,13 @@ function Rows({ id, editable }: { id: string; editable: boolean }) {
                       onChange={(categoryId) => choose.mutate({ rowId: row.id, categoryId }, { onSuccess: () => setAskingFor(row.id) })}
                     />
                     {askingFor === row.id && row.merchant && !isRemembered(row) && (
-                      <div role="status" className="mt-2">
-                        <p className="break-words">
-                          Always use {row.category.name} for {row.merchant.name}?
-                        </p>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          <Button
-                            look="secondary"
-                            disabled={choose.isPending}
-                            onClick={() => choose.mutate({ rowId: row.id, categoryId: row.category.id, remember: true })}
-                          >
-                            Always
-                          </Button>
-                          <Button look="secondary" disabled={choose.isPending} onClick={() => setAskingFor(null)}>
-                            Just this one
-                          </Button>
-                        </div>
-                      </div>
+                      <RememberPrompt
+                        category={row.category.name}
+                        merchant={row.merchant.name}
+                        disabled={choose.isPending}
+                        onAlways={() => choose.mutate({ rowId: row.id, categoryId: row.category.id, remember: true })}
+                        onOnce={() => setAskingFor(null)}
+                      />
                     )}
                   </>
                 ) : (

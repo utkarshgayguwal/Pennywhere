@@ -1,0 +1,208 @@
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import { Button } from '../../components/Button'
+import { SelectField } from '../../components/Field'
+import { ErrorMessage } from '../../components/Message'
+import { Pager } from '../../components/Pager'
+import { formatDate } from '../../lib/date'
+import { formatRupees } from '../../lib/money'
+import { CategoryOptions, CategoryPicker } from '../imports/CategoryPicker'
+import { useCategoryChoices } from '../imports/choices'
+import { RememberPrompt } from '../imports/RememberPrompt'
+import { useBankAccounts } from '../settings/data'
+import { useRecategorize, useTransactions, type FilterName, type Transaction } from './data'
+import { Filters } from './Filters'
+
+export function TransactionsPage() {
+  const [params, setParams] = useSearchParams()
+  const transactions = useTransactions(params)
+  const accounts = useBankAccounts()
+  const choices = useCategoryChoices()
+  const change = useRecategorize()
+  const [selected, setSelected] = useState<number[]>([])
+  const [askingFor, setAskingFor] = useState<number | null>(null)
+
+  function filter(changes: Partial<Record<FilterName, string>>) {
+    setSelected([])
+    // Read from the address bar itself: "params" is still the old one when two filters change in quick succession.
+    const next = new URLSearchParams(window.location.search)
+    if (!('page' in changes)) next.delete('page')
+    for (const [name, value] of Object.entries(changes)) {
+      if (value) next.set(name, value)
+      else next.delete(name)
+    }
+    setParams(next, { replace: true })
+  }
+
+  const items = transactions.data?.items ?? []
+  const selectable = items.filter((item) => !item.is_transfer)
+  const allSelected = selectable.length > 0 && selected.length === selectable.length
+  const sort = params.get('sort') ?? '-date'
+  const merchantName = params.get('merchant_id') ? items[0]?.merchant?.name : undefined
+
+  const sortButton = (field: 'date' | 'amount', label: string) => (
+    <button type="button" className="font-medium hover:text-ink" onClick={() => filter({ sort: sort === `-${field}` ? field : `-${field}` })}>
+      {label}
+      {sort === field && ' ↑'}
+      {sort === `-${field}` && ' ↓'}
+    </button>
+  )
+  const direction = (field: string) => (sort === field ? 'ascending' : sort === `-${field}` ? 'descending' : undefined)
+
+  return (
+    <>
+      <h1 className="text-2xl font-semibold">Transactions</h1>
+      <Filters
+        params={params}
+        onChange={filter}
+        onClear={() => {
+          setSelected([])
+          setParams({}, { replace: true })
+        }}
+        accounts={accounts.data ?? []}
+        choices={choices.data ?? []}
+        merchantName={merchantName}
+      />
+
+      <div className="mt-6">
+        <ErrorMessage error={transactions.error ?? choices.error ?? accounts.error ?? change.error} />
+        {transactions.isPending && <p className="text-muted">Loading…</p>}
+        {transactions.isSuccess && items.length === 0 && (
+          <p>
+            {params.size > 0 ? (
+              'No transactions match these filters.'
+            ) : (
+              <>
+                Your transactions appear here after you{' '}
+                <Link to="/imports" className="font-medium text-accent underline underline-offset-4">
+                  import a statement
+                </Link>{' '}
+                and add it to your ledger.
+              </>
+            )}
+          </p>
+        )}
+        {transactions.data && choices.data && items.length > 0 && (
+          <>
+            <p className="text-sm tabular-nums" role="status">
+              {transactions.data.meta.total} {transactions.data.meta.total === 1 ? 'transaction' : 'transactions'}. In{' '}
+              {formatRupees(transactions.data.meta.money_in)}, out {formatRupees(transactions.data.meta.money_out)}.
+            </p>
+
+            {selected.length > 0 && (
+              <form
+                className="mt-4 flex items-end gap-3 rounded-md bg-selected p-4"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  const categoryId = Number(new FormData(event.currentTarget).get('category_id'))
+                  change.mutate({ ids: selected, categoryId }, { onSuccess: () => setSelected([]) })
+                }}
+              >
+                <div className="w-72">
+                  <SelectField label={`Category for ${selected.length} selected`} name="category_id" required defaultValue="">
+                    <option value="" disabled>
+                      Choose a category
+                    </option>
+                    <CategoryOptions choices={choices.data} />
+                  </SelectField>
+                </div>
+                <Button type="submit" disabled={change.isPending}>
+                  Change category
+                </Button>
+                <Button look="secondary" onClick={() => setSelected([])}>
+                  Cancel
+                </Button>
+              </form>
+            )}
+
+            <table className="mt-4 w-full table-fixed text-left text-sm">
+              <thead className="text-muted">
+                <tr className="border-b border-line">
+                  <th className="w-9 py-2">
+                    <input
+                      type="checkbox"
+                      aria-label="Select all on this page"
+                      className="size-4 accent-accent"
+                      checked={allSelected}
+                      onChange={() => setSelected(allSelected ? [] : selectable.map((item) => item.id))}
+                    />
+                  </th>
+                  <th className="w-28 py-2 pr-4 font-medium" aria-sort={direction('date')}>
+                    {sortButton('date', 'Date')}
+                  </th>
+                  <th className="py-2 pr-4 font-medium">Description</th>
+                  <th className="w-36 py-2 pr-4 text-right font-medium" aria-sort={direction('amount')}>
+                    {sortButton('amount', 'Amount')}
+                  </th>
+                  <th className="w-60 py-2 font-medium">Category</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((item) => (
+                  <tr key={item.id} className="border-b border-line align-top">
+                    <td className="py-3">
+                      {!item.is_transfer && (
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${item.narration}`}
+                          className="size-4 accent-accent"
+                          checked={selected.includes(item.id)}
+                          onChange={(event) => setSelected((old) => (event.target.checked ? [...old, item.id] : old.filter((id) => id !== item.id)))}
+                        />
+                      )}
+                    </td>
+                    <td className="py-3 pr-4 tabular-nums">{formatDate(item.date)}</td>
+                    <Description item={item} />
+                    <td className="py-3 pr-4 text-right tabular-nums">
+                      {item.direction === 'in' ? '+' : '−'}
+                      {formatRupees(item.amount)}
+                    </td>
+                    <td className="py-2">
+                      {item.is_transfer ? (
+                        <span className="block py-1 text-muted">Transfer: {item.category.name}</span>
+                      ) : (
+                        <CategoryPicker
+                          label={`Category for ${item.narration}`}
+                          value={item.category}
+                          choices={choices.data}
+                          disabled={change.isPending && change.variables.ids.includes(item.id)}
+                          onChange={(categoryId) => change.mutate({ ids: [item.id], categoryId }, { onSuccess: () => setAskingFor(item.id) })}
+                        />
+                      )}
+                      {askingFor === item.id && item.merchant && item.merchant.remembered_category_id !== item.category.id && (
+                        <RememberPrompt
+                          category={item.category.name}
+                          merchant={item.merchant.name}
+                          disabled={change.isPending}
+                          onAlways={() => change.mutate({ ids: [item.id], categoryId: item.category.id, remember: true })}
+                          onOnce={() => setAskingFor(null)}
+                        />
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <Pager meta={transactions.data.meta} onChange={(page) => filter({ page: String(page) })} />
+          </>
+        )}
+      </div>
+    </>
+  )
+}
+
+function Description({ item }: { item: Transaction }) {
+  return (
+    <td className="py-3 pr-4 break-words">
+      {item.merchant && (
+        <Link to={`/transactions?merchant_id=${item.merchant.id}`} className="font-medium hover:underline" title="See all payments">
+          {item.merchant.name}
+        </Link>
+      )}
+      <span className="block">{item.narration}</span>
+      <span className="block text-muted">
+        {item.account.nickname}, statement page {item.page}
+      </span>
+    </td>
+  )
+}

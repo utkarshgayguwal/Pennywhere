@@ -88,6 +88,7 @@ export function useConfirmImport(id: string) {
     onSuccess: () => {
       client.invalidateQueries({ queryKey: listKey })
       client.invalidateQueries({ queryKey: ['bank-accounts'] })
+      client.invalidateQueries({ queryKey: ['transactions'] })
     },
   })
 }

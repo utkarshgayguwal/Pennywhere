@@ -10,7 +10,8 @@ type Reply<T> = {
 
 export type PageMeta = { current_page: number; last_page: number; per_page: number; total: number }
 
-export type Page<T> = { items: T[]; meta: PageMeta }
+/** A list can add its own details, such as totals, to the paging ones. */
+export type Page<T, Extra = unknown> = { items: T[]; meta: PageMeta & Extra }
 
 export class ApiError extends Error {
   readonly status: number
@@ -80,10 +81,10 @@ export async function api<T>(method: Method, path: string, body?: unknown): Prom
 }
 
 /** Loads one page of a list, together with its paging details. */
-export async function apiPage<T>(path: string): Promise<Page<T>> {
+export async function apiPage<T, Extra = unknown>(path: string): Promise<Page<T, Extra>> {
   const reply = await request<T[]>('GET', path)
   if (!reply?.meta) throw new ApiError(0, 'The server sent an unexpected reply.')
-  return { items: reply.data, meta: reply.meta }
+  return { items: reply.data, meta: reply.meta as PageMeta & Extra }
 }
 
 export function fieldError(error: unknown, field: string): string | undefined {

@@ -10,6 +10,7 @@ import { AccountsPage } from './features/settings/AccountsPage'
 import { CategoriesPage } from './features/settings/CategoriesPage'
 import { MerchantsPage } from './features/settings/MerchantsPage'
 import { RulesPage } from './features/settings/RulesPage'
+import { TransactionsPage } from './features/transactions/TransactionsPage'
 
 export default function App() {
   const user = useUser()
@@ -40,6 +41,7 @@ export default function App() {
       <Route element={<AppLayout user={user.data} />}>
         <Route path="/imports" element={<ImportsPage />} />
         <Route path="/imports/:id" element={<ImportPage />} />
+        <Route path="/transactions" element={<TransactionsPage />} />
         <Route path="/settings/accounts" element={<AccountsPage />} />
         <Route path="/settings/categories" element={<CategoriesPage />} />
         <Route path="/settings/rules" element={<RulesPage />} />
