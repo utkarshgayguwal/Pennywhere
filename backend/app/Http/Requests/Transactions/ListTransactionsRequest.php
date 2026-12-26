@@ -22,6 +22,7 @@ class ListTransactionsRequest extends FormRequest
             'category_id' => ['nullable', 'integer'],
             'merchant_id' => ['nullable', 'integer'],
             'kind' => ['nullable', Rule::enum(CategoryKind::class)],
+            'transfers' => ['nullable', 'boolean'],
             'needs_review' => ['nullable', 'boolean'],
             'direction' => ['nullable', Rule::enum(Direction::class)],
             'min_amount' => $amount,

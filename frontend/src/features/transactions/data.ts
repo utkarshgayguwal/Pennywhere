@@ -20,7 +20,7 @@ export type Transaction = {
 
 /** The filters live in the address bar, so a filtered list can be linked to, bookmarked and gone back to. */
 export const filterNames = [
-  'search', 'from', 'to', 'account_id', 'category_id', 'merchant_id', 'kind', 'needs_review', 'direction', 'min_amount', 'max_amount', 'sort', 'page',
+  'search', 'from', 'to', 'account_id', 'category_id', 'merchant_id', 'kind', 'transfers', 'needs_review', 'direction', 'min_amount', 'max_amount', 'sort', 'page',
 ] as const
 
 export type FilterName = (typeof filterNames)[number]

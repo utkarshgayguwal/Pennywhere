@@ -84,6 +84,15 @@ class TransferTest extends TestCase
         $this->mark($this->row($this->to), $this->from)->assertConflict();
     }
 
+    public function test_the_list_can_show_only_transfers(): void
+    {
+        $this->confirmed($this->from, ['09/04/2026', '09/04/2026', 'ATM CASH 1', '100.00', null, '2,000.00'], self::SENT);
+        $this->mark($this->row($this->from), $this->to)->assertOk();
+
+        $this->getJson('/api/transactions?transfers=1')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.is_transfer', true);
+        $this->getJson('/api/transactions')->assertJsonCount(2, 'data');
+    }
+
     public function test_it_works_from_the_receiving_side_too(): void
     {
         $this->confirmed($this->from, self::SENT);

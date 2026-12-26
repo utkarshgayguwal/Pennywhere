@@ -2,6 +2,7 @@
 
 namespace App\Filters\Transactions;
 
+use App\Enums\AccountSubtype;
 use App\Enums\CategoryKind;
 use App\Enums\SystemAccount;
 use App\Models\BankTransaction;
@@ -35,6 +36,9 @@ class TransactionFilter
                 ->where(fn (Builder $account) => $account->whereKey($id)->orWhere('parent_id', $id))))
             ->when($this->value('kind'), fn (Builder $query, string $kind) => $this->filedUnder($query, fn (Builder $account) => $account
                 ->ofKind(CategoryKind::from($kind))))
+            // Only a transfer has a bank account on both sides of its entry.
+            ->when($this->value('transfers'), fn (Builder $query) => $query->whereHas('journalEntry', fn (Builder $entry) => $entry
+                ->whereHas('lines', fn (Builder $line) => $line->whereRelation('ledgerAccount', 'subtype', AccountSubtype::Bank), '>=', 2)))
             ->when($this->value('needs_review'), fn (Builder $query) => $this->filedUnder($query, fn (Builder $account) => $account
                 ->whereIn('code', [SystemAccount::Uncategorized, SystemAccount::UncategorizedIncome])));
     }

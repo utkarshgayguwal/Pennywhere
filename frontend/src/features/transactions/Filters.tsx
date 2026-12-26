@@ -36,9 +36,16 @@ export function Filters({ params, onChange, onClear, accounts, choices, merchant
         </div>
         <DateField label="From" value={value('from')} max={value('to') || undefined} onChange={(from) => onChange({ from })} />
         <DateField label="To" value={value('to')} min={value('from') || undefined} onChange={(to) => onChange({ to })} />
-        <SelectField label="Category" value={value('category_id')} onChange={(event) => onChange({ category_id: event.target.value })}>
+        <SelectField
+          label="Category"
+          value={value('transfers') === '1' ? 'transfers' : value('category_id')}
+          onChange={({ target: { value: chosen } }) => onChange(chosen === 'transfers' ? { transfers: '1', category_id: '' } : { transfers: '', category_id: chosen })}
+        >
           <option value="">All</option>
           <CategoryOptions choices={choices} />
+          <optgroup label="Between your accounts">
+            <option value="transfers">Transfers</option>
+          </optgroup>
         </SelectField>
         <SelectField label="Account" value={value('account_id')} onChange={(event) => onChange({ account_id: event.target.value })}>
           <option value="">All</option>
