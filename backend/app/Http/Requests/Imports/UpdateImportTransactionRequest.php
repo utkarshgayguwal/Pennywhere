@@ -17,6 +17,7 @@ class UpdateImportTransactionRequest extends FormRequest
                     $fail('Choose one of your own categories.');
                 }
             }],
+            'remember' => ['sometimes', 'boolean'],
         ];
     }
 }

@@ -25,6 +25,10 @@ class BankTransactionResource extends JsonResource
             'page' => $this->source_page,
             'category' => ['id' => $category->id, 'name' => $category->name],
             'category_source' => $this->category_source,
+            'merchant' => $this->merchant === null ? null : [
+                'name' => $this->merchant->name,
+                'remembered_category_id' => $this->merchant->default_ledger_account_id,
+            ],
         ];
     }
 }

@@ -75,4 +75,59 @@ class CategorizeImportTest extends TestCase
 
         $this->rows($import)->assertJsonPath('data.0.category_source', 'none')->assertJsonPath('data.1.category_source', 'none');
     }
+
+    /** @param array<string, mixed> $extra */
+    private function choose(StatementImport $import, int $row, string $category, array $extra = []): TestResponse
+    {
+        $id = $import->transactions()->orderBy('id')->skip($row)->firstOrFail()->id;
+
+        return $this->patchJson("/api/imports/{$import->id}/transactions/{$id}", ['category_id' => $this->category($category)->id, ...$extra])
+            ->assertOk();
+    }
+
+    public function test_a_category_chosen_for_a_shop_is_remembered(): void
+    {
+        $shop = 'SAMPLE STORE/YESB/paytmqr1@ok';
+        $account = $this->sbiAccount($this->user);
+        $import = $this->import($account, [
+            $this->paid($shop, 900),
+            $this->paid($shop, 800, '400000000002'),
+            $this->paid($shop, 700, '400000000003'),
+            $this->received($shop, 800),
+        ]);
+        $this->choose($import, 2, 'Medicines');
+        $this->choose($import, 0, 'Groceries')->assertJsonPath('data.merchant.remembered_category_id', $this->category('Groceries')->id);
+
+        $this->rows($import)
+            ->assertJsonPath('data.1.category.name', 'Groceries')
+            ->assertJsonPath('data.1.category_source', 'merchant')
+            ->assertJsonPath('data.2.category.name', 'Medicines')
+            ->assertJsonPath('data.3.category.name', 'Uncategorized income');
+
+        $this->postJson("/api/imports/{$import->id}/confirm")->assertOk();
+        $next = $this->import($account, [$this->paid($shop, 600, '400000000004')]);
+        $this->rows($next)->assertJsonPath('data.0.category.name', 'Groceries');
+    }
+
+    public function test_a_category_chosen_for_a_person_is_remembered_only_when_asked(): void
+    {
+        $friend = 'SAMPLE PERSON/YESB/9000000000@ok';
+        $import = $this->import($this->sbiAccount($this->user), [$this->paid($friend, 900), $this->paid($friend, 800, '400000000002')]);
+
+        $this->choose($import, 0, 'Mess')->assertJsonPath('data.merchant.remembered_category_id', null);
+        $this->rows($import)->assertJsonPath('data.1.category_source', 'none');
+
+        $this->choose($import, 0, 'Mess', ['remember' => true]);
+        $this->rows($import)->assertJsonPath('data.1.category.name', 'Mess');
+    }
+
+    public function test_what_one_user_teaches_never_reaches_another(): void
+    {
+        $rows = [$this->paid('SAMPLE STORE/YESB/paytmqr1@ok', 900)];
+        $this->choose($this->import($this->sbiAccount($this->user), $rows), 0, 'Groceries');
+
+        $theirs = $this->import($this->sbiAccount($this->registeredUser()), $rows);
+
+        $this->rows($theirs)->assertJsonPath('data.0.category_source', 'none')->assertJsonPath('data.0.merchant.remembered_category_id', null);
+    }
 }

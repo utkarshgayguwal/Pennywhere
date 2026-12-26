@@ -3,13 +3,16 @@
 namespace App\Services\Imports;
 
 use App\Enums\CategorySource;
+use App\Enums\Direction;
 use App\Enums\ImportStatus;
+use App\Enums\MerchantKind;
 use App\Exceptions\ConflictException;
 use App\Exceptions\StatementException;
 use App\Exceptions\WrongPdfPasswordException;
 use App\Jobs\ProcessStatementJob;
 use App\Models\BankAccount;
 use App\Models\BankTransaction;
+use App\Models\Merchant;
 use App\Models\StatementImport;
 use App\Parsers\ParserRegistry;
 use Illuminate\Http\UploadedFile;
@@ -63,17 +66,38 @@ class StatementImportService
     }
 
     /**
-     * Records the category picked in the preview. It is used once, when the import is confirmed.
+     * Records the category picked in the preview. A payment to a shop also teaches the app that shop's
+     * category. For anyone else the user has to ask for it, because one friend can receive rent and a dinner share.
      */
-    public function chooseCategory(StatementImport $import, BankTransaction $transaction, int $categoryId): void
+    public function chooseCategory(StatementImport $import, BankTransaction $transaction, int $categoryId, bool $remember): void
     {
-        DB::transaction(function () use ($import, $transaction, $categoryId): void {
+        DB::transaction(function () use ($import, $transaction, $categoryId, $remember): void {
             if (StatementImport::lockForUpdate()->findOrFail($import->id)->status !== ImportStatus::Ready) {
                 throw new ConflictException('This statement is no longer waiting for review.');
             }
 
             $transaction->update(['ledger_account_id' => $categoryId, 'category_source' => CategorySource::User]);
+
+            $merchant = $transaction->merchant;
+            $isShopPayment = $merchant?->kind === MerchantKind::Shop && $transaction->direction === Direction::Out;
+
+            if ($merchant !== null && ($remember || $isShopPayment)) {
+                $merchant->update(['default_ledger_account_id' => $categoryId]);
+                $this->applyToPreview($import, $merchant->load('defaultCategory'));
+            }
         });
+    }
+
+    /** Files the merchant's other rows in this preview, except those the user or a matching payment decided. */
+    private function applyToPreview(StatementImport $import, Merchant $merchant): void
+    {
+        $directions = array_filter(Direction::cases(), fn (Direction $direction) => $merchant->defaultCategory->accepts($direction));
+
+        $import->transactions()
+            ->where('merchant_id', $merchant->id)
+            ->whereIn('direction', $directions)
+            ->whereIn('category_source', [CategorySource::None, CategorySource::Rule, CategorySource::Merchant])
+            ->update(['ledger_account_id' => $merchant->default_ledger_account_id, 'category_source' => CategorySource::Merchant]);
     }
 
     /**

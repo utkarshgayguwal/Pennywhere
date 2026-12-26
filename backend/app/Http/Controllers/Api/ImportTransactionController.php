@@ -12,7 +12,7 @@ use Illuminate\Http\JsonResponse;
 
 class ImportTransactionController extends Controller
 {
-    private const array RELATIONS = ['bankAccount', 'ledgerAccount', 'journalEntry.lines.ledgerAccount'];
+    private const array RELATIONS = ['bankAccount', 'ledgerAccount', 'merchant', 'journalEntry.lines.ledgerAccount'];
 
     public function __construct(private readonly StatementImportService $imports) {}
 
@@ -25,7 +25,7 @@ class ImportTransactionController extends Controller
 
     public function update(UpdateImportTransactionRequest $request, StatementImport $import, BankTransaction $transaction): JsonResponse
     {
-        $this->imports->chooseCategory($import, $transaction, $request->integer('category_id'));
+        $this->imports->chooseCategory($import, $transaction, $request->integer('category_id'), $request->boolean('remember'));
 
         return $this->success(new BankTransactionResource($transaction->load(self::RELATIONS)), 'Category saved.');
     }
