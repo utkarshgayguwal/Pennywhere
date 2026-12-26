@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\AccountSubtype;
+use App\Enums\AccountType;
+use App\Enums\CategoryKind;
+use App\Enums\SystemAccount;
+use Database\Factories\LedgerAccountFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * One row of the chart of accounts. Categories are ledger accounts too.
+ */
+#[Fillable(['parent_id', 'code', 'name', 'type', 'subtype', 'colour', 'icon', 'is_system', 'archived_at'])]
+class LedgerAccount extends Model
+{
+    /** @use HasFactory<LedgerAccountFactory> */
+    use HasFactory;
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return [
+            'type' => AccountType::class,
+            'subtype' => AccountSubtype::class,
+            'is_system' => 'boolean',
+            'archived_at' => 'datetime',
+        ];
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /** @return BelongsTo<self, $this> */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    /** @return HasMany<self, $this> */
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
+    }
+
+    /** @param Builder<self> $query */
+    public function scopeCategories(Builder $query): void
+    {
+        $query->where(fn (Builder $query) => $query
+            ->whereIn('type', [AccountType::Income, AccountType::Expense])
+            ->orWhere(fn (Builder $query) => $query
+                ->where('type', AccountType::Asset)
+                ->where('subtype', AccountSubtype::Investment)));
+    }
+
+    /** @param Builder<self> $query */
+    public function scopeOfKind(Builder $query, CategoryKind $kind): void
+    {
+        $query->where('type', $kind->type())->where('subtype', $kind->subtype());
+    }
+
+    /** @param Builder<self> $query */
+    public function scopeSystem(Builder $query, SystemAccount $account): void
+    {
+        $query->where('code', $account->value);
+    }
+
+    public function categoryKind(): ?CategoryKind
+    {
+        return match (true) {
+            $this->type === AccountType::Expense => CategoryKind::Expense,
+            $this->type === AccountType::Income => CategoryKind::Income,
+            $this->subtype === AccountSubtype::Investment => CategoryKind::Investment,
+            default => null,
+        };
+    }
+
+    public function isArchived(): bool
+    {
+        return $this->archived_at !== null;
+    }
+}
