@@ -36,6 +36,19 @@ A future bank with different columns gets its own class and changes only the ste
 - **Hide account numbers inside descriptions.** IndusInd’s interest rows contain the full account number. Mask all but the last four digits before the row is saved.
 - **Keep both SBI dates.** Value Date is the transaction date for now and Post Date is saved beside it. Check this choice, and which date the row order follows, against the real statements.
 
+## How the parser finds rows
+
+`pdftotext -bbox` gives every word with its place on the page. `BaseStatementParser` then:
+
+1. finds the header line holding the money out, money in and balance columns
+2. starts a row at each line that begins with a date and ends with a balance
+3. shares the description lines between neighbouring rows at the widest gap, so dates may sit at the top or the middle of a row
+4. checks every balance against the one before it. A statement with a break can be viewed but not confirmed.
+
+Known limit: a missing first or last row can't be seen from the balances alone. The preview warns when the opening balance differs from the end of the previous statement.
+
+**Not yet checked on a real SBI PDF.** It is built from the patterns below and tested on made-up statements only.
+
 ## Description patterns
 
 Read from screenshots, with every real value replaced by a placeholder. Confirm the spacing and line breaks against text extracted from the real PDFs.
