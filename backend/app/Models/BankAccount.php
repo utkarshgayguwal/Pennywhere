@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['bank_id', 'ledger_account_id', 'nickname', 'account_number', 'opening_balance', 'opening_date'])]
 #[Hidden(['account_number'])]
@@ -49,5 +50,17 @@ class BankAccount extends Model
     public function ledgerAccount(): BelongsTo
     {
         return $this->belongsTo(LedgerAccount::class);
+    }
+
+    /** @return HasMany<StatementImport, $this> */
+    public function imports(): HasMany
+    {
+        return $this->hasMany(StatementImport::class);
+    }
+
+    /** @return HasMany<BankTransaction, $this> */
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(BankTransaction::class);
     }
 }

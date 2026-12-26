@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\CategorySource;
+use App\Enums\Direction;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * The bank's own line. Its date, narration, reference, direction, amount and balance are never edited.
+ */
+#[Fillable([
+    'user_id', 'bank_account_id', 'transaction_date', 'post_date', 'narration', 'reference', 'upi_number', 'direction', 'amount',
+    'balance_after', 'row_hash', 'source_page', 'ledger_account_id', 'category_source', 'journal_entry_id',
+])]
+class BankTransaction extends Model
+{
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return [
+            'transaction_date' => 'date:Y-m-d',
+            'post_date' => 'date:Y-m-d',
+            'direction' => Direction::class,
+            'amount' => 'decimal:2',
+            'balance_after' => 'decimal:2',
+            'category_source' => CategorySource::class,
+        ];
+    }
+
+    /** @return BelongsTo<BankAccount, $this> */
+    public function bankAccount(): BelongsTo
+    {
+        return $this->belongsTo(BankAccount::class);
+    }
+
+    /**
+     * The category chosen in the preview. After import, the journal entry is the source of truth.
+     *
+     * @return BelongsTo<LedgerAccount, $this>
+     */
+    public function ledgerAccount(): BelongsTo
+    {
+        return $this->belongsTo(LedgerAccount::class);
+    }
+
+    /** @return BelongsTo<JournalEntry, $this> */
+    public function journalEntry(): BelongsTo
+    {
+        return $this->belongsTo(JournalEntry::class);
+    }
+}
