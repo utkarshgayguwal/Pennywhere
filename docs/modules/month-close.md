@@ -23,6 +23,7 @@ At the end of April the app says that SBI should hold ₹9,250. The bank's last 
 ## What closing does
 
 - Refused in a closed month: changing a category, splitting, marking transfers, adding or deleting entries, and importing new rows for it.
+- Tags still can change, because they move no money.
 - To change something, **reopen** the month and give a reason. Then close it again.
 - From the first closing on, the app lists everything that changed in that month, with the date.
 

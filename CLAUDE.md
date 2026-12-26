@@ -2,7 +2,7 @@
 
 Desktop-first web app that turns bank statement PDFs into a real ledger. It answers: where did my money go, what leaves every month regardless, and do my books agree with the bank.
 
-**Status (27 December 2026):** stage 1, step 1, SBI, Airtel and IndusInd statement import, automatic categories, the screens for rules, shops and people, transaction search, the dashboard, recurring payments, the admin screen, month close, the ledger screen, transfers between own accounts, entries added by hand, budgets and split payments are built. See `docs/build-plan.md` for what comes next and `README.md` to run it.
+**Status (27 December 2026):** stage 1, step 1, SBI, Airtel and IndusInd statement import, automatic categories, the screens for rules, shops and people, transaction search, the dashboard, recurring payments, the admin screen, month close, the ledger screen, transfers between own accounts, entries added by hand, budgets, split payments and tags are built. See `docs/build-plan.md` for what comes next and `README.md` to run it.
 
 ## Read before working on
 

@@ -13,7 +13,8 @@ Your bank account (added once)
 Statement PDF ──> Import ──> you check it ──> Ledger ──┬──> Dashboard
                     ▲                           ▲      ├──> Budgets
       Categories, shops and rules        Transactions  ├──> Recurring payments
-      (suggest a category)               (correct it)  └──> Month close
+      (suggest a category)               (correct it)  ├──> Tags
+                                                       └──> Month close
 ```
 
 One example, all the way through: you pay ₹250 at a café from your SBI account.
@@ -38,6 +39,7 @@ One example, all the way through: you pay ₹250 at a café from your SBI accoun
 | [Dashboard](dashboard.md) | Where did my money go? |
 | [Recurring payments](recurring.md) | What leaves every month regardless? |
 | [Budgets](budgets.md) | How much may I still spend? |
+| [Tags](tags.md) | What did the whole trip cost? |
 | [Month close](month-close.md) | Do my books agree with the bank? |
 | [Admin](admin.md) | Is the app healthy? |
 | [How it is built](how-it-is-built.md) | What happens in the code between a click and the answer? |

@@ -6,7 +6,7 @@ It holds the rows of your bank statements together with payments you added by ha
 
 ## Finding a payment
 
-- Search by name, UPI ID or any text from the bank. Filter by date, category, account, direction and amount.
+- Search by name, UPI ID or any text from the bank. Filter by date, category, account, tag, direction and amount.
 - The filters are part of the page's address, so a filtered list can be bookmarked. This is also how a number on the dashboard or a budget opens the payments behind it.
 - The line above the list adds up money in and out over all pages, not only the one you see.
 
@@ -48,8 +48,9 @@ If you write down a **bank** payment and its statement comes later, the same pay
 
 ## Rules worth knowing
 
-- Nothing in a closed month can change until you reopen it.
+- Nothing in a closed month can change until you reopen it, except tags, which change no amount.
 - An entry that was joined with a bank row can't be edited or deleted, because it follows the bank. Its category still can change.
+- “Add tag” puts your own label on a payment, such as “Goa trip”. See [Tags](tags.md).
 - “Mark as recurring” starts a [recurring payment](recurring.md).
 
 ## Where it is in the code
