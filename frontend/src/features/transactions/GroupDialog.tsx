@@ -71,7 +71,7 @@ function Choose({ entry, rows, onClose }: { entry: Entry; rows: EntryGroup[]; on
               <label className="flex items-start gap-3 py-1.5">
                 <input
                   type="checkbox"
-                  className="mt-0.5 size-4 accent-accent"
+                  className="mt-0.5 size-4 shrink-0 accent-accent"
                   checked={chosen.includes(part.id)}
                   disabled={part.id === entry.id}
                   onChange={(event) => setChosen((old) => (event.target.checked ? [...old, part.id] : old.filter((id) => id !== part.id)))}
