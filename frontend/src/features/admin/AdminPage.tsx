@@ -1,23 +1,27 @@
 import { useDeferredValue, useState } from 'react'
+import { Link } from 'react-router'
 import { TextField } from '../../components/Field'
 import { ErrorMessage } from '../../components/Message'
 import { Pager } from '../../components/Pager'
 import { momentName } from '../../lib/date'
-import { useHealth, useUsers, type Health } from './data'
+import { AllUsers } from './AllUsers'
+import { AskDialog } from './AskDialog'
+import { useHealth, useUsers, useWithdraw, type Health, type UserSummary } from './data'
 
-export function AdminPage() {
+export function AdminPage({ me }: { me: number }) {
   const health = useHealth()
 
   return (
     <>
       <h1 className="text-2xl font-semibold">Admin</h1>
-      <p className="mt-1 max-w-prose text-muted">Who uses the app and whether statements can be read. Nobody’s amounts, transactions or account numbers are shown here.</p>
+      <p className="mt-1 max-w-prose text-muted">Who uses the app and whether statements can be read. You see one user’s money only after they allow it.</p>
       <div className="mt-6">
         <ErrorMessage error={health.error} />
         {health.isPending && <p className="text-muted">Loading…</p>}
         {health.data && <Overview health={health.data} />}
       </div>
-      <Users />
+      <AllUsers />
+      <Users me={me} />
     </>
   )
 }
@@ -93,7 +97,8 @@ function Overview({ health: { recent_days, users, imports, banks, failures } }: 
   )
 }
 
-function Users() {
+function Users({ me }: { me: number }) {
+  const [asking, setAsking] = useState<UserSummary | null>(null)
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const users = useUsers(useDeferredValue(search.trim()), page)
@@ -126,7 +131,8 @@ function Users() {
                   <th className="w-24 py-2 pr-4 text-right font-medium">Accounts</th>
                   <th className="w-28 py-2 pr-4 text-right font-medium">Statements</th>
                   <th className="w-28 py-2 pr-4 font-medium">Last one</th>
-                  <th className="w-24 py-2 text-right font-medium">Problems</th>
+                  <th className="w-24 py-2 pr-4 text-right font-medium">Problems</th>
+                  <th className="w-40 py-2 font-medium">Money</th>
                 </tr>
               </thead>
               <tbody>
@@ -143,7 +149,8 @@ function Users() {
                     <td className="py-3 pr-4 text-right tabular-nums">{user.accounts_count}</td>
                     <td className="py-3 pr-4 text-right tabular-nums">{user.imports_count}</td>
                     <td className="py-3 pr-4">{user.last_import_at ? momentName(user.last_import_at) : 'None'}</td>
-                    <td className="py-3 text-right tabular-nums">{user.failures_count}</td>
+                    <td className="py-3 pr-4 text-right tabular-nums">{user.failures_count}</td>
+                    <td className="py-3">{user.id === me ? <span className="text-muted">You</span> : <Access user={user} onAsk={() => setAsking(user)} />}</td>
                   </tr>
                 ))}
               </tbody>
@@ -152,6 +159,40 @@ function Users() {
           </>
         )}
       </div>
+      {asking && <AskDialog user={asking} onClose={() => setAsking(null)} />}
     </section>
+  )
+}
+
+/** What you may see of a user's money, and asking for it. */
+function Access({ user, onAsk }: { user: UserSummary; onAsk: () => void }) {
+  const withdraw = useWithdraw()
+  const active = user.access.filter((grant) => grant.status === 'active')
+  const waiting = user.access.find((grant) => grant.status === 'waiting')
+  const link = 'text-muted underline underline-offset-4 hover:text-ink'
+
+  return (
+    <div className="space-y-1">
+      {active.length > 0 && (
+        <Link to={`/admin/users/${user.id}`} className="block font-medium text-accent underline underline-offset-4">
+          {active.some((grant) => grant.scope === 'transactions') ? 'See transactions' : 'See totals'}
+        </Link>
+      )}
+      {waiting ? (
+        <>
+          <span className="block text-muted">Asked, no answer yet</span>
+          <button type="button" className={link} disabled={withdraw.isPending} onClick={() => withdraw.mutate(waiting.id)}>
+            Take back
+          </button>
+        </>
+      ) : (
+        !active.some((grant) => grant.scope === 'transactions') && (
+          <button type="button" aria-label={`Ask ${user.name} for access`} className={link} onClick={onAsk}>
+            {active.length > 0 ? 'Ask for more' : 'Ask for access'}
+          </button>
+        )
+      )}
+      <ErrorMessage error={withdraw.error} />
+    </div>
   )
 }

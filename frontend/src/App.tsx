@@ -2,7 +2,9 @@ import { Navigate, Route, Routes } from 'react-router'
 import { AppLayout } from './components/AppLayout'
 import { Button } from './components/Button'
 import { ErrorMessage } from './components/Message'
+import { PrivacyPage } from './features/access/PrivacyPage'
 import { AdminPage } from './features/admin/AdminPage'
+import { UserMoneyPage } from './features/admin/UserMoneyPage'
 import { AuthPage } from './features/auth/AuthPage'
 import { isAdmin, useUser } from './features/auth/session'
 import { BudgetsPage } from './features/budgets/BudgetsPage'
@@ -73,7 +75,13 @@ export default function App() {
         <Route path="/settings/categories" element={<CategoriesPage />} />
         <Route path="/settings/rules" element={<RulesPage />} />
         <Route path="/settings/merchants" element={<MerchantsPage />} />
-        {isAdmin(user.data) && <Route path="/admin" element={<AdminPage />} />}
+        <Route path="/settings/privacy" element={<PrivacyPage />} />
+        {isAdmin(user.data) && (
+          <>
+            <Route path="/admin" element={<AdminPage me={user.data.id} />} />
+            <Route path="/admin/users/:id" element={<UserMoneyPage />} />
+          </>
+        )}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

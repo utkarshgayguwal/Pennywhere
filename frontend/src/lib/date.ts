@@ -25,3 +25,8 @@ export function addSlashes(text: string): string {
     .replace(/^(\d{2}\/\d{2})(?=\d|$)/, '$1/')
     .replace(/\/{2,}/g, '/')
 }
+
+/** The same with the time: "27 Dec 2026, 12:10 am". */
+export function momentTime(moment: string): string {
+  return `${momentName(moment)}, ${new Date(moment).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`
+}

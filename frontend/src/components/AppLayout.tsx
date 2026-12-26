@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
+import { useGrants } from '../features/access/data'
 import { isAdmin, useSignOut, type User } from '../features/auth/session'
 import { Button } from './Button'
 import { ErrorMessage } from './Message'
@@ -20,16 +21,18 @@ const screens = [
   { to: '/settings/categories', label: 'Categories' },
   { to: '/settings/merchants', label: 'Shops and people' },
   { to: '/settings/rules', label: 'Keyword rules' },
+  { to: '/settings/privacy', label: 'Privacy' },
 ]
 
 export function AppLayout({ user }: { user: User }) {
   const signOut = useSignOut()
+  const waiting = useGrants().data?.meta.waiting ?? 0
 
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 flex h-screen w-56 shrink-0 flex-col border-r border-line bg-surface p-4">
         <p className="px-2 font-semibold">Expense Tracker</p>
-        <nav aria-label="Main" className="mt-6 flex flex-col gap-1">
+        <nav aria-label="Main" className="mt-6 flex min-h-0 flex-col gap-1 overflow-y-auto">
           {[...screens, ...(isAdmin(user) ? [{ to: '/admin', label: 'Admin' }] : [])].map((screen) => (
             <NavLink
               key={screen.to}
@@ -37,10 +40,16 @@ export function AppLayout({ user }: { user: User }) {
               className={({ isActive }) => `rounded-md px-2 py-2 text-sm ${isActive ? 'bg-selected font-medium' : 'text-muted hover:text-ink'}`}
             >
               {screen.label}
+              {screen.to === '/settings/privacy' && waiting > 0 && (
+                <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-ink">
+                  {waiting}
+                  <span className="sr-only"> to answer</span>
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
-        <div className="mt-auto flex flex-col items-start gap-1">
+        <div className="mt-auto flex shrink-0 flex-col items-start gap-1 pt-2">
           <p className="w-full truncate px-2 text-sm" title={user.email}>
             {user.name}
           </p>
