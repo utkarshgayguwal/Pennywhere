@@ -1,1 +1,61 @@
 @import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  color-scheme: light;
+  --page: #f3f5f4;
+  --surface: #ffffff;
+  --line: #d5dbd8;
+  --control: #7b8782;
+  --ink: #17211d;
+  --muted: #55625c;
+  --accent: #17614a;
+  --accent-ink: #ffffff;
+  --selected: #dfeae5;
+  --danger: #b3261e;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #121715;
+  --surface: #1b2220;
+  --line: #333d39;
+  --control: #7f8c86;
+  --ink: #e8eeeb;
+  --muted: #a3b0aa;
+  --accent: #7fcbb0;
+  --accent-ink: #0d1f18;
+  --selected: #26352f;
+  --danger: #ffb4ab;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-selected: var(--selected);
+  --color-danger: var(--danger);
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink antialiased;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+}
