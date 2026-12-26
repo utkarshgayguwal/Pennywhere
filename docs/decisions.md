@@ -50,6 +50,12 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | Chart library | Recharts | Utkarsh's choice. Written for React, takes its colours from the theme, and is smaller than ECharts for these charts (about 135 KB against 181 KB) |
 | Comparing a period that is still running | Only with the same number of days of the one before | Ten days of this month against all of last month would always look like a saving |
 | “6 months” on the dashboard | The last six calendar months, ending with the current one | Half-years starting in January and July would show almost nothing each July |
+| Shared costs with friends | One spending category, “Friends”, for both directions | Money sent adds to it and money sent back is taken off, so total spending shows only the user's own share, whoever paid first. Money back is not income |
+| Finding recurring payments | The app suggests, the user confirms | Two equal payments to a friend a month apart may mean nothing; only confirmed ones count in totals |
+| How many payments make a pattern | Two in a category that usually repeats, such as SIPs; three otherwise; four for weekly | Few false suggestions, without waiting months for the obvious ones |
+| Amount and next date of a recurring payment | Worked out from its payments, not stored | They can't go out of date |
+| A due date that passed | Counts as missed only when a statement reaches past it | Statements arrive late, so an unseen payment may still have been made |
+| Free to spend | Also takes off investments and loan payments | They are not spending, but that money is no longer there to spend |
 
 ## Dropped or replaced
 

@@ -49,7 +49,7 @@ Known limit: a missing first or last row can't be seen from the balances alone. 
 
 A header can be missing from the text. In SBI's account statement PDF only the word “Balance” is text; the other headings are not. The columns are then worked out from the rows themselves: reference, money out, money in, balance. The balance check would show it if a bank used another order.
 
-**SBI is checked on the layout of one real statement**, with its contents hidden: every row was found and complete. The amounts and balances still need a look on the real one. A real Airtel statement was read with every balance correct; the repairs below came from it and still need a second look on that statement.
+**SBI works on a real statement** (Utkarsh, 26 December 2026). A real Airtel statement was read with every balance correct; the repairs below came from it and still need a second look on that statement.
 
 ## Description patterns
 

@@ -8,7 +8,7 @@ Reading statement PDFs is no longer unusual in India. Six things together set th
 
 - **Two views of the same data.** Simple view says “Food” and “Spent”. Accountant view shows the same records as debits, credits and a trial balance.
 - **Every number can be traced.** Click any total to see its transactions, then the statement page each one came from.
-- **Free to spend.** Income this month, minus what you’ve spent, minus fixed payments still due.
+- **Free to spend.** Income this month, minus what you’ve spent, invested or paid on loans, minus fixed payments still due.
 - **A money story.** A few plain sentences explain a month or six months, such as which category grew most. Fixed rules write them, not AI.
 - **Teach it a new bank on screen.** You mark which column is the date, amount and description, and the app remembers.
 - **A guided month close.** Import, review, reconcile, lock.
@@ -80,14 +80,14 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 - **Left side panel:** Dashboard, Import, Transactions, Recurring, Reconcile, Reports, Ledger, Settings. The light/dark toggle sits in its **bottom-left corner**. It remembers each user's choice and follows the computer's setting on first open.
 - **Top bar:** Month | Quarter | 6 months | Year | Custom, with arrows to go earlier or later. “Edit layout” moves, resizes, adds and removes blocks. The Simple | Accountant switch comes with the accountant view.
 
-The starter dashboard will have nine blocks. Each can be moved, resized or removed. Free to spend, fixed monthly outflow and the money story come with recurring payments; the other six are built.
+The starter dashboard has nine blocks. Each can be moved, resized or removed.
 
 | Block | Shows |
 | --- | --- |
 | Spent | Total less refunds, compared with the last period |
 | Earned | All income |
 | Invested | Funds and stocks |
-| Free to spend | What is left after fixed costs |
+| Free to spend | Income, less spent, invested and paid on loans, less recurring payments still due |
 | Income and spending by month | Bar chart; click a month to open it |
 | Spending by category | Ring chart of the five largest, beside a list of all; click one for its sub-categories |
 | Fixed monthly outflow | SIPs, EMIs, recharges, subscriptions, and what is due next |

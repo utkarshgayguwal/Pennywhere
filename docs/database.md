@@ -40,7 +40,7 @@ The design has 30 app tables, plus the role tables that Spatie’s package creat
 
 | Table | Holds | Main columns |
 | --- | --- | --- |
-| `recurring_items` | SIPs, EMIs, recharges, subscriptions | merchant_id, ledger_account_id, kind, frequency, expected_amount, next_date, status |
+| `recurring_items` | SIPs, EMIs, recharges, subscriptions | merchant_id, kind, frequency, status. Its payments point to it with `recurring_item_id` on `bank_transactions`; the amount, category and next date are worked out from them |
 | `budgets` | A limit per category | ledger_account_id, period_type, amount, starts_on |
 | `audit_logs` | Who changed what, and when | actor_id, action, record_type, record_id, changes, created_at |
 

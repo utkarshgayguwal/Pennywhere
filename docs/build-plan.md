@@ -1,6 +1,6 @@
 # Build plan
 
-**Status on 26 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, step 3 and step 4 are built. Next: confirm the amounts of a real SBI statement, then IndusInd Bank or step 5. Update this file as steps are completed.
+**Status on 26 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 5 are built. SBI and Airtel both work on real statements. Next: step 6, or IndusInd Bank. Update this file as steps are completed.
 
 Build in this order. Stage 1 is the first version for daily use.
 
@@ -10,7 +10,7 @@ Build in this order. Stage 1 is the first version for daily use.
 2. **SBI and Airtel done.** Statement import end to end, including ledger entries: SBI first, then IndusInd Bank and Airtel Payments Bank.
 3. **Done.** Merchants, categories and rules.
 4. **Done.** Dashboard with movable blocks, and transaction search.
-5. Recurring payments, free to spend and the money story.
+5. **Done.** Recurring payments, free to spend and the money story.
 6. Admin screen: users, counts and import health. No money data.
 
 ## Stage 2: trust the numbers
@@ -59,9 +59,14 @@ The frontend uses TanStack Query and React Router.
 
 ## Left for later from step 4
 
-- The blocks for free to spend, fixed monthly outflow and the money story come with step 5.
 - One dashboard per user. Several dashboards, and blocks built from a chosen measure, grouping and chart type, come with saved reports in stage 2.
 - Ctrl+K search, undo for a bulk change, and years from April to March.
+
+## Left for later from step 5
+
+- A recurring payment is recognised by its shop or person, so one without a name, such as a cash withdrawal, can't be marked.
+- Reminders before a due date come with alerts in stage 3.
+- Money lent to a friend as a real loan, with a balance of who owes what. “Friends” covers shared costs only.
 
 ## Out of scope for now
 
