@@ -13,6 +13,8 @@ export type Transaction = {
   account: { id: number; nickname: string }
   page: number
   category: { id: number; name: string }
+  /** How a split payment is divided. Empty for any other, and its category is then the first part. */
+  parts: { category: { id: number; name: string }; amount: string }[]
   is_transfer: boolean
   is_matched: boolean
   /** What the user had added by hand about this payment. */
@@ -68,6 +70,17 @@ export function useTransfer() {
       accountId === undefined
         ? api<unknown>('DELETE', `/transactions/${id}/transfer`)
         : api<unknown>('POST', `/transactions/${id}/transfer`, { bank_account_id: accountId }),
+    onSuccess: () => reload(client),
+  })
+}
+
+type Split = { id: number; parts: { category_id: number; amount: string }[] }
+
+/** One part puts the payment under one category again. */
+export function useSplit() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, parts }: Split) => api<unknown>('PUT', `/transactions/${id}/split`, { parts }),
     onSuccess: () => reload(client),
   })
 }

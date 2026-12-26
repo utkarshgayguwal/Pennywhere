@@ -16,6 +16,7 @@ import { EntryDialog } from './EntryDialog'
 import { EntryRow } from './EntryRow'
 import { Filters } from './Filters'
 import { RepeatDialog } from './RepeatDialog'
+import { SplitDialog } from './SplitDialog'
 import { TransferDialog } from './TransferDialog'
 
 export function TransactionsPage() {
@@ -29,6 +30,7 @@ export function TransactionsPage() {
   const undoTransfer = useTransfer()
   const undoMatch = useMatch()
   const [moving, setMoving] = useState<Transaction | null>(null)
+  const [splitting, setSplitting] = useState<Transaction | null>(null)
   const [entering, setEntering] = useState<Entry | 'new' | null>(null)
   const [repeating, setRepeating] = useState<Transaction | null>(null)
 
@@ -45,7 +47,7 @@ export function TransactionsPage() {
   }
 
   const items = transactions.data?.items ?? []
-  const selectable = items.filter((item) => !item.by_hand && !item.is_transfer)
+  const selectable = items.filter((item) => !item.by_hand && canSelect(item))
   const allSelected = selectable.length > 0 && selected.length === selectable.length
   const sort = params.get('sort') ?? '-date'
   const first = items[0]
@@ -160,7 +162,7 @@ export function TransactionsPage() {
                   ) : (
                     <tr key={item.id} className="border-b border-line align-top">
                       <td className="py-3">
-                        {!item.is_transfer && (
+                        {canSelect(item) && (
                           <input
                             type="checkbox"
                             aria-label={`Select ${item.narration}`}
@@ -190,6 +192,8 @@ export function TransactionsPage() {
                               Not a transfer
                             </button>
                           </div>
+                        ) : item.parts.length > 0 ? (
+                          <Parts item={item} onChange={() => setSplitting(item)} />
                         ) : (
                           <CategoryPicker
                             label={`Category for ${item.narration}`}
@@ -198,9 +202,10 @@ export function TransactionsPage() {
                             disabled={change.isPending && change.variables.ids.includes(item.id)}
                             onChange={(categoryId) => change.mutate({ ids: [item.id], categoryId }, { onSuccess: () => setAskingFor(item.id) })}
                             onTransfer={() => setMoving(item)}
+                            onSplit={() => setSplitting(item)}
                           />
                         )}
-                        {askingFor === item.id && item.merchant && item.merchant.remembered_category_id !== item.category.id && (
+                        {askingFor === item.id && item.parts.length === 0 && item.merchant && item.merchant.remembered_category_id !== item.category.id && (
                           <RememberPrompt
                             category={item.category.name}
                             merchant={item.merchant.name}
@@ -220,11 +225,33 @@ export function TransactionsPage() {
         )}
       </div>
       {moving && <TransferDialog item={moving} accounts={accounts.data ?? []} onClose={() => setMoving(null)} />}
+      {splitting && choices.data && <SplitDialog item={splitting} choices={choices.data} onClose={() => setSplitting(null)} />}
       {entering && choices.data && accounts.data && (
         <EntryDialog entry={entering === 'new' ? null : entering} accounts={accounts.data} choices={choices.data} onClose={() => setEntering(null)} />
       )}
       {repeating && <RepeatDialog item={repeating} onClose={() => setRepeating(null)} />}
     </>
+  )
+}
+
+/** Only a payment with one category can get another one together with others. */
+const canSelect = (item: Transaction) => !item.is_transfer && item.parts.length === 0
+
+function Parts({ item, onChange }: { item: Transaction; onChange: () => void }) {
+  return (
+    <div className="py-1">
+      <ul>
+        {item.parts.map(({ category, amount }) => (
+          <li key={category.id} className="flex justify-between gap-3">
+            <span className="min-w-0 break-words">{category.name}</span>
+            <span className="tabular-nums">{formatRupees(amount)}</span>
+          </li>
+        ))}
+      </ul>
+      <button type="button" aria-label={`Change split of ${item.narration}`} className="text-muted underline underline-offset-4 hover:text-ink" onClick={onChange}>
+        Change split
+      </button>
+    </div>
   )
 }
 

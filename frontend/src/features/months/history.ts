@@ -12,6 +12,8 @@ export function describe({ action, changes }: HistoryEntry): string {
       return `You reopened the month: ${changes.reason}`
     case 'category_changed':
       return `Moved from ${changes.from} to ${changes.to}.`
+    case 'payment_split':
+      return `Split between ${changes.to}. It was in ${changes.from}.`
     case 'categories_merged':
       return `The category ${changes.from} was merged into ${changes.to}.`
     case 'statement_added':

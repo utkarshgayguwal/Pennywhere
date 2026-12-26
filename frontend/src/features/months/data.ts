@@ -26,6 +26,7 @@ export type HistoryEntry = {
     | 'month_closed'
     | 'month_reopened'
     | 'category_changed'
+    | 'payment_split'
     | 'categories_merged'
     | 'statement_added'
     | 'opening_balance_changed'

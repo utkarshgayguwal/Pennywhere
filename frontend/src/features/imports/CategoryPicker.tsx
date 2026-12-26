@@ -39,19 +39,26 @@ type Props = {
   onChange: (categoryId: number) => void
   /** Offers a transfer to another own account, which needs a question of its own. */
   onTransfer?: () => void
+  /** Offers to divide the payment between categories. */
+  onSplit?: () => void
 }
 
-export function CategoryPicker({ label, value, choices, disabled, onChange, onTransfer }: Props) {
+export function CategoryPicker({ label, value, choices, disabled, onChange, onTransfer, onSplit }: Props) {
   return (
     <select
       aria-label={label}
       value={value.id}
       disabled={disabled}
-      onChange={(event) => (event.target.value === 'transfer' ? onTransfer?.() : onChange(Number(event.target.value)))}
+      onChange={({ target }) => {
+        if (target.value === 'transfer') onTransfer?.()
+        else if (target.value === 'split') onSplit?.()
+        else onChange(Number(target.value))
+      }}
       className="w-full rounded-md border border-control bg-surface px-2 py-1.5 text-sm text-ink disabled:opacity-60"
     >
       {/* The other account of a transfer is not a choice, but it can be the current value. */}
       {!choices.some((choice) => choice.id === value.id) && <option value={value.id}>{value.name}</option>}
+      {onSplit && <option value="split">Split between categories…</option>}
       <CategoryOptions choices={choices} />
       {onTransfer && (
         <optgroup label="Between your accounts">
