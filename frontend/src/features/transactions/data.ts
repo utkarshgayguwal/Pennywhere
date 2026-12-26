@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, apiPage } from '../../lib/api'
+import type { Frequency } from '../recurring/data'
 
 export type Transaction = {
   id: number
@@ -11,6 +12,8 @@ export type Transaction = {
   page: number
   category: { id: number; name: string }
   is_transfer: boolean
+  can_repeat: boolean
+  repeats: Frequency | null
   merchant: { id: number; name: string; remembered_category_id: number | null } | null
 }
 

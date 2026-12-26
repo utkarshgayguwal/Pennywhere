@@ -9,9 +9,11 @@ import { formatRupees } from '../../lib/money'
 import { CategoryOptions, CategoryPicker } from '../imports/CategoryPicker'
 import { useCategoryChoices } from '../imports/choices'
 import { RememberPrompt } from '../imports/RememberPrompt'
+import { frequencyNames } from '../recurring/data'
 import { useBankAccounts } from '../settings/data'
 import { useRecategorize, useTransactions, type FilterName, type Transaction } from './data'
 import { Filters } from './Filters'
+import { RepeatDialog } from './RepeatDialog'
 
 export function TransactionsPage() {
   const [params, setParams] = useSearchParams()
@@ -21,6 +23,7 @@ export function TransactionsPage() {
   const change = useRecategorize()
   const [selected, setSelected] = useState<number[]>([])
   const [askingFor, setAskingFor] = useState<number | null>(null)
+  const [repeating, setRepeating] = useState<Transaction | null>(null)
 
   function filter(changes: Partial<Record<FilterName, string>>) {
     setSelected([])
@@ -152,7 +155,7 @@ export function TransactionsPage() {
                       )}
                     </td>
                     <td className="py-3 pr-4 tabular-nums">{formatDate(item.date)}</td>
-                    <Description item={item} />
+                    <Description item={item} onRepeat={() => setRepeating(item)} />
                     <td className="py-3 pr-4 text-right tabular-nums">
                       {item.direction === 'in' ? '+' : '−'}
                       {formatRupees(item.amount)}
@@ -187,11 +190,12 @@ export function TransactionsPage() {
           </>
         )}
       </div>
+      {repeating && <RepeatDialog item={repeating} onClose={() => setRepeating(null)} />}
     </>
   )
 }
 
-function Description({ item }: { item: Transaction }) {
+function Description({ item, onRepeat }: { item: Transaction; onRepeat: () => void }) {
   return (
     <td className="py-3 pr-4 break-words">
       {item.merchant && (
@@ -203,6 +207,17 @@ function Description({ item }: { item: Transaction }) {
       <span className="block text-muted">
         {item.account.nickname}, statement page {item.page}
       </span>
+      {item.repeats ? (
+        <Link to="/recurring" className="text-accent underline underline-offset-4">
+          {frequencyNames[item.repeats]}
+        </Link>
+      ) : (
+        item.can_repeat && (
+          <button type="button" className="text-muted underline underline-offset-4 hover:text-ink" onClick={onRepeat}>
+            Mark as recurring
+          </button>
+        )
+      )}
     </td>
   )
 }
