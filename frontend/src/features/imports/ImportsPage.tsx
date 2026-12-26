@@ -6,7 +6,7 @@ import { ErrorMessage } from '../../components/Message'
 import { Pager } from '../../components/Pager'
 import { fieldError } from '../../lib/api'
 import { formatDate } from '../../lib/date'
-import { useBankAccounts } from '../settings/data'
+import { useBankAccounts, type BankAccount } from '../settings/data'
 import { useImports, useUpload, type ImportStatus } from './data'
 
 const statusText: Record<ImportStatus, string> = {
@@ -44,7 +44,7 @@ export function ImportsPage() {
   )
 }
 
-function UploadForm({ accounts }: { accounts: { id: number; nickname: string; last_four: string | null }[] }) {
+function UploadForm({ accounts }: { accounts: BankAccount[] }) {
   const upload = useUpload()
   const navigate = useNavigate()
 
@@ -57,9 +57,10 @@ function UploadForm({ accounts }: { accounts: { id: number; nickname: string; la
     <form onSubmit={submit} className="space-y-5">
       <SelectField label="Account" name="bank_account_id" required error={fieldError(upload.error, 'bank_account_id')}>
         {accounts.map((account) => (
-          <option key={account.id} value={account.id}>
+          <option key={account.id} value={account.id} disabled={!account.bank.can_import}>
             {account.nickname}
             {account.last_four && `, ends in ${account.last_four}`}
+            {!account.bank.can_import && ` (${account.bank.name} can’t be read yet)`}
           </option>
         ))}
       </SelectField>

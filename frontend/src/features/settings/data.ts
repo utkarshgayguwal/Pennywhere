@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
 
-export type Bank = { id: number; name: string }
+export type Bank = { id: number; name: string; can_import: boolean }
 
 export type BankAccount = {
   id: number
