@@ -2,6 +2,9 @@
 
 namespace App\Services\Merchants;
 
+use App\Enums\Direction;
+use App\Enums\MerchantKind;
+use App\Models\BankTransaction;
 use App\Models\Merchant;
 use App\Models\User;
 use App\Services\Imports\PreviewCategorizer;
@@ -44,6 +47,21 @@ class MerchantService
         });
 
         return $this->withDetails($merchant);
+    }
+
+    /**
+     * Remembers the category the user chose for a payment. A payment to a shop is enough. For anyone else
+     * the user has to ask for it, because one friend can receive rent and a dinner share.
+     */
+    public function learn(BankTransaction $transaction, int $categoryId, bool $remember): void
+    {
+        $merchant = $transaction->merchant;
+        $isShopPayment = $merchant?->kind === MerchantKind::Shop && $transaction->direction === Direction::Out;
+
+        if ($merchant !== null && ($remember || $isShopPayment)) {
+            $merchant->update(['default_ledger_account_id' => $categoryId]);
+            $this->previews->refresh($merchant->user_id);
+        }
     }
 
     /** Makes two entries for the same shop or person one. The one that stays keeps its name and category. */

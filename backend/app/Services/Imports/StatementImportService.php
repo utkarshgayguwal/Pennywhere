@@ -3,9 +3,7 @@
 namespace App\Services\Imports;
 
 use App\Enums\CategorySource;
-use App\Enums\Direction;
 use App\Enums\ImportStatus;
-use App\Enums\MerchantKind;
 use App\Exceptions\ConflictException;
 use App\Exceptions\StatementException;
 use App\Exceptions\WrongPdfPasswordException;
@@ -15,6 +13,7 @@ use App\Models\BankTransaction;
 use App\Models\Merchant;
 use App\Models\StatementImport;
 use App\Parsers\ParserRegistry;
+use App\Services\Merchants\MerchantService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -25,7 +24,7 @@ class StatementImportService
     public function __construct(
         private readonly PdfTextReader $reader,
         private readonly ParserRegistry $parsers,
-        private readonly PreviewCategorizer $previews,
+        private readonly MerchantService $merchants,
     ) {}
 
     /**
@@ -67,8 +66,7 @@ class StatementImportService
     }
 
     /**
-     * Records the category picked in the preview. A payment to a shop also teaches the app that shop's
-     * category. For anyone else the user has to ask for it, because one friend can receive rent and a dinner share.
+     * Records the category picked in the preview. It is used once, when the import is confirmed.
      */
     public function chooseCategory(StatementImport $import, BankTransaction $transaction, int $categoryId, bool $remember): void
     {
@@ -79,13 +77,7 @@ class StatementImportService
 
             $transaction->update(['ledger_account_id' => $categoryId, 'category_source' => CategorySource::User]);
 
-            $merchant = $transaction->merchant;
-            $isShopPayment = $merchant?->kind === MerchantKind::Shop && $transaction->direction === Direction::Out;
-
-            if ($merchant !== null && ($remember || $isShopPayment)) {
-                $merchant->update(['default_ledger_account_id' => $categoryId]);
-                $this->previews->refresh($import->user_id);
-            }
+            $this->merchants->learn($transaction, $categoryId, $remember);
         });
     }
 
