@@ -8,6 +8,7 @@ import type { Period } from '../../lib/period'
 import { BudgetsWidget } from '../../widgets/BudgetsWidget'
 import { FixedOutflowWidget } from '../../widgets/FixedOutflowWidget'
 import { FreeToSpendWidget } from '../../widgets/FreeToSpendWidget'
+import { GoalsWidget } from '../../widgets/GoalsWidget'
 import { MoneyStoryWidget } from '../../widgets/MoneyStoryWidget'
 import { NeedsReviewWidget } from '../../widgets/NeedsReviewWidget'
 import { TotalWidget } from '../../widgets/TotalWidget'
@@ -94,6 +95,8 @@ function content(type: WidgetType, period: Period, openMonth: (month: Period) =>
       return <FixedOutflowWidget title={widgetTitles[type]} period={period} />
     case 'budgets':
       return <BudgetsWidget title={widgetTitles[type]} period={period} />
+    case 'goals':
+      return <GoalsWidget title={widgetTitles[type]} period={period} />
     case 'money_story':
       return <MoneyStoryWidget title={widgetTitles[type]} period={period} />
     case 'months':

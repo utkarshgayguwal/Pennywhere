@@ -27,9 +27,10 @@ export type NetWorth = Totals & {
 
 export const useNetWorth = () => useQuery({ queryKey: ['net-worth'], queryFn: () => api<NetWorth>('GET', '/net-worth') })
 
-/** A goal follows what its account is worth. */
+/** A goal follows what its account is worth, also on the dashboard. */
 function reload(client: QueryClient) {
   client.invalidateQueries({ queryKey: ['goals'] })
+  client.invalidateQueries({ queryKey: ['dashboard'] })
   return client.invalidateQueries({ queryKey: ['net-worth'] })
 }
 

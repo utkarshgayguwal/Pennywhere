@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { api } from '../../lib/api'
 import type { DateRange, Period } from '../../lib/period'
 
-export type WidgetType = 'spent' | 'earned' | 'invested' | 'free_to_spend' | 'fixed_outflow' | 'budgets' | 'money_story' | 'months' | 'categories' | 'needs_review'
+export type WidgetType = 'spent' | 'earned' | 'invested' | 'free_to_spend' | 'fixed_outflow' | 'budgets' | 'goals' | 'money_story' | 'months' | 'categories' | 'needs_review'
 export type WidgetSize = 'small' | 'medium' | 'large'
 export type WidgetPlace = { type: WidgetType; size: WidgetSize }
 export type Dashboard = { date_range: DateRange; widgets: WidgetPlace[] }

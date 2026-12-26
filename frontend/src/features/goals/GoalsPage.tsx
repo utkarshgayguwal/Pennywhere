@@ -4,8 +4,9 @@ import { ErrorMessage } from '../../components/Message'
 import { formatDate } from '../../lib/date'
 import { formatRupees } from '../../lib/money'
 import { useGoals, type Goal, type GoalAccount } from './data'
+import { GoalBar, GoalStatus } from './GoalBar'
 import { GoalDialog } from './GoalDialog'
-import { paceText, statusNames } from './pace'
+import { paceText } from './pace'
 import { SetAsideDialog } from './SetAsideDialog'
 
 export function GoalsPage() {
@@ -59,16 +60,13 @@ function TooMuch({ accounts }: { accounts: GoalAccount[] }) {
 type RowProps = { goal: Goal; account: GoalAccount | undefined; onEdit: () => void; onSetAside: () => void }
 
 function Row({ goal, account, onEdit, onSetAside }: RowProps) {
-  const status = statusNames[goal.status]
-  const isBad = goal.status === 'behind' || goal.status === 'late'
-
   return (
     <li className="border-b border-line py-5">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h2 className="font-medium break-words">
             {goal.name}
-            {status && <span className={`ml-3 text-sm ${isBad ? 'text-danger' : 'text-accent'}`}>{status}</span>}
+            <GoalStatus goal={goal} />
           </h2>
           <p className="text-sm break-words text-muted">
             {goal.target_date && `By ${formatDate(goal.target_date)}, `}
@@ -86,15 +84,9 @@ function Row({ goal, account, onEdit, onSetAside }: RowProps) {
           </Button>
         </div>
       </div>
-      <div className="mt-3 h-2 overflow-hidden rounded-full bg-line" aria-hidden>
-        <div className="h-full rounded-full bg-accent" style={{ width: `${goal.saved_percent}%` }} />
+      <div className="mt-3">
+        <GoalBar goal={goal} />
       </div>
-      <p className="mt-1 flex justify-between gap-4 text-sm tabular-nums">
-        <span className="text-muted">
-          {formatRupees(goal.saved)} of {formatRupees(goal.target_amount)} ({goal.saved_percent}%)
-        </span>
-        {goal.left !== '0.00' && <span>{formatRupees(goal.left)} left</span>}
-      </p>
       <p className="mt-2 text-sm">{paceText(goal)}</p>
     </li>
   )

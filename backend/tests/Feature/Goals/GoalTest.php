@@ -152,6 +152,21 @@ class GoalTest extends TestCase
         $this->getJson('/api/goals')->assertJsonCount(1, 'data.goals');
     }
 
+    public function test_the_dashboard_shows_the_goals_that_end_soonest(): void
+    {
+        $part = ['counts_all' => false];
+        $this->add([...$part, 'name' => 'Done', 'target_amount' => '10', 'target_date' => '2026-07-01', 'saved' => '10']);
+        $this->add([...$part, 'name' => 'Some day', 'target_date' => null]);
+        foreach (['E' => '05', 'D' => '04', 'C' => '03', 'B' => '02'] as $name => $month) {
+            $this->add([...$part, 'name' => $name, 'target_date' => "2027-{$month}-01"]);
+        }
+
+        // An old period changes nothing: a goal is always as of today.
+        $url = '/api/dashboard/widgets/goals?from=2025-01-01&to=2025-01-31';
+        $this->getJson($url)->assertOk()->assertJsonPath('data.count', 6)->assertJsonPath('data.items.*.name', ['B', 'C', 'D', 'E', 'Some day']);
+        $this->actingAs($this->registeredUser())->getJson($url)->assertJsonPath('data', ['count' => 0, 'items' => []]);
+    }
+
     public function test_wrong_input_is_refused(): void
     {
         foreach ([['target_amount' => '0'], ['target_amount' => '1.001'], ['name' => ''], ['ledger_account_id' => $this->account('Groceries')->id], ['ledger_account_id' => $this->account('Bank accounts')->id], ['ledger_account_id' => $this->account('Loans')->id]] as $wrong) {

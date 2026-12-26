@@ -34,6 +34,9 @@ export function useChangeGoal() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: ({ method, path = '', body }: { method: 'POST' | 'PATCH' | 'DELETE'; path?: string; body?: object }) => api<unknown>(method, `/goals${path}`, body),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['goals'] }),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: ['dashboard'] })
+      return client.invalidateQueries({ queryKey: ['goals'] })
+    },
   })
 }
