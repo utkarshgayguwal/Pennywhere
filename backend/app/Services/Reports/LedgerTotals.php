@@ -33,6 +33,18 @@ class LedgerTotals
             ->all();
     }
 
+    /** @return array<int, BigDecimal> ledger account id => total. Accounts that add up to nothing are left out. */
+    public function byAccount(User $user, Period $period, CategoryKind $kind): array
+    {
+        return $this->lines($user, $period, $kind)
+            ->selectRaw('journal_lines.ledger_account_id AS id, SUM(journal_lines.debit) AS debit, SUM(journal_lines.credit) AS credit')
+            ->groupBy('journal_lines.ledger_account_id')
+            ->get()
+            ->mapWithKeys(fn (object $row) => [$row->id => $this->net($kind, $row->debit, $row->credit)])
+            ->reject(fn (BigDecimal $amount) => $amount->isZero())
+            ->all();
+    }
+
     private function lines(User $user, Period $period, CategoryKind $kind): Builder
     {
         return JournalLine::query()

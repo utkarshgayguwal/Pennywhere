@@ -101,4 +101,30 @@ class WidgetTest extends TestCase
             ->assertJsonPath('data.months.1.spent', '0.00')
             ->assertJsonPath('data.months.5', ['month' => '2026-04', 'earned' => '30.00', 'spent' => '20.00']);
     }
+
+    public function test_categories_are_grouped_under_their_parent_and_sorted(): void
+    {
+        $this->move('2026-04-01', '100.00', 'Travel', 'Cash');
+        $this->move('2026-04-01', '60.00', 'Mess', 'Cash');
+        $this->move('2026-04-01', '140.00', 'Groceries', 'Cash');
+        $this->move('2026-04-01', '5.00', 'Shopping', 'Cash');
+        $this->move('2026-04-02', '5.00', 'Cash', 'Shopping');
+
+        $this->widget('categories')
+            ->assertJsonPath('data.total', '300.00')
+            ->assertJsonPath('data.categories.*.name', ['Food', 'Travel'])
+            ->assertJsonPath('data.categories.*.share', ['66.7', '33.3'])
+            ->assertJsonPath('data.categories.0.amount', '200.00')
+            ->assertJsonPath('data.categories.0.parts.*.name', ['Groceries', 'Mess'])
+            ->assertJsonPath('data.categories.0.parts.0.amount', '140.00');
+    }
+
+    public function test_a_category_with_more_refunds_than_spending_has_no_share(): void
+    {
+        $this->move('2026-04-01', '10.00', 'Mess', 'Cash');
+        $this->move('2026-04-01', '4.00', 'Cash', 'Travel');
+
+        $this->widget('categories')->assertJsonPath('data.total', '6.00')->assertJsonPath('data.categories.1.amount', '-4.00')->assertJsonPath('data.categories.1.share', null);
+        $this->widget('categories', '2026-05-01', '2026-05-31')->assertJsonPath('data', ['total' => '0.00', 'categories' => []]);
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+use App\Widgets\CategoriesWidget;
 use App\Widgets\EarnedWidget;
 use App\Widgets\InvestedWidget;
 use App\Widgets\MonthsWidget;
@@ -26,6 +27,7 @@ enum WidgetType: string
             self::Earned => EarnedWidget::class,
             self::Invested => InvestedWidget::class,
             self::Months => MonthsWidget::class,
+            self::Categories => CategoriesWidget::class,
         };
     }
 
