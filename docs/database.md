@@ -21,7 +21,7 @@ The design has 30 app tables, plus the role tables that Spatie’s package creat
 | Table | Holds | Main columns |
 | --- | --- | --- |
 | `statement_imports` | One row per uploaded PDF | bank_account_id, file_hash, period_start, period_end, opening_balance, closing_balance, balance_difference, balance_breaks, status, new_rows, duplicate_rows, error_message |
-| `bank_transactions` | The bank’s own lines, never edited | statement_import_id, bank_account_id, transaction_date, post_date, narration, reference, upi_number, direction, amount, balance_after, row_hash, source_page, merchant_id, ledger_account_id, journal_entry_id, category_source, confidence |
+| `bank_transactions` | The bank’s own lines, never edited | statement_import_id, bank_account_id, transaction_date, post_date, narration, reference, upi_number, direction, amount, balance_after, row_hash, source_page, merchant_id, ledger_account_id, journal_entry_id, category_source |
 | `merchants` | Clean names, such as “Swiggy” | name, kind (shop or person), default_ledger_account_id |
 | `merchant_aliases` | Bank text that means that merchant | merchant_id, match_type, pattern |
 | `categorization_rules` | Your keyword and pattern rules | priority, field, operator, value, ledger_account_id, is_active |
@@ -81,13 +81,16 @@ Splitting a transaction needs no extra table: one bank line simply gets several 
 
 ## Notes for writing the migrations
 
-- "Never edited" for `bank_transactions` means the bank's own values: date, narration, reference, direction, amount and balance. The app's `merchant_id`, `ledger_account_id`, `journal_entry_id`, `category_source` and `confidence` can change. The one difference from the PDF is that full account numbers inside a narration are masked before the row is first saved.
+- "Never edited" for `bank_transactions` means the bank's own values: date, narration, reference, direction, amount and balance. The app's `merchant_id`, `ledger_account_id`, `journal_entry_id` and `category_source` can change. The one difference from the PDF is that full account numbers inside a narration are masked before the row is first saved.
 - `bank_transactions.journal_entry_id` is the ledger entry a bank line was posted to. It is empty until the import is confirmed. Index it but **never make it unique**: both sides of a transfer between a user's own accounts share one entry. Where one bank line covers several entries, `reconciliation_matches` holds the links.
 - `bank_transactions.ledger_account_id` is only the category chosen in the preview. After import the journal entry is the source of truth: reports, totals and the transaction list read the category from `journal_lines`, and later category changes are made there.
 - `transaction_date` is the date the app uses. `post_date` is filled only when the bank prints a second date. For SBI, `transaction_date` is the Value Date and `post_date` is the Post Date.
 - `row_hash` is keyed with the app key and made before masking, because the full narration can hold an account number. It ignores spaces. Changing `APP_KEY` would stop old rows from being recognised as duplicates.
 - `upi_number` is the 12-digit number inside the narration. It pairs transfers and links refunds.
-- `merchant_id` and `confidence` are added in step 3, with merchants and rules.
+- `merchants.kind` is `shop` only when the UPI ID looks like a business one, such as a Paytm QR. Anything else is `person`, so the app asks before remembering.
+- `merchant_aliases.pattern` is the UPI ID, with the name in front where the bank shortens the ID (SBI). It ignores spaces and capitals.
+- `categorization_rules.operator` is `contains` or `starts_word`. Short keywords use `starts_word`, so “uber” doesn't match “Kuber”. The starter rules are copied to each user when they register.
+- Discarding a preview deletes merchants seen only there, unless a category was remembered for them.
 - Add the tables stage by stage (see `docs/build-plan.md`), not all 30 at once. Ledger tables belong to stage 1, because importing posts entries.
 - Encrypted columns can't be searched. That is why `upi_ids` has `lookup_hash` and `bank_accounts` has `last_four`.
 - The app finds the accounts it depends on by `code`, listed in `Enums/SystemAccount.php`: Bank accounts, Opening balances, Uncategorized and Uncategorized income. Users can rename them but not archive or delete them.

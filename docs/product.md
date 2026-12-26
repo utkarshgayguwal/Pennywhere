@@ -37,12 +37,14 @@ You see a preview after step 5 and nothing reaches the ledger until you confirm 
 
 The first layer that gives an answer wins, and the transaction remembers which layer decided.
 
-1. A rule you made for that merchant.
-2. A keyword or pattern rule, in the order you set.
-3. The category you most often confirmed for similar text before.
+1. A matching payment: a refund takes the category of the original, and a transfer between your accounts is not spending.
+2. The category remembered for that shop or person.
+3. A keyword rule, in the order you set. A new account starts with rules for well-known brands and bank phrases.
 4. Uncategorized, shown on the dashboard as “needs review”.
 
-When you categorize a shop, the same merchant gets that category from then on. You see a preview before older transactions change. For a UPI payment to a person, the app asks first, because one friend can receive both rent and a dinner share.
+Money coming in is never filed under a spending category by itself, and money going out never under income.
+
+When you categorize a payment to a shop, the same merchant gets that category from then on, including its other rows in the same preview. You see a preview before older transactions change. For a UPI payment to a person, the app asks first, because one friend can receive both rent and a dinner share.
 
 ## Asking questions without AI
 

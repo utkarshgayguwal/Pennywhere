@@ -47,7 +47,7 @@ A future bank with different columns gets its own class and changes only the ste
 
 Known limit: a missing first or last row can't be seen from the balances alone. The preview warns when the opening balance differs from the end of the previous statement.
 
-**Not yet checked on a real SBI or Airtel PDF.** Both are built from the patterns below and tested on made-up statements only.
+**Not yet checked on a real SBI PDF.** It is built from the patterns below and tested on made-up statements only. A real Airtel statement was read with every balance correct; the repairs below came from it and still need a second look on that statement.
 
 ## Description patterns
 
@@ -78,6 +78,8 @@ PAYMENT MADE VIA UPI TO VPA <UPI ID> AGAINST RRN <12-digit UPI no>
 PAYMENT RECEIVED VIA UPI FROM VPA <UPI ID> FROM RRN <12-digit UPI no>
 PAYMENT RECEIVED FOR FIRST LOAD IN CKYC FLOW
 ```
+
+Airtel cuts descriptions after every 26 characters, even inside a word, so the parser joins the pieces again. The last row of a page can continue at the top of the next one. A UPI description is known to be complete when it ends with its 12-digit RRN; for other descriptions the parser can't tell, so their text may stay cut there. Amounts are not affected.
 
 In the Airtel sample the running balance did not follow from the last visible row of page 1 to the first row of page 2, so a row may be hidden behind the page footer. The row-by-row balance check must catch this.
 

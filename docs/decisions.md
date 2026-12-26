@@ -43,6 +43,8 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | Statement with a balance break | Can be viewed, not confirmed | The ledger must agree with the bank |
 | Waiting previews | One per account at a time | Rows in one preview would look like duplicates in another |
 | Moving money to cash, wallets, cards or loans | Offered beside the categories as “Moved, not spent” | An ATM withdrawal is not spending |
+| How sure the app is of a category | Not stored; `category_source` says what decided it | Every layer is an exact match, so a score would be made up |
+| Unknown UPI payee | Treated as a person: ask before remembering | A personal QR code looks the same for a small shop and a friend |
 
 ## Dropped or replaced
 
