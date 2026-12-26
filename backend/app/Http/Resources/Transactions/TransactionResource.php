@@ -3,7 +3,10 @@
 namespace App\Http\Resources\Transactions;
 
 use App\Enums\AccountSubtype;
+use App\Enums\Direction;
+use App\Enums\RecurringStatus;
 use App\Models\BankTransaction;
+use App\Services\Recurring\RecurringService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -25,6 +28,9 @@ class TransactionResource extends JsonResource
             'page' => $this->source_page,
             'category' => ['id' => $category->id, 'name' => $category->name],
             'is_transfer' => $category->subtype === AccountSubtype::Bank,
+            'can_repeat' => $this->direction === Direction::Out && $this->merchant !== null && RecurringService::canRepeat($category),
+            // The frequency of the recurring payment it belongs to. A suggestion does not count until the user agrees.
+            'repeats' => $this->recurringItem?->status === RecurringStatus::Active ? $this->recurringItem->frequency : null,
             'merchant' => $this->merchant === null ? null : [
                 'id' => $this->merchant->id,
                 'name' => $this->merchant->name,

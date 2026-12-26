@@ -63,6 +63,12 @@ class User extends Authenticatable
         return $this->hasMany(Merchant::class);
     }
 
+    /** @return HasMany<BankTransaction, $this> */
+    public function bankTransactions(): HasMany
+    {
+        return $this->hasMany(BankTransaction::class);
+    }
+
     /** @return HasMany<RecurringItem, $this> */
     public function recurringItems(): HasMany
     {

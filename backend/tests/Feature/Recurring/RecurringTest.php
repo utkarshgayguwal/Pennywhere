@@ -100,4 +100,33 @@ class RecurringTest extends TestCase
         $this->patchJson("/api/recurring/{$item->id}", ['frequency' => 'hourly'])->assertUnprocessable();
         $this->actingAs($this->registeredUser())->patchJson("/api/recurring/{$item->id}", ['status' => 'ended'])->assertNotFound();
     }
+
+    public function test_one_payment_can_start_an_item(): void
+    {
+        $this->pay($this->account, 'Cover', 'Insurance', '12000.00', ['2026-04-20']);
+        $this->pay($this->account, 'Card', 'Credit cards', '100.00', ['2026-04-20']);
+        [$cover, $card] = BankTransaction::orderBy('id')->pluck('id')->all();
+
+        $this->getJson('/api/transactions')->assertJsonPath('data.*.can_repeat', [false, true])->assertJsonPath('data.*.repeats', [null, null]);
+        $this->postJson('/api/recurring', ['transaction_id' => $cover, 'frequency' => 'yearly'])
+            ->assertCreated()
+            ->assertJsonPath('data.status', 'active')
+            ->assertJsonPath('data.kind', 'bill')
+            ->assertJsonPath('data.next_date', '2027-04-20');
+        $this->getJson('/api/transactions')->assertJsonPath('data.*.repeats', [null, 'yearly']);
+
+        $this->postJson('/api/recurring', ['transaction_id' => $cover, 'frequency' => 'yearly'])->assertConflict();
+        $this->postJson('/api/recurring', ['transaction_id' => $card, 'frequency' => 'monthly'])->assertConflict();
+        $this->actingAs($this->registeredUser())->postJson('/api/recurring', ['transaction_id' => $cover, 'frequency' => 'yearly'])->assertNotFound();
+    }
+
+    public function test_starting_from_a_suggested_payment_keeps_one_item(): void
+    {
+        $item = $this->item('Films', 'Subscriptions', '199.00', ['2026-04-10', '2026-05-10'], RecurringStatus::Suggested);
+
+        $this->postJson('/api/recurring', ['transaction_id' => $item->payments()->first()->id, 'frequency' => 'monthly'])->assertCreated();
+
+        $this->assertSame([$item->id], RecurringItem::where('status', RecurringStatus::Active)->pluck('id')->all());
+        $this->assertSame(1, RecurringItem::count());
+    }
 }

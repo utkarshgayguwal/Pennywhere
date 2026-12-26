@@ -5,8 +5,10 @@ namespace App\Services\Recurring;
 use App\Enums\AccountSubtype;
 use App\Enums\AccountType;
 use App\Enums\Direction;
+use App\Enums\Frequency;
 use App\Enums\RecurringKind;
 use App\Enums\RecurringStatus;
+use App\Exceptions\ConflictException;
 use App\Models\BankTransaction;
 use App\Models\LedgerAccount;
 use App\Models\RecurringItem;
@@ -50,6 +52,34 @@ class RecurringService
 
                 $this->suggest($user, $merchantId, $payments);
             }
+        });
+    }
+
+    public function startFrom(BankTransaction $payment, Frequency $frequency, ?RecurringKind $kind): RecurringItem
+    {
+        $payment->load('bankAccount.user', 'journalEntry.lines.ledgerAccount', 'recurringItem');
+        $category = $payment->currentCategory();
+
+        if ($payment->direction !== Direction::Out || ! self::canRepeat($category)) {
+            throw new ConflictException('Only spending, investments and loan payments can be recurring.');
+        }
+
+        if ($payment->merchant_id === null) {
+            throw new ConflictException('This transaction names no shop or person, so the next payment could not be recognised.');
+        }
+
+        if ($payment->recurringItem?->status === RecurringStatus::Active) {
+            throw new ConflictException('This is already one of your recurring payments.');
+        }
+
+        return DB::transaction(function () use ($payment, $frequency, $kind, $category): RecurringItem {
+            $user = $payment->bankAccount->user;
+            $item = $payment->recurringItem ?? $user->recurringItems()->make(['merchant_id' => $payment->merchant_id]);
+            $item->fill(['kind' => $kind ?? RecurringKind::guess($category), 'frequency' => $frequency, 'status' => RecurringStatus::Active])->save();
+            $payment->update(['recurring_item_id' => $item->id]);
+            $this->refresh($user);
+
+            return $item;
         });
     }
 

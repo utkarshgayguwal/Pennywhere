@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\Frequency;
+use App\Enums\RecurringKind;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Recurring\StoreRecurringItemRequest;
 use App\Http\Requests\Recurring\UpdateRecurringItemRequest;
 use App\Http\Resources\Recurring\RecurringItemResource;
 use App\Models\RecurringItem;
@@ -29,6 +32,15 @@ class RecurringController extends Controller
         $this->recurring->refresh($request->user());
 
         return $this->list($request->user());
+    }
+
+    /** Starts from a payment the user knows will repeat, even when the app has seen it only once. */
+    public function store(StoreRecurringItemRequest $request): JsonResponse
+    {
+        $payment = $request->user()->bankTransactions()->whereNotNull('journal_entry_id')->findOrFail($request->integer('transaction_id'));
+        $item = $this->recurring->startFrom($payment, $request->enum('frequency', Frequency::class), $request->enum('kind', RecurringKind::class));
+
+        return $this->created(new RecurringItemResource($item->load('merchant', 'payments')));
     }
 
     public function update(UpdateRecurringItemRequest $request, RecurringItem $item): JsonResponse

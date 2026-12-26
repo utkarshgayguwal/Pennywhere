@@ -65,6 +65,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     });
 
     Route::get('recurring', [RecurringController::class, 'index']);
+    Route::post('recurring', [RecurringController::class, 'store']);
     Route::post('recurring/refresh', [RecurringController::class, 'refresh']);
     Route::patch('recurring/{item}', [RecurringController::class, 'update'])->can('manage', 'item');
 
