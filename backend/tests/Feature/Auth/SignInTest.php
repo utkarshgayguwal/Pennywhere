@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\UserStatus;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use RuntimeException;
@@ -15,6 +16,22 @@ class SignInTest extends TestCase
         'password' => 'correct-horse-battery',
         'password_confirmation' => 'correct-horse-battery',
     ];
+
+    public function test_registering_signs_in_and_creates_the_starter_categories(): void
+    {
+        $this->postJson('/api/register', self::DETAILS)
+            ->assertCreated()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.roles', ['user'])
+            ->assertJsonMissingPath('data.password');
+
+        $this->getJson('/api/user')->assertOk()->assertJsonPath('data.email', 'asha@example.com');
+
+        $user = User::sole();
+        $this->assertNotNull($user->last_login_at);
+        $this->assertSame(1, $user->ledgerAccounts()->where('name', 'Uncategorized')->where('is_system', true)->count());
+        $this->assertSame(4, $user->ledgerAccounts()->where('is_system', true)->count());
+    }
 
     public function test_nobody_can_register_as_an_admin(): void
     {
@@ -47,6 +64,26 @@ class SignInTest extends TestCase
             ->assertHeader('Retry-After')
             ->assertJsonPath('success', false);
         $this->assertGuest('web');
+    }
+
+    public function test_a_suspended_user_cannot_sign_in_or_carry_on(): void
+    {
+        $user = $this->registeredUser();
+        $user->forceFill(['status' => UserStatus::Suspended])->save();
+
+        $this->postJson('/api/login', ['email' => $user->email, 'password' => 'correct-horse-battery'])->assertForbidden();
+        $this->assertGuest('web');
+
+        $this->actingAs($user)->getJson('/api/user')->assertUnauthorized();
+    }
+
+    public function test_guests_get_the_standard_reply(): void
+    {
+        $this->get('/api/user')->assertUnauthorized()->assertExactJson([
+            'success' => false, 'message' => 'Please sign in.', 'data' => null, 'errors' => null,
+        ]);
+        $this->getJson('/api/nothing-here')->assertNotFound()->assertJsonPath('success', false);
+        $this->deleteJson('/api/user')->assertStatus(405)->assertJsonPath('success', false);
     }
 
     public function test_unexpected_errors_hide_their_details(): void

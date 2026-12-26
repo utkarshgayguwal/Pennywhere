@@ -9,6 +9,7 @@ use App\Http\Resources\Auth\UserResource;
 use App\Services\Auth\RegistrationService;
 use App\Services\Auth\SessionService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class AuthController extends Controller
 {
@@ -27,5 +28,10 @@ class AuthController extends Controller
         $user = $this->sessions->signIn($request, $request->safe(['email', 'password']), $request->boolean('remember'));
 
         return $this->success(new UserResource($user), 'Signed in.');
+    }
+
+    public function user(Request $request): JsonResponse
+    {
+        return $this->success(new UserResource($request->user()));
     }
 }
