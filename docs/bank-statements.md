@@ -2,7 +2,7 @@
 
 First banks: SBI, IndusInd Bank, Airtel Payments Bank, built in that order.
 
-All three statements are tables with a running balance after every row, so one parent class does the shared work and each bank gets a small class that extends it. This comes from screenshots, so it needs confirming on the real PDFs.
+All three statements are tables with a running balance after every row, so one parent class does the shared work and each bank gets a small class that extends it. The table comes from screenshots; what the real PDFs confirmed or changed is noted below.
 
 |  | SBI | IndusInd Bank | Airtel Payments Bank |
 | --- | --- | --- | --- |
@@ -50,6 +50,13 @@ Known limit: a missing first or last row can't be seen from the balances alone. 
 A header can be missing from the text. In SBI's account statement PDF only the word “Balance” is text; the other headings are not. The columns are then worked out from the rows themselves: reference, money out, money in, balance. The balance check would show it if a bank used another order.
 
 **SBI works on a real statement** (Utkarsh, 26 December 2026). A real Airtel statement was read with every balance correct; the repairs below came from it and still need a second look on that statement.
+
+**IndusInd is built from a masked layout of a real one-page statement** (26 December 2026) and still has to be tried on the statement itself. What the layout showed:
+
+- Lines are cut at whatever letter reaches the edge of the column, even inside a UPI number, so the parser joins them without a space. A space that fell exactly at the cut can be lost, such as in a person's name.
+- The account number is in the “Account Summary” table, under “Account No.”
+- The row order can't be seen in a masked layout. Every parser uses its bank's usual order, unless the balances only add up the other way round.
+- Not seen yet: a statement of several pages with rows, and descriptions other than UPI and interest, such as NEFT or IMPS. Their text is kept, but no name is taken from it.
 
 ## Description patterns
 
