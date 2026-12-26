@@ -42,7 +42,7 @@ Reconciling means proving your records and the bank tell the same story. It catc
 
 The screen counts the difference down to ₹0.00. At zero you can close the month, which makes it read-only.
 
-**Built so far:** the check of every account's balance at a month end (below), and likely matches. An entry added by hand has no reference number, so there is nothing to make an exact match with, and the app always asks. A grouped match needs splits. A difference comes from a missing statement, or from a transfer or payment you added that the bank does not show.
+**Built so far:** the check of every account's balance at a month end (below), and likely matches. An entry added by hand has no reference number, so there is nothing to make an exact match with, and the app always asks. A grouped match is not built. A difference comes from a missing statement, or from a transfer or payment you added that the bank does not show.
 
 **How the balance check works** (`Services/Reconciliation/BankBalanceCheck.php`)
 
@@ -64,6 +64,19 @@ Example: on 9 April you write down ₹500 for petrol, paid from SBI. The stateme
 - A matched entry can't be edited or deleted, because it follows the bank. Its category can still change.
 - A payment dated before the account's first statement is already in its opening balance, so the app takes it off the opening entry.
 - Adding, changing, deleting and matching are refused in a closed month, and listed when the month was closed before.
+
+## Split payments
+
+Example: a supermarket bill of ₹1,000 is ₹700 of groceries and ₹300 for the house. The bank shows one row, and the entry gets three lines: ₹1,000 leaves the bank, ₹700 goes to Groceries and ₹300 to Home. A loan EMI works the same way: the part that pays back the loan is not spending, the interest is (`RecategorizeService::split`, `LedgerService::divide`).
+
+- The parts always add up to the bank's amount, which never changes. The last part gets what the others leave.
+- Each category is used once, with at most 20 parts. One part makes it an ordinary payment again.
+- A refund of the full amount over UPI is divided the same way, also when it arrives later.
+- Nothing is remembered for the shop, because the next bill is divided differently.
+- A list filtered by category shows the whole payment, but its total counts only the part in that category, so it agrees with the dashboard.
+- A split payment can't be marked as a transfer, changed together with others, or separated from an entry added by hand, until it has one category again.
+- Merging two categories of one payment joins their parts.
+- Entries added by hand can't be split. Add one entry for each part.
 
 ## Transfers marked by hand
 

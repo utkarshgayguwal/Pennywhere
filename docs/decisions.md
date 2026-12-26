@@ -65,6 +65,9 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | Changing or removing a budget | Counts from the month on screen; earlier months keep their limit | Raising a limit today must not make last month look better than it was |
 | A budget on a category | Includes its sub-categories, which may have limits of their own | “Food” should cover groceries too; the overall total counts such money once |
 | Yearly budgets | From 1 January, and left out of the monthly total | A yearly limit such as insurance has no fair share in one month |
+| Last part of a split payment | Worked out by the app, not typed | The parts then always add up to what the bank shows |
+| Total of a list filtered by category | Counts only the part of a split payment in that category | It has to agree with the dashboard number that opens the list |
+| Splitting an entry added by hand | Not offered; add one entry for each part | The user types the amounts anyway, so a split would only be a second way to do it |
 | Money left in a budget at the end of a month | Not carried over | Simplest to follow; can be added later |
 
 ## Dropped or replaced
