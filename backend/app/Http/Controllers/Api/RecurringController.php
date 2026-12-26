@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Recurring\UpdateRecurringItemRequest;
 use App\Http\Resources\Recurring\RecurringItemResource;
+use App\Models\RecurringItem;
 use App\Models\User;
 use App\Services\Recurring\RecurringService;
 use Illuminate\Http\JsonResponse;
@@ -27,6 +29,13 @@ class RecurringController extends Controller
         $this->recurring->refresh($request->user());
 
         return $this->list($request->user());
+    }
+
+    public function update(UpdateRecurringItemRequest $request, RecurringItem $item): JsonResponse
+    {
+        $item->update($request->validated());
+
+        return $this->success(new RecurringItemResource($item->load('merchant', 'payments')), 'Saved.');
     }
 
     private function list(User $user): JsonResponse

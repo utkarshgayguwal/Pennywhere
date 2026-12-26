@@ -85,4 +85,19 @@ class RecurringTest extends TestCase
 
         $this->getJson('/api/recurring')->assertJsonCount(0, 'data')->assertJsonPath('meta.monthly_total', '0.00');
     }
+
+    public function test_answering_a_suggestion_and_changing_an_item(): void
+    {
+        $item = $this->item('Films', 'Subscriptions', '1200.00', ['2026-04-10', '2026-05-10'], RecurringStatus::Suggested);
+
+        $this->patchJson("/api/recurring/{$item->id}", ['status' => 'active', 'kind' => 'bill', 'frequency' => 'quarterly'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'active')
+            ->assertJsonPath('data.kind', 'bill')
+            ->assertJsonPath('data.monthly_amount', '400.00');
+
+        $this->patchJson("/api/recurring/{$item->id}", ['status' => 'suggested'])->assertUnprocessable();
+        $this->patchJson("/api/recurring/{$item->id}", ['frequency' => 'hourly'])->assertUnprocessable();
+        $this->actingAs($this->registeredUser())->patchJson("/api/recurring/{$item->id}", ['status' => 'ended'])->assertNotFound();
+    }
 }
