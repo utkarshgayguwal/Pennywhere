@@ -9,6 +9,8 @@ import { DashboardPage } from './features/dashboard/DashboardPage'
 import { RecurringPage } from './features/recurring/RecurringPage'
 import { ImportPage } from './features/imports/ImportPage'
 import { ImportsPage } from './features/imports/ImportsPage'
+import { MonthPage } from './features/months/MonthPage'
+import { MonthsPage } from './features/months/MonthsPage'
 import { AccountsPage } from './features/settings/AccountsPage'
 import { CategoriesPage } from './features/settings/CategoriesPage'
 import { MerchantsPage } from './features/settings/MerchantsPage'
@@ -44,6 +46,8 @@ export default function App() {
       <Route element={<AppLayout user={user.data} />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/recurring" element={<RecurringPage />} />
+        <Route path="/months" element={<MonthsPage />} />
+        <Route path="/months/:month" element={<MonthPage />} />
         <Route path="/imports" element={<ImportsPage />} />
         <Route path="/imports/:id" element={<ImportPage />} />
         <Route path="/transactions" element={<TransactionsPage />} />
