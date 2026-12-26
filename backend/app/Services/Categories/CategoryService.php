@@ -11,13 +11,14 @@ use App\Models\JournalEntry;
 use App\Models\LedgerAccount;
 use App\Models\Merchant;
 use App\Models\User;
+use App\Services\Budgets\BudgetService;
 use App\Services\Ledger\MonthLock;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class CategoryService
 {
-    public function __construct(private readonly MonthLock $lock) {}
+    public function __construct(private readonly MonthLock $lock, private readonly BudgetService $budgets) {}
 
     /** @return Collection<int, LedgerAccount> */
     public function listFor(User $user): Collection
@@ -114,6 +115,8 @@ class CategoryService
             BankTransaction::where('ledger_account_id', $category->id)->update($moved);
             CategorizationRule::where('ledger_account_id', $category->id)->update($moved);
             Merchant::where('default_ledger_account_id', $category->id)->update(['default_ledger_account_id' => $into->id]);
+
+            $this->budgets->merge($category, $into);
 
             $category->delete();
         });

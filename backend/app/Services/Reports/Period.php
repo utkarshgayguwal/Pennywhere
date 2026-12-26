@@ -74,6 +74,28 @@ final readonly class Period
         return new self($today, $today->addDays($days));
     }
 
+    /** From the first of January to the last day of this period. */
+    public function yearToEnd(): self
+    {
+        return new self($this->to->startOfYear(), $this->to);
+    }
+
+    /** Today and the days after it, or null when today is not in this period. */
+    public function daysLeft(): ?int
+    {
+        $today = self::today();
+
+        return $today < $this->from || $today > $this->to ? null : (int) $today->diffInDays($this->to) + 1;
+    }
+
+    /** The whole months just before this one, but none from before the given day's month. Null when there is none. */
+    public function monthsBefore(int $count, string $since): ?self
+    {
+        $from = $this->from->subMonths($count)->max(CarbonImmutable::parse($since)->startOfMonth());
+
+        return $from < $this->from ? new self($from, $this->from->subDay()) : null;
+    }
+
     /** At least six months, up to the month this period ends in, so that a chart has something to compare. */
     public function widenedToMonths(int $atLeast = 6): self
     {

@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BankAccountController;
 use App\Http\Controllers\Api\BankController;
+use App\Http\Controllers\Api\BudgetController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\EntryController;
@@ -80,6 +81,12 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::post('recurring', [RecurringController::class, 'store']);
     Route::post('recurring/refresh', [RecurringController::class, 'refresh']);
     Route::patch('recurring/{item}', [RecurringController::class, 'update'])->can('manage', 'item');
+
+    Route::get('budgets', [BudgetController::class, 'index']);
+    Route::middleware('can:manage,category')->group(function () {
+        Route::put('budgets/{category}', [BudgetController::class, 'update']);
+        Route::delete('budgets/{category}', [BudgetController::class, 'destroy']);
+    });
 
     Route::get('ledger/trial-balance', [LedgerController::class, 'trialBalance']);
     Route::get('ledger/accounts/{account}', [LedgerController::class, 'account'])->can('manage', 'account');
