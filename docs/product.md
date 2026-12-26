@@ -67,6 +67,7 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 | Import | Upload, preview, balance check, duplicates skipped, layout for a new bank |
 | Transactions | Search, filter, change category, split, tag, apply to the same merchant |
 | Recurring | One fixed monthly total, a list by type, a calendar of what is due, price rises flagged |
+| Month close | Does each account agree with the bank, what to check first, close and reopen, later changes |
 | Reconcile | Bank lines on the left, your records on the right, difference on top |
 | Reports | Category trends, money flow, budget against actual, net worth, saved reports |
 | Ledger | General ledger, trial balance, manual entries, month close checklist |

@@ -35,7 +35,7 @@ The design has 30 app tables, plus the role tables that Spatie’s package creat
 | `journal_lines` | The two or more sides of that event | journal_entry_id, ledger_account_id, debit, credit |
 | `reconciliations` | One account for one period | bank_account_id, period_start, period_end, bank_balance, ledger_balance, difference, status |
 | `reconciliation_matches` | Which bank line matches which ledger line | reconciliation_id, bank_transaction_id, journal_line_id, match_type, amount, status |
-| `accounting_periods` | Open and closed months | year, month, status, closed_at |
+| `accounting_periods` | Months closed at least once; a month without a row was never closed | year, month, status, closed_at |
 
 ## Planning and history
 
@@ -43,7 +43,7 @@ The design has 30 app tables, plus the role tables that Spatie’s package creat
 | --- | --- | --- |
 | `recurring_items` | SIPs, EMIs, recharges, subscriptions | merchant_id, kind, frequency, status. Its payments point to it with `recurring_item_id` on `bank_transactions`; the amount, category and next date are worked out from them |
 | `budgets` | A limit per category | ledger_account_id, period_type, amount, starts_on |
-| `audit_logs` | Who changed what, and when | actor_id, action, record_type, record_id, changes, created_at |
+| `audit_logs` | Who changed what, and when. So far: closing, reopening, and every change to a month after it was first closed | actor_id, accounting_period_id, action, record_type, record_id, changes, created_at |
 
 ## Customization
 

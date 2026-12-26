@@ -35,6 +35,16 @@ Reconciling means proving your records and the bank tell the same story. It catc
 
 The screen counts the difference down to ₹0.00. At zero you can close the month, which makes it read-only.
 
+**Built so far:** the check of every account's balance at a month end (below). Matching one entry with one bank row comes with manual entries. Until then every entry is made from a bank row, so there is nothing to match, and only a missing statement can cause a difference.
+
+**How the balance check works** (`Services/Reconciliation/BankBalanceCheck.php`)
+
+- *Your records* is the account's balance in the ledger at the end of the month. *Bank* is the balance the bank printed beside its last row by then.
+- When they differ, the app looks for the place where a printed balance does not follow from the one before it, and names the dates between which rows are missing.
+- Rows are followed in the order the bank printed them (Post Date where there is one). A row that counts from an earlier day than it was printed is allowed for.
+- A transfer between two own accounts has one date in the ledger. When the second bank shows it only after the month end, the app calls it “on the way” and does not count it as a difference.
+- The app can't know whether an account had more payments after its newest row, so it mentions that and does not block.
+
 ## Closing and reopening a month
 
 Each user closes and reopens their own months, and closing is optional. An app admin can do neither. It works like this:
@@ -44,6 +54,12 @@ Each user closes and reopens their own months, and closing is optional. An app a
 3. In January you notice a wrong category in November. You press “Reopen”, give a reason, fix it and close it again.
 
 The app keeps a list of everything changed after a month was first closed. If a late statement contains rows for a closed month, it asks you to reopen that month first.
+
+Rules in the app:
+
+- A month can be closed when it is over and every account with a statement agrees with the bank. Uncategorized transactions and waiting statements are shown first, but don't block it.
+- While it is closed, these are refused: changing a category, merging a category used in it, adding rows, and moving an opening balance that is in it. Renaming an account or a category is allowed, because no amount moves.
+- `MonthLock` is the one place that decides this. Everything that writes to the ledger must ask it, inside the same database transaction, and record the change for months that were closed before.
 
 **How similar apps do it**
 

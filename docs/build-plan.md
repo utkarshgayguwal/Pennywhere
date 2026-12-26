@@ -1,13 +1,13 @@
 # Build plan
 
-**Status on 26 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. SBI and Airtel both work on real statements. IndusInd import is built and still has to be tried on a real statement. Next: your own UPI IDs, or stage 2. Update this file as steps are completed.
+**Status on 26 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. Stage 2 has started with closing a month. Update this file as steps are completed.
 
 Build in this order. Stage 1 is the first version for daily use.
 
 ## Stage 1: know where the money went
 
 1. **Done.** Sign-in, roles, bank accounts and the starter categories.
-2. **Done, IndusInd to be confirmed on a real statement.** Statement import end to end, including ledger entries, for SBI, Airtel Payments Bank and IndusInd Bank.
+2. **Done.** Statement import end to end, including ledger entries, for SBI, Airtel Payments Bank and IndusInd Bank.
 3. **Done.** Merchants, categories and rules.
 4. **Done.** Dashboard with movable blocks, and transaction search.
 5. **Done.** Recurring payments, free to spend and the money story.
@@ -16,6 +16,9 @@ Build in this order. Stage 1 is the first version for daily use.
 ## Stage 2: trust the numbers
 
 1. Reconciliation, month close and accountant view.
+   - **Done.** Balance check against the bank, closing and reopening a month, and the list of later changes.
+   - Next: accountant view (general ledger and trial balance).
+   - Then: manual entries, such as cash notes, and matching them with bank rows.
 2. Budgets, tags, splits and net worth.
 3. Saved reports, money-flow chart and CSV export.
 4. On-screen layouts for more banks.

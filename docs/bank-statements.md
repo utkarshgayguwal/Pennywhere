@@ -51,7 +51,7 @@ A header can be missing from the text. In SBI's account statement PDF only the w
 
 **SBI works on a real statement** (Utkarsh, 26 December 2026). A real Airtel statement was read with every balance correct; the repairs below came from it and still need a second look on that statement.
 
-**IndusInd is built from a masked layout of a real one-page statement** (26 December 2026) and still has to be tried on the statement itself. What the layout showed:
+**IndusInd works on a real one-page statement** (Utkarsh, 26 December 2026). It was built from a masked layout, which showed:
 
 - Lines are cut at whatever letter reaches the edge of the column, even inside a UPI number, so the parser joins them without a space. A space that fell exactly at the cut can be lost, such as in a person's name.
 - The account number is in the “Account Summary” table, under “Account No.”
