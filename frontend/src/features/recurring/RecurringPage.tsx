@@ -117,7 +117,7 @@ export function RecurringPage() {
                         </td>
                         <td className="py-3 pr-4 text-right tabular-nums">
                           {formatRupees(item.amount)}
-                          {item.price_rise && <span className="block text-danger">{formatRupees(item.price_rise)} more than before</span>}
+                          {item.price_rise && <span className="block text-danger">Up {formatRupees(item.price_rise)}</span>}
                         </td>
                         <td className="py-2 text-right">
                           <Button look="quiet" aria-label={`Change ${item.merchant.name}`} onClick={() => setEditing(item)}>
