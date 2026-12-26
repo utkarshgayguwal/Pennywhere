@@ -81,6 +81,17 @@ class BankTransaction extends Model
             ->orderBy('id');
     }
 
+    /** @return Collection<int, self> Rows in the ledger that gave this money back. They cancel the payment, so they follow what the user does with it. */
+    public function refunds(): Collection
+    {
+        return $this->upi_number === null ? new Collection : self::oppositeUpiPayment($this->user_id, $this->upi_number, $this->amount, $this->direction)
+            ->where('bank_account_id', $this->bank_account_id)
+            ->where('category_source', CategorySource::Refund)
+            ->whereNotNull('journal_entry_id')
+            ->with('bankAccount')
+            ->get();
+    }
+
     /**
      * The account on the other side of this bank line: from the ledger once posted, else the preview choice.
      * Of a split payment, the first part.

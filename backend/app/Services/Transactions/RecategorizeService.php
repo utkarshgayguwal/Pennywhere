@@ -70,7 +70,7 @@ class RecategorizeService
         DB::transaction(function () use ($transaction, $parts): void {
             $this->divide($transaction, $parts, CategorySource::User);
 
-            foreach ($this->refundsOf($transaction) as $refund) {
+            foreach ($transaction->refunds() as $refund) {
                 $this->divide($refund, $parts, CategorySource::Refund);
             }
         });
@@ -89,22 +89,9 @@ class RecategorizeService
     {
         $this->file($transaction, $categoryId, CategorySource::User);
 
-        foreach ($this->refundsOf($transaction) as $refund) {
+        foreach ($transaction->refunds() as $refund) {
             $this->file($refund, $categoryId, CategorySource::Refund);
         }
-    }
-
-    /** @return Collection<int, BankTransaction> A refund cancels the spending, so it moves along. */
-    private function refundsOf(BankTransaction $transaction): Collection
-    {
-        return $transaction->upi_number === null ? new Collection : BankTransaction::oppositeUpiPayment(
-            $transaction->user_id, $transaction->upi_number, $transaction->amount, $transaction->direction,
-        )
-            ->where('bank_account_id', $transaction->bank_account_id)
-            ->where('category_source', CategorySource::Refund)
-            ->whereNotNull('journal_entry_id')
-            ->with('bankAccount')
-            ->get();
     }
 
     /** @param array<int, BigDecimal> $parts */
