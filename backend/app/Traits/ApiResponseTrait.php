@@ -24,14 +24,16 @@ trait ApiResponseTrait
      *
      * @param  LengthAwarePaginator<int, Model>  $page
      * @param  class-string<JsonResource>  $resource
+     * @param  array<string, mixed>  $extraMeta
      */
-    protected function paginated(LengthAwarePaginator $page, string $resource): JsonResponse
+    protected function paginated(LengthAwarePaginator $page, string $resource, array $extraMeta = []): JsonResponse
     {
         return $this->success($resource::collection($page->items()), meta: [
             'current_page' => $page->currentPage(),
             'last_page' => $page->lastPage(),
             'per_page' => $page->perPage(),
             'total' => $page->total(),
+            ...$extraMeta,
         ]);
     }
 

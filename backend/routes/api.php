@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\ImportTransactionController;
 use App\Http\Controllers\Api\MerchantController;
 use App\Http\Controllers\Api\RuleController;
 use App\Http\Controllers\Api\SettingController;
+use App\Http\Controllers\Api\TransactionController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
 
@@ -56,6 +57,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::patch('merchants/{merchant}', [MerchantController::class, 'update']);
         Route::post('merchants/{merchant}/merge', [MerchantController::class, 'merge']);
     });
+
+    Route::get('transactions', [TransactionController::class, 'index']);
 
     Route::get('imports', [ImportController::class, 'index']);
     Route::post('imports', [ImportController::class, 'store']);
