@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router'
+import { AppLayout } from './components/AppLayout'
 import { Button } from './components/Button'
 import { ErrorMessage } from './components/Message'
 import { AuthPage } from './features/auth/AuthPage'
@@ -28,5 +29,11 @@ export default function App() {
     )
   }
 
-  return <h1 className="p-8 text-xl font-semibold">Welcome, {user.data.name}</h1>
+  return (
+    <Routes>
+      <Route element={<AppLayout user={user.data} />}>
+        <Route path="*" element={<h1 className="text-2xl font-semibold">Welcome, {user.data.name}</h1>} />
+      </Route>
+    </Routes>
+  )
 }
