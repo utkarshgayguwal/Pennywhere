@@ -32,7 +32,7 @@ export function CategoriesWidget({ title, period }: { title: string; period: Per
     <Block title={title} query={spending}>
       {({ total, categories }) => {
         const open = categories.find((category) => category.id === openId)
-        if (categories.length === 0) return <p className="mt-2">Nothing was spent in this period.</p>
+        if (categories.length === 0) return <p className="mt-2">Nothing was spent in this period. Use the ← button above to see an earlier one.</p>
         if (open) return <Parts category={open} period={period} onBack={() => setOpenId(null)} />
 
         return (
