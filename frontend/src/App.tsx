@@ -4,6 +4,7 @@ import { Button } from './components/Button'
 import { ErrorMessage } from './components/Message'
 import { AuthPage } from './features/auth/AuthPage'
 import { useUser } from './features/auth/session'
+import { ImportPage } from './features/imports/ImportPage'
 import { ImportsPage } from './features/imports/ImportsPage'
 import { AccountsPage } from './features/settings/AccountsPage'
 import { CategoriesPage } from './features/settings/CategoriesPage'
@@ -36,6 +37,7 @@ export default function App() {
     <Routes>
       <Route element={<AppLayout user={user.data} />}>
         <Route path="/imports" element={<ImportsPage />} />
+        <Route path="/imports/:id" element={<ImportPage />} />
         <Route path="/settings/accounts" element={<AccountsPage />} />
         <Route path="/settings/categories" element={<CategoriesPage />} />
         {/* The dashboard takes over "/" in step 4. */}

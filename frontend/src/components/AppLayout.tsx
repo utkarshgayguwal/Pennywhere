@@ -63,7 +63,7 @@ export function AppLayout({ user }: { user: User }) {
         </div>
       </aside>
       <main className="min-w-0 flex-1 px-8 py-8">
-        <div className="max-w-4xl">
+        <div className="max-w-6xl">
           <Outlet />
         </div>
       </main>

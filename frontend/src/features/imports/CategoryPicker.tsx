@@ -1,0 +1,47 @@
+import type { Choice } from './choices'
+
+const groups: { group: Choice['group']; label: string }[] = [
+  { group: 'expense', label: 'Spending' },
+  { group: 'income', label: 'Income' },
+  { group: 'investment', label: 'Investments' },
+  { group: 'moved', label: 'Moved, not spent' },
+]
+
+type Props = {
+  label: string
+  value: { id: number; name: string }
+  choices: Choice[]
+  disabled: boolean
+  onChange: (categoryId: number) => void
+}
+
+export function CategoryPicker({ label, value, choices, disabled, onChange }: Props) {
+  const parentName = (choice: Choice) => choices.find((item) => item.id === choice.parent_id)?.name
+  const fullName = (choice: Choice) => [parentName(choice), choice.name].filter(Boolean).join(' › ')
+
+  return (
+    <select
+      aria-label={label}
+      value={value.id}
+      disabled={disabled}
+      onChange={(event) => onChange(Number(event.target.value))}
+      className="w-full rounded-md border border-control bg-surface px-2 py-1.5 text-sm text-ink disabled:opacity-60"
+    >
+      {/* The other account of a transfer is not a choice, but it can be the current value. */}
+      {!choices.some((choice) => choice.id === value.id) && <option value={value.id}>{value.name}</option>}
+      {groups.map(({ group, label: groupLabel }) => (
+        <optgroup key={group} label={groupLabel}>
+          {choices
+            .filter((choice) => choice.group === group)
+            .map((choice) => ({ id: choice.id, name: fullName(choice) }))
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((choice) => (
+              <option key={choice.id} value={choice.id}>
+                {choice.name}
+              </option>
+            ))}
+        </optgroup>
+      ))}
+    </select>
+  )
+}
