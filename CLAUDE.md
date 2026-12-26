@@ -2,7 +2,7 @@
 
 Desktop-first web app that turns bank statement PDFs into a real ledger. It answers: where did my money go, what leaves every month regardless, and do my books agree with the bank.
 
-**Status (26 December 2026):** stage 1, step 1, SBI and Airtel statement import, automatic categories, and the screens for rules, shops and people are built. See `docs/build-plan.md` for what comes next and `README.md` to run it.
+**Status (26 December 2026):** stage 1, step 1, SBI and Airtel statement import, automatic categories, the screens for rules, shops and people, transaction search and the dashboard are built. See `docs/build-plan.md` for what comes next and `README.md` to run it.
 
 ## Read before working on
 
@@ -23,7 +23,7 @@ If a request conflicts with these files, say so and ask. When a decision changes
 ## Stack
 
 - `backend/`: Laravel 13 REST API, PHP 8.3+, MySQL, Sanctum, queued jobs, `spatie/laravel-permission`, `brick/math`
-- `frontend/`: React, TypeScript, Vite, Tailwind
+- `frontend/`: React, TypeScript, Vite, Tailwind, Recharts
 
 Check current package versions and docs before installing.
 

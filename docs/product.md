@@ -78,23 +78,23 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 ### Dashboard layout (desktop)
 
 - **Left side panel:** Dashboard, Import, Transactions, Recurring, Reconcile, Reports, Ledger, Settings. The light/dark toggle sits in its **bottom-left corner**. It remembers each user's choice and follows the computer's setting on first open.
-- **Top bar:** Month | Quarter | 6 months | Year | Custom, then "+ Add block" and the Simple | Accountant switch.
+- **Top bar:** Month | Quarter | 6 months | Year | Custom, with arrows to go earlier or later. “Edit layout” moves, resizes, adds and removes blocks. The Simple | Accountant switch comes with the accountant view.
 
-The starter dashboard has nine blocks. Each can be moved, resized or replaced.
+The starter dashboard will have nine blocks. Each can be moved, resized or removed. Free to spend, fixed monthly outflow and the money story come with recurring payments; the other six are built.
 
 | Block | Shows |
 | --- | --- |
-| Spent | Total, compared with the last period |
+| Spent | Total less refunds, compared with the last period |
 | Earned | All income |
 | Invested | Funds and stocks |
 | Free to spend | What is left after fixed costs |
-| Income and spending by month | Bar and line chart; click a month to open it |
-| Spending by category | Pie chart; click a slice for its sub-categories |
+| Income and spending by month | Bar chart; click a month to open it |
+| Spending by category | Ring chart of the five largest, beside a list of all; click one for its sub-categories |
 | Fixed monthly outflow | SIPs, EMIs, recharges, subscriptions, and what is due next |
 | Needs review | Uncategorized total and suggested matches |
 | Money story | What changed, in a few plain sentences |
 
-You can keep several dashboards, such as “My month” and “Accountant”, and each remembers its own blocks and date range. Most new blocks need no new screen: pick a measure, a grouping, filters and a chart type.
+Later you can keep several dashboards, such as “My month” and “Accountant”, and each remembers its own blocks and date range. Most new blocks need no new screen: pick a measure, a grouping, filters and a chart type.
 
 | You can change | How |
 | --- | --- |

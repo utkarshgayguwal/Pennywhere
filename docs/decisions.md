@@ -47,6 +47,9 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | Unknown UPI payee | Treated as a person: ask before remembering | A personal QR code looks the same for a small shop and a friend |
 | New keyword rule | Tried before all older ones | The newest wish should win; any rule can be moved to the front |
 | Merging categories | Only within the same kind, and never the ones the app needs | Merging spending into income would change what the books say |
+| Chart library | Recharts | Utkarsh's choice. Written for React, takes its colours from the theme, and is smaller than ECharts for these charts (about 135 KB against 181 KB) |
+| Comparing a period that is still running | Only with the same number of days of the one before | Ten days of this month against all of last month would always look like a saving |
+| “6 months” on the dashboard | The last six calendar months, ending with the current one | Half-years starting in January and July would show almost nothing each July |
 
 ## Dropped or replaced
 

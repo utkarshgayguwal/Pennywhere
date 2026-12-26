@@ -1,6 +1,6 @@
 # Build plan
 
-**Status on 26 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and step 3 are built. Next: check SBI on a real statement, then IndusInd Bank or the dashboard. Update this file as steps are completed.
+**Status on 26 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, step 3 and step 4 are built. Next: check SBI on a real statement, then IndusInd Bank or step 5. Update this file as steps are completed.
 
 Build in this order. Stage 1 is the first version for daily use.
 
@@ -9,7 +9,7 @@ Build in this order. Stage 1 is the first version for daily use.
 1. **Done.** Sign-in, roles, bank accounts and the starter categories.
 2. **SBI and Airtel done.** Statement import end to end, including ledger entries: SBI first, then IndusInd Bank and Airtel Payments Bank.
 3. **Done.** Merchants, categories and rules.
-4. Dashboard with movable blocks, and transaction search.
+4. **Done.** Dashboard with movable blocks, and transaction search.
 5. Recurring payments, free to spend and the money story.
 6. Admin screen: users, counts and import health. No money data.
 
@@ -43,7 +43,6 @@ Recommend one, with the reason, and ask Utkarsh before depending on it.
 
 | Choice | Options so far |
 | --- | --- |
-| Chart library | Recharts or ECharts; compare them on reaching the dashboard |
 | SBI transaction date | Value Date for now, with Post Date saved too; confirm on real statements |
 
 The frontend uses TanStack Query and React Router.
@@ -56,7 +55,13 @@ The frontend uses TanStack Query and React Router.
 ## Left for later from step 3
 
 - Rules look at the description only. Conditions on the amount, such as “above ₹500”, are not built.
-- Changing a rule, shop or person updates statements waiting for review, never the ledger. Applying it to older transactions, with a preview first, comes with the transactions screen in step 4.
+- Changing a rule, shop or person updates statements waiting for review, never the ledger. Older transactions are changed on the transactions screen, one at a time or many together.
+
+## Left for later from step 4
+
+- The blocks for free to spend, fixed monthly outflow and the money story come with step 5.
+- One dashboard per user. Several dashboards, and blocks built from a chosen measure, grouping and chart type, come with saved reports in stage 2.
+- Ctrl+K search, undo for a bulk change, and years from April to March.
 
 ## Out of scope for now
 
