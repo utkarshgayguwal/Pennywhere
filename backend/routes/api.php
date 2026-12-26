@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ImportController;
 use App\Http\Controllers\Api\ImportTransactionController;
 use App\Http\Controllers\Api\MerchantController;
+use App\Http\Controllers\Api\RuleController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +40,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::post('categories/{category}/restore', [CategoryController::class, 'restore']);
         Route::delete('categories/{category}', [CategoryController::class, 'destroy']);
     });
+
+    Route::get('rules', [RuleController::class, 'index']);
 
     Route::get('merchants', [MerchantController::class, 'index']);
     Route::middleware('can:manage,merchant')->group(function () {
