@@ -43,6 +43,14 @@ class BankAccountTest extends TestCase
         $this->assertSame('1000', $account->ledgerAccount->parent->code);
     }
 
+    public function test_banks_say_whether_their_statements_can_be_read(): void
+    {
+        $banks = collect($this->actingAs($this->registeredUser())->getJson('/api/banks')->assertOk()->json('data'))->pluck('can_import', 'name');
+
+        $this->assertTrue($banks['State Bank of India'] && $banks['Airtel Payments Bank']);
+        $this->assertFalse($banks['IndusInd Bank']);
+    }
+
     public function test_amounts_must_be_text_with_at_most_two_decimals(): void
     {
         $this->actingAs($this->registeredUser());
