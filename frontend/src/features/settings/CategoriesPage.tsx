@@ -18,9 +18,11 @@ export function CategoriesPage() {
   const [kind, setKind] = useState<CategoryKind>('expense')
   const [showArchived, setShowArchived] = useState(false)
   const [editing, setEditing] = useState<Category | 'new' | null>(null)
+  const [merging, setMerging] = useState<Category | null>(null)
 
   const all = (categories.data ?? []).filter((category) => category.kind === kind)
   const visible = all.filter((category) => showArchived || !category.is_archived)
+  const hasChildren = (category: Category) => all.some((item) => item.parent_id === category.id)
   const childrenOf = (parent: Category) => visible.filter((category) => category.parent_id === parent.id)
 
   const row = (category: Category) => (
@@ -33,6 +35,11 @@ export function CategoriesPage() {
       <Button look="quiet" aria-label={`Edit ${category.name}`} onClick={() => setEditing(category)}>
         Edit
       </Button>
+      {!category.is_system && !hasChildren(category) && (
+        <Button look="quiet" aria-label={`Merge ${category.name}`} onClick={() => setMerging(category)}>
+          Merge
+        </Button>
+      )}
       {!category.is_system && (
         <Button
           look="quiet"
@@ -96,7 +103,48 @@ export function CategoriesPage() {
       </div>
 
       {editing && <CategoryDialog category={editing === 'new' ? null : editing} kind={kind} siblings={all} onClose={() => setEditing(null)} />}
+      {merging && <MergeDialog category={merging} siblings={all} onClose={() => setMerging(null)} />}
     </>
+  )
+}
+
+function MergeDialog({ category, siblings, onClose }: { category: Category; siblings: Category[]; onClose: () => void }) {
+  const change = useChange('categories')
+  const others = siblings.filter((item) => item.id !== category.id && !item.is_archived)
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const intoId = Number(new FormData(event.currentTarget).get('into_id'))
+    change.mutate({ method: 'POST', path: `/${category.id}/merge`, body: { into_id: intoId } }, { onSuccess: onClose })
+  }
+
+  return (
+    <Dialog title={`Merge ${category.name}`} onClose={onClose}>
+      <form onSubmit={submit} className="space-y-5">
+        <SelectField label="Move everything into" name="into_id" required defaultValue="" error={fieldError(change.error, 'into_id')}>
+          <option value="" disabled>
+            Choose a category
+          </option>
+          {others.map((item) => (
+            <option key={item.id} value={item.id}>
+              {[others.find((parent) => parent.id === item.parent_id)?.name, item.name].filter(Boolean).join(' › ')}
+            </option>
+          ))}
+        </SelectField>
+        <p className="text-sm">
+          Its transactions, rules, shops and people move too, and {category.name} is removed. This can’t be undone. To only hide it, use Archive.
+        </p>
+        <ErrorMessage error={change.error} />
+        <div className="flex justify-end gap-2">
+          <Button look="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={change.isPending}>
+            Merge
+          </Button>
+        </div>
+      </form>
+    </Dialog>
   )
 }
 
