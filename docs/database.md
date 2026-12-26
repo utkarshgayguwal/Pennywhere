@@ -21,6 +21,7 @@ The design has 30 app tables, plus the role tables that Spatie’s package creat
 | Table | Holds | Main columns |
 | --- | --- | --- |
 | `statement_imports` | One row per uploaded PDF | bank_account_id, file_hash, period_start, period_end, opening_balance, closing_balance, balance_difference, balance_breaks, status, new_rows, duplicate_rows, error_message |
+| `import_failures` | Statements that could not be read, for the admin screen; kept after a retry or discard | user_id, bank_id, reason (without digits), created_at |
 | `bank_transactions` | The bank’s own lines, never edited | statement_import_id, bank_account_id, transaction_date, post_date, narration, reference, upi_number, direction, amount, balance_after, row_hash, source_page, merchant_id, ledger_account_id, journal_entry_id, category_source |
 | `merchants` | Clean names, such as “Swiggy” | name, kind (shop or person), default_ledger_account_id |
 | `merchant_aliases` | Bank text that means that merchant | merchant_id, match_type, pattern |

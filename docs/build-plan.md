@@ -1,6 +1,6 @@
 # Build plan
 
-**Status on 26 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 5 are built. SBI and Airtel both work on real statements. Next: step 6, or IndusInd Bank. Update this file as steps are completed.
+**Status on 26 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. SBI and Airtel both work on real statements. Next: IndusInd Bank, which finishes stage 1, or stage 2. Update this file as steps are completed.
 
 Build in this order. Stage 1 is the first version for daily use.
 
@@ -11,7 +11,7 @@ Build in this order. Stage 1 is the first version for daily use.
 3. **Done.** Merchants, categories and rules.
 4. **Done.** Dashboard with movable blocks, and transaction search.
 5. **Done.** Recurring payments, free to spend and the money story.
-6. Admin screen: users, counts and import health. No money data.
+6. **Done.** Admin screen: users, counts and import health. No money data.
 
 ## Stage 2: trust the numbers
 
@@ -67,6 +67,11 @@ The frontend uses TanStack Query and React Router.
 - A recurring payment is recognised by its shop or person, so one without a name, such as a cash withdrawal, can't be marked.
 - Reminders before a due date come with alerts in stage 3.
 - Money lent to a friend as a real loan, with a balance of who owes what. “Friends” covers shared costs only.
+
+## Left for later from step 6
+
+- Suspending a user from the admin screen. The app already refuses a suspended user, but nothing on screen sets it.
+- Totals over all users come with permission-based access in stage 2.
 
 ## Out of scope for now
 

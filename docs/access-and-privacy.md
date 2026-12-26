@@ -17,6 +17,8 @@ An admin sees how the app is doing at all times, and one person’s money only w
 | One user’s transactions | Only with that user’s permission, chosen separately |
 | Account numbers, UPI IDs, PDFs, passwords | Never |
 
+Reasons for import failures reach an admin with every digit removed, because they can hold an account number or a date.
+
 The user picks what to share (totals only, or totals and transactions) and for how long: 1, 7 or 30 days. They can stop it at any time.
 
 **Why one person’s totals need permission too.** A yearly total with income shows roughly what someone earns, saves and owes, even without a single transaction. Similar apps work this way:
