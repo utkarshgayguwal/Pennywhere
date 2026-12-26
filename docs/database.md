@@ -73,7 +73,7 @@ Splitting a transaction needs no extra table: one bank line simply gets several 
 
 - **Entries balance.** Debits equal credits in every entry, or it isn’t saved.
 - **Duplicates are blocked.** A unique key covers bank account and `row_hash` (date, amount, direction, narration, reference, balance). Where a statement has no running balance, the hash also counts repeats on the same day.
-- **Transfers are paired.** When both of your accounts show the same transfer, the second line links to the first entry, so both rows carry the same `journal_entry_id`.
+- **Transfers are paired.** When both of your accounts show the same transfer, the second line links to the first entry, so both rows carry the same `journal_entry_id`. A transfer marked by hand works the same way; until the other bank's row is imported, only one row has that entry.
 - **Closed months stay closed.** A correction becomes a reversing entry in an open month, unless you reopen the month.
 - **Categories in use are archived, not deleted,** so old reports still add up.
 - **PDF passwords never reach the job queue.** The file is opened during upload, and only the extracted text goes to the background job, which is encrypted.

@@ -59,6 +59,7 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | A due date that passed | Counts as missed only when a statement reaches past it | Statements arrive late, so an unseen payment may still have been made |
 | Free to spend | Also takes off investments and loan payments | They are not spending, but that money is no longer there to spend |
 | Import failures | Logged apart from the import, without digits | An import disappears when the user retries or discards it, and the reason can hold part of an account number |
+| Transfers the app can't pair | The user picks the other account in the category list; that bank's row may come later | NEFT and IMPS share no number in both statements, and guessing by amount alone could hide real spending |
 
 ## Dropped or replaced
 

@@ -42,7 +42,7 @@ Reconciling means proving your records and the bank tell the same story. It catc
 
 The screen counts the difference down to ₹0.00. At zero you can close the month, which makes it read-only.
 
-**Built so far:** the check of every account's balance at a month end (below). Matching one entry with one bank row comes with manual entries. Until then every entry is made from a bank row, so there is nothing to match, and only a missing statement can cause a difference.
+**Built so far:** the check of every account's balance at a month end (below). Matching one entry with one bank row comes with manual entries. Until then every entry is made from a bank row. Only a missing statement, or a transfer marked by hand that the other bank does not show, can cause a difference.
 
 **How the balance check works** (`Services/Reconciliation/BankBalanceCheck.php`)
 
@@ -50,7 +50,18 @@ The screen counts the difference down to ₹0.00. At zero you can close the mont
 - When they differ, the app looks for the place where a printed balance does not follow from the one before it, and names the dates between which rows are missing.
 - Rows are followed in the order the bank printed them (Post Date where there is one). A row that counts from an earlier day than it was printed is allowed for.
 - A transfer between two own accounts has one date in the ledger. When the second bank shows it only after the month end, the app calls it “on the way” and does not count it as a difference.
+- A transfer you marked that is missing from the other account's statements is listed under that account when it does not agree.
 - The app can't know whether an account had more payments after its newest row, so it mentions that and does not block.
+
+## Transfers marked by hand
+
+Example: you send ₹500 from SBI to IndusInd by NEFT. SBI shows ₹500 going out, IndusInd shows ₹500 coming in, and nothing was spent. Marking either row as a transfer makes both one entry (`Services/Transactions/TransferService.php`).
+
+- The other bank's row is the one with the same amount in the opposite direction, at most 5 days apart, nearest day first. Two different UPI numbers are never the same payment.
+- If that row is already imported, both rows share one entry at once. If not, it joins when its statement is imported, and the preview shows it as a transfer.
+- A bank's opening balance already includes transfers that arrived before its first statement. The app takes them off the opening entry, so that money is not counted twice.
+- “Not a transfer” gives each row its own uncategorized entry again.
+- Marking and undoing are refused while a month they touch is closed. An account with marked transfers can't be deleted.
 
 ## Closing and reopening a month
 

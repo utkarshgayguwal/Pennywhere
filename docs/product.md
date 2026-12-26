@@ -44,6 +44,8 @@ The first layer that gives an answer wins, and the transaction remembers which l
 
 Money coming in is never filed under a spending category by itself, and money going out never under income.
 
+Money moved to another own bank account has no category. The app finds it by itself when both statements show the same UPI number. For NEFT, IMPS or a bank whose statement isn't imported, choose “Transfer with my other account…” in the category list on the transactions screen. “Not a transfer” undoes it, and the payment is uncategorized again.
+
 When you categorize a payment to a shop, the same merchant gets that category from then on, including its other rows in the same preview. You see a preview before older transactions change. For a UPI payment to a person, the app asks first, because one friend can receive both rent and a dinner share.
 
 ## Asking questions without AI
@@ -65,7 +67,7 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 | --- | --- |
 | Dashboard | Spent, earned, invested and free to spend, for a month, quarter, 6 months, year or custom range |
 | Import | Upload, preview, balance check, duplicates skipped, layout for a new bank |
-| Transactions | Search, filter, change category, split, tag, apply to the same merchant |
+| Transactions | Search, filter, change category, mark a transfer between own accounts, split, tag, apply to the same merchant |
 | Recurring | One fixed monthly total, a list by type, a calendar of what is due, price rises flagged |
 | Month close | Does each account agree with the bank, what to check first, close and reopen, later changes |
 | Reconcile | Bank lines on the left, your records on the right, difference on top |
