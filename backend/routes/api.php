@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\MerchantController;
 use App\Http\Controllers\Api\MonthController;
 use App\Http\Controllers\Api\NetWorthController;
 use App\Http\Controllers\Api\RecurringController;
+use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\RuleController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\SplitController;
@@ -97,6 +98,10 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::put('budgets/{category}', [BudgetController::class, 'update']);
         Route::delete('budgets/{category}', [BudgetController::class, 'destroy']);
     });
+
+    Route::get('reports/money-flow', [ReportController::class, 'moneyFlow']);
+    Route::get('reports/categories', [ReportController::class, 'categories']);
+    Route::get('reports/categories/export', [ReportController::class, 'exportCategories']);
 
     Route::get('net-worth', [NetWorthController::class, 'show']);
     Route::put('net-worth/accounts/{account}', [NetWorthController::class, 'setValue'])->can('manage', 'account');

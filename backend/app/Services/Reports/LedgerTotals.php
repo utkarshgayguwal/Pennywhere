@@ -3,11 +3,15 @@
 namespace App\Services\Reports;
 
 use App\Enums\AccountSubtype;
+use App\Enums\AccountType;
 use App\Enums\CategoryKind;
 use App\Models\JournalLine;
 use App\Models\User;
 use Brick\Math\BigDecimal;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
+use Illuminate\Support\Collection;
 
 /**
  * Adds up the ledger. Refunds are already taken off, because they are on the other side of the same account.
@@ -67,6 +71,48 @@ class LedgerTotals
             ->get()
             ->mapWithKeys(fn (object $row) => [$row->id => $this->net(CategoryKind::Expense, $row->debit, $row->credit)])
             ->all();
+    }
+
+    /** @return array<int, array<string, BigDecimal>> top-level category id => month => total with its sub-categories */
+    public function byTopCategoryAndMonth(User $user, Period $period, CategoryKind $kind): array
+    {
+        $totals = [];
+        $rows = $this->lines($user, $period, $kind)
+            ->selectRaw("COALESCE(ledger_accounts.parent_id, ledger_accounts.id) AS id, DATE_FORMAT(journal_entries.entry_date, '%Y-%m') AS month, SUM(journal_lines.debit) AS debit, SUM(journal_lines.credit) AS credit")
+            ->groupByRaw('COALESCE(ledger_accounts.parent_id, ledger_accounts.id), month')
+            ->get();
+
+        foreach ($rows as $row) {
+            $totals[$row->id][$row->month] = $this->net($kind, $row->debit, $row->credit);
+        }
+
+        return $totals;
+    }
+
+    /**
+     * Everything that added to the money in banks, cash and wallets (above zero) or took from it (below zero), by top-level account.
+     *
+     * @return Collection<int, object{id: int, name: string, colour: ?string, type: string, amount: BigDecimal}>
+     */
+    public function flows(User $user, Period $period): Collection
+    {
+        return JournalLine::query()
+            ->join('journal_entries', 'journal_entries.id', '=', 'journal_lines.journal_entry_id')
+            ->join('ledger_accounts', 'ledger_accounts.id', '=', 'journal_lines.ledger_account_id')
+            ->join('ledger_accounts AS tops', fn (JoinClause $join) => $join->whereRaw('tops.id = COALESCE(ledger_accounts.parent_id, ledger_accounts.id)'))
+            ->where('journal_lines.user_id', $user->id)
+            // What an account started with came in before its records did.
+            ->whereNot('ledger_accounts.type', AccountType::Equity)
+            ->where(fn (EloquentBuilder $query) => $query->whereNull('ledger_accounts.subtype')
+                ->orWhereNotIn('ledger_accounts.subtype', [AccountSubtype::Bank, AccountSubtype::Cash, AccountSubtype::Wallet]))
+            ->whereBetween('journal_entries.entry_date', $period->dates())
+            ->groupBy('tops.id', 'tops.name', 'tops.colour', 'tops.type')
+            ->selectRaw('tops.id, tops.name, tops.colour, tops.type, SUM(journal_lines.credit - journal_lines.debit) AS amount')
+            ->toBase()
+            ->get()
+            ->each(fn (object $flow) => $flow->amount = BigDecimal::of($flow->amount)->toScale(2))
+            ->reject(fn (object $flow) => $flow->amount->isZero())
+            ->values();
     }
 
     private function lines(User $user, Period $period, CategoryKind $kind): Builder
