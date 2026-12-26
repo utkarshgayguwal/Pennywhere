@@ -34,6 +34,7 @@ The design has 30 app tables, plus the role tables that Spatie’s package creat
 | `journal_entries` | One event, such as a purchase | entry_date, description, source, own_account_id (entries added by hand: the cash, card or bank side), status, reverses_entry_id |
 | `journal_lines` | The two or more sides of that event | journal_entry_id, ledger_account_id, debit, credit |
 | `reconciliations` | One account for one period | bank_account_id, period_start, period_end, bank_balance, ledger_balance, difference, status |
+| `grouped_entries` | Entries added by hand that were together one bank row, kept as they were written so that they can go back | bank_transaction_id, own_account_id, ledger_account_id, entry_date, description, amount |
 | `reconciliation_matches` | Which bank line matches which ledger line | reconciliation_id, bank_transaction_id, journal_line_id, match_type, amount, status |
 | `accounting_periods` | Months closed at least once; a month without a row was never closed | year, month, status, closed_at |
 
@@ -83,7 +84,7 @@ Splitting a transaction needs no extra table: one bank line simply gets several 
 ## Notes for writing the migrations
 
 - "Never edited" for `bank_transactions` means the bank's own values: date, narration, reference, direction, amount and balance. The app's `merchant_id`, `ledger_account_id`, `journal_entry_id` and `category_source` can change. The one difference from the PDF is that full account numbers inside a narration are masked before the row is first saved.
-- `bank_transactions.journal_entry_id` is the ledger entry a bank line was posted to. It is empty until the import is confirmed. Index it but **never make it unique**: both sides of a transfer between a user's own accounts share one entry. Where one bank line covers several entries, `reconciliation_matches` holds the links.
+- `bank_transactions.journal_entry_id` is the ledger entry a bank line was posted to. It is empty until the import is confirmed. Index it but **never make it unique**: both sides of a transfer between a user's own accounts share one entry. Where one bank line covers several entries added by hand, its entry is split between their categories and `grouped_entries` keeps what the user wrote. `reconciliation_matches` is not needed so far.
 - An entry added by hand has `source` `manual`. While it has no bank row, the transaction list shows it as a row of its own. A matched bank row points to it with `journal_entry_id`, and the row's former entry is deleted, so `reconciliation_matches` is not needed for one-to-one matches.
 - `bank_transactions.ledger_account_id` is only the category chosen in the preview. After import the journal entry is the source of truth: reports, totals and the transaction list read the category from `journal_lines`, and later category changes are made there.
 - `transaction_date` is the date the app uses. `post_date` is filled only when the bank prints a second date. For SBI, `transaction_date` is the Value Date and `post_date` is the Post Date.

@@ -1,6 +1,6 @@
 # Build plan
 
-**Status on 27 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, so its step 1 is complete except for grouped matches. From its step 2, budgets, splits, tags and net worth are built, so it is complete. Its step 3, reports, is built too. Update this file as steps are completed.
+**Status on 27 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, and so are grouped matches, so its step 1 is complete. From its step 2, budgets, splits, tags and net worth are built, so it is complete. Its step 3, reports, is built too. Update this file as steps are completed.
 
 ## To-do list
 
@@ -32,7 +32,7 @@ Everything that is done and everything that is left, in the order to build it. T
 - [x] Saved reports and lists
 - [x] CSV export
 - [ ] Admin access with the user's permission, its log, and all-user totals
-- [ ] Matching several entries added by hand with one bank row (suggested next)
+- [x] Matching several entries added by hand with one bank row
 
 **Stage 3**
 
@@ -81,7 +81,7 @@ Build in this order. Stage 1 is the first version for daily use.
    - **Done.** Accountant view: the Ledger screen with a trial balance and the entries of each account.
    - **Done.** Marking a payment as a transfer to another own account, before or after that bank's statement is imported.
    - **Done.** Entries added by hand, such as cash spending, and matching one entry with one bank row.
-   - Left for later: matching several entries added by hand with one bank row (a grouped match). Splits, which it needs, are built.
+   - **Done.** Matching several entries added by hand with one bank row (a grouped match).
 2. Tags, splits, net worth and budgets.
    - **Done.** Budgets: a monthly or yearly limit per category, with a dashboard block.
    - **Done.** Splits: one payment divided between categories.

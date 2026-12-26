@@ -36,6 +36,16 @@ If you write down a **bank** payment and its statement comes later, the same pay
 - The app always asks and never joins by itself, because two payments of ₹50 in one week are common.
 - “Not the same payment” makes them two again.
 
+## Several entries that were one payment
+
+*Example: you write down vegetables ₹200 and petrol ₹300. You paid for both at once, so the statement shows one row of ₹500.*
+
+- When entries paid from the same account add up to a bank row exactly, and there is only one way to do so, the app asks “Are these entries together one row of your statement?”.
+- When it isn't clear, choose “Paid together with others” on an entry. You pick the bank row and tick the entries, and the app shows how much is still missing. It saves only when they add up exactly.
+- “Same payment” makes them the one row of the bank, split between their categories: ₹200 Groceries, ₹300 Fuel. Two entries of one category become one part. Tags move to the payment, and your words stay visible under it and can be searched.
+- “Not the same payment” brings your entries back as you wrote them. The bank row keeps its categories, and the money counts twice again until you join or delete them.
+- The days have to be as close as for one entry: 7 days in the same account, 1 day in another.
+
 ## Splits
 
 *Example: a ₹1,000 supermarket bill is ₹700 of groceries and ₹300 for the house.*
@@ -45,7 +55,7 @@ If you write down a **bank** payment and its statement comes later, the same pay
 - A list filtered by *Groceries* shows the whole ₹1,000 payment, but its total counts ₹700, the same as the dashboard.
 - A full refund over UPI is divided the same way.
 - Remove parts until one is left to make it an ordinary payment again.
-- A split payment can't be marked as a transfer. Entries added by hand can't be split: add one entry per part.
+- A split payment, or one made of several entries, can't be marked as a transfer. Entries added by hand can't be split: add one entry per part.
 
 ## Rules worth knowing
 
@@ -62,9 +72,9 @@ If you write down a **bank** payment and its statement comes later, the same pay
 | Change a category, split | `backend/app/Services/Transactions/RecategorizeService.php` |
 | Transfers | `backend/app/Services/Transactions/TransferService.php` |
 | Entries added by hand | `backend/app/Services/Transactions/ManualEntryService.php` |
-| “Same payment?” | `backend/app/Services/Reconciliation/EntryMatcher.php` |
+| “Same payment?” | `backend/app/Services/Reconciliation/EntryMatcher.php`, for several entries `EntryGrouper.php`. Both use `NearbyRows.php` for the days, direction and account |
 | Screen | `frontend/src/features/transactions/` |
-| Tables | `bank_transactions`, `journal_entries`, `journal_lines` |
+| Tables | `bank_transactions`, `journal_entries`, `journal_lines`, `grouped_entries` |
 
 ## Questions you may be asked
 

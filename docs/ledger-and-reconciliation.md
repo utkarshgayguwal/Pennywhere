@@ -42,7 +42,7 @@ Reconciling means proving your records and the bank tell the same story. It catc
 
 The screen counts the difference down to ₹0.00. At zero you can close the month, which makes it read-only.
 
-**Built so far:** the check of every account's balance at a month end (below), and likely matches. An entry added by hand has no reference number, so there is nothing to make an exact match with, and the app always asks. A grouped match is not built. A difference comes from a missing statement, or from a transfer or payment you added that the bank does not show.
+**Built so far:** the check of every account's balance at a month end (below), likely matches and grouped matches. An entry added by hand has no reference number, so there is nothing to make an exact match with, and the app always asks. A difference comes from a missing statement, or from a transfer or payment you added that the bank does not show.
 
 **How the balance check works** (`Services/Reconciliation/BankBalanceCheck.php`)
 
@@ -64,6 +64,16 @@ Example: on 9 April you write down ₹500 for petrol, paid from SBI. The stateme
 - A matched entry can't be edited or deleted, because it follows the bank. Its category can still change.
 - A payment dated before the account's first statement is already in its opening balance, so the app takes it off the opening entry.
 - Adding, changing, deleting and matching are refused in a closed month, and listed when the month was closed before.
+
+## Several entries, one bank row
+
+Example: you write down ₹200 for vegetables and ₹300 for petrol, and the statement shows one row of ₹500 (`Services/Reconciliation/EntryGrouper.php`).
+
+- The app suggests a set only when the entries name the row's own account, at most 10 of them are near the row, and exactly one choice of them adds up to it. With more, some add up by chance. The user can choose other sets.
+- The bank row's entry is divided between the categories of the entries, and those entries leave the ledger. So the bank's amount counts once, and the entry still balances.
+- What the user wrote is kept in `grouped_entries`: day, words, amount, category and account. “Not the same payment” makes entries of them again. The bank row keeps its categories.
+- Nothing is remembered for the shop, as with any split.
+- Refused when the row's month or the month of any of the entries is closed.
 
 ## Split payments
 
