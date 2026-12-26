@@ -17,6 +17,7 @@ class CategoryChoiceResource extends JsonResource
             'parent_id' => $this->parent_id,
             'name' => $this->name,
             'group' => $this->categoryKind()->value ?? 'moved',
+            'is_system' => $this->is_system,
         ];
     }
 }

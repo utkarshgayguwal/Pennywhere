@@ -24,7 +24,7 @@ export class ApiError extends Error {
   }
 }
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 function csrfToken(): string | null {
   const cookie = document.cookie.split('; ').find((part) => part.startsWith('XSRF-TOKEN='))

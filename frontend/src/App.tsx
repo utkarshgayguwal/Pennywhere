@@ -5,6 +5,7 @@ import { ErrorMessage } from './components/Message'
 import { AdminPage } from './features/admin/AdminPage'
 import { AuthPage } from './features/auth/AuthPage'
 import { isAdmin, useUser } from './features/auth/session'
+import { BudgetsPage } from './features/budgets/BudgetsPage'
 import { DashboardPage } from './features/dashboard/DashboardPage'
 import { RecurringPage } from './features/recurring/RecurringPage'
 import { ImportPage } from './features/imports/ImportPage'
@@ -48,6 +49,7 @@ export default function App() {
       <Route element={<AppLayout user={user.data} />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/recurring" element={<RecurringPage />} />
+        <Route path="/budgets" element={<BudgetsPage />} />
         <Route path="/ledger" element={<LedgerPage />} />
         <Route path="/ledger/:id" element={<LedgerAccountPage />} />
         <Route path="/months" element={<MonthsPage />} />

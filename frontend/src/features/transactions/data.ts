@@ -56,7 +56,7 @@ export function useTransactions(params: URLSearchParams) {
 
 /** Everything that adds up or lists what a transaction is filed under. */
 export function reload(client: QueryClient) {
-  for (const key of ['merchants', 'imports', 'recurring', 'dashboard', 'ledger', 'months']) client.invalidateQueries({ queryKey: [key] })
+  for (const key of ['merchants', 'imports', 'recurring', 'dashboard', 'budgets', 'ledger', 'months']) client.invalidateQueries({ queryKey: [key] })
   return client.invalidateQueries({ queryKey: ['transactions'] })
 }
 

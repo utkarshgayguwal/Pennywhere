@@ -8,16 +8,16 @@ const groups: { group: Choice['group']; label: string }[] = [
 ]
 
 /** Every category inside a <select>, grouped by what it means for the books. */
-export function CategoryOptions({ choices }: { choices: Choice[] }) {
+export function CategoryOptions({ choices, only = () => true }: { choices: Choice[]; only?: (choice: Choice) => boolean }) {
   const parentName = (choice: Choice) => choices.find((item) => item.id === choice.parent_id)?.name
   const fullName = (choice: Choice) => [parentName(choice), choice.name].filter(Boolean).join(' › ')
 
   return (
     <>
-      {groups.map(({ group, label: groupLabel }) => (
+      {groups.filter(({ group }) => choices.some((choice) => choice.group === group && only(choice))).map(({ group, label: groupLabel }) => (
         <optgroup key={group} label={groupLabel}>
           {choices
-            .filter((choice) => choice.group === group)
+            .filter((choice) => choice.group === group && only(choice))
             .map((choice) => ({ id: choice.id, name: fullName(choice) }))
             .sort((a, b) => a.name.localeCompare(b.name))
             .map((choice) => (
