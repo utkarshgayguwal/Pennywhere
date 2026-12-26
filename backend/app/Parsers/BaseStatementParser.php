@@ -76,12 +76,13 @@ abstract class BaseStatementParser
             $pages[$word->page][] = $word;
         }
 
+        $pages = array_map($this->lines(...), $pages);
+        $hasHeader = array_any($pages, fn (array $lines) => $this->table($lines, null)[0] !== null);
         $found = [];
-        $columns = null;
+        $columns = $hasHeader ? null : $this->columnsFromRows(array_merge(...$pages));
         $loose = [];
 
-        foreach ($pages as $pageWords) {
-            $lines = $this->lines($pageWords);
+        foreach ($pages as $lines) {
             [$columns, $body] = $this->table($lines, $columns);
 
             if ($columns !== null) {
@@ -167,6 +168,61 @@ abstract class BaseStatementParser
         }
 
         return [$previous, $lines];
+    }
+
+    /**
+     * Finds the columns from the rows, for a header that is a picture or otherwise not text. A row that shows
+     * something in every column ends with the reference, money out, money in and balance, in that order.
+     * Should a bank use another order, the balance check stops the statement from being confirmed.
+     *
+     * @param  list<Line>  $lines
+     */
+    private function columnsFromRows(array $lines): ?AmountColumns
+    {
+        $out = [];
+        $in = [];
+        $references = [];
+
+        foreach ($lines as $line) {
+            [$dates, , $rest] = $this->leadingDates($line->words);
+            $cells = array_slice($rest, -3);
+
+            if ($dates === [] || count($cells) < 3) {
+                continue;
+            }
+
+            [$first, $second, $balance] = array_map(
+                fn (Word $word) => $word->text === $this->emptyAmount() ? 'empty' : (preg_match(self::AMOUNT, $word->text) === 1 ? 'amount' : 'text'),
+                $cells,
+            );
+
+            if ($balance !== 'amount' || ! in_array([$first, $second], [['amount', 'empty'], ['empty', 'amount']], true)) {
+                continue;
+            }
+
+            $out[] = $cells[0]->centre();
+            $in[] = $cells[1]->centre();
+            $before = $rest[count($rest) - 4] ?? null;
+
+            if ($before?->text === $this->emptyAmount()) {
+                $references[] = $before;
+            }
+        }
+
+        if ($out === []) {
+            return null;
+        }
+
+        $outCentre = array_sum($out) / count($out);
+        $inCentre = array_sum($in) / count($in);
+        $reference = $references === [] ? null : [min(array_column($references, 'left')), max(array_column($references, 'right'))];
+
+        return new AmountColumns(
+            amountsLeft: max($reference[1] ?? 0.0, $outCentre - ($inCentre - $outCentre) * 0.6),
+            out: $outCentre,
+            in: $inCentre,
+            reference: $reference,
+        );
     }
 
     /**
