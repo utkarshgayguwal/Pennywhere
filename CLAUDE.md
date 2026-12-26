@@ -54,6 +54,7 @@ Check current package versions and docs before installing.
 ## Git rules
 
 - Base setup goes directly on `main`. For a new feature that needs testing, use a branch named `feature/<feature-name>`. Don't push.
+- Make small commits, each with one idea that makes sense alone: one package, one API endpoint (with its tests), one table or one screen. Never bundle several into one commit. Each commit must work and pass its tests.
 - Conventional Commits, one line only: `<type>[optional scope]: <description>`. No body unless asked.
 - Pick the type by what the change is. Don't default to `feat`:
   - `feat` new functionality only; `fix` bug fix; `docs` documentation only
