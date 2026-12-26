@@ -85,6 +85,19 @@ class SbiLayoutTest extends TestCase
         $this->assertStringNotContainsString('000123', $withdrawal->narration);
     }
 
+    public function test_a_upi_refund_has_its_number(): void
+    {
+        [, $refund] = $this->parse(
+            $this->deposit(),
+            $this->line(598.6, [[138, 154, 'DEP'], [157, 172, 'TFR']]),
+            $this->line(605.7, [[28, 68, '02/04/2026'], [82, 122, '02/04/2026'], [304, 306, '-'], [366, 369, '-'], [435, 460, '100.00'], [512, 548, '10,600.00']]),
+            $this->line(607.9, [[138, 239, 'UPI/REF/400000000001/CR']]),
+        )->rows;
+
+        $this->assertSame('400000000001', $refund->upiNumber);
+        $this->assertNull($refund->payee);
+    }
+
     public function test_text_without_rows_is_still_not_a_table(): void
     {
         $this->expectException(StatementException::class);

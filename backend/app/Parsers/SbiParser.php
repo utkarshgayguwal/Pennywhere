@@ -36,6 +36,6 @@ class SbiParser extends BaseStatementParser
 
     protected function upiNumber(string $compactNarration): ?string
     {
-        return preg_match('~UPI/(?:DR|CR)/(\d{12})(?!\d)~', $compactNarration, $match) ? $match[1] : null;
+        return preg_match('~UPI/(?:DR|CR|REF)/(\d{12})(?!\d)~', $compactNarration, $match) ? $match[1] : null;
     }
 }
