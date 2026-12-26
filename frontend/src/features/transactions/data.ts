@@ -41,7 +41,7 @@ export function useRecategorize() {
         ? api<unknown>('PATCH', `/transactions/${ids[0]}`, { category_id: categoryId, remember })
         : api<unknown>('PATCH', '/transactions', { ids, category_id: categoryId }),
     onSuccess: () => {
-      for (const key of ['merchants', 'imports', 'dashboard']) client.invalidateQueries({ queryKey: [key] })
+      for (const key of ['merchants', 'imports', 'recurring', 'dashboard']) client.invalidateQueries({ queryKey: [key] })
       return client.invalidateQueries({ queryKey: ['transactions'] })
     },
   })

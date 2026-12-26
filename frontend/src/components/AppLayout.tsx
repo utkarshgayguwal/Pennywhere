@@ -9,6 +9,7 @@ const screens = [
   { to: '/', label: 'Dashboard' },
   { to: '/imports', label: 'Import' },
   { to: '/transactions', label: 'Transactions' },
+  { to: '/recurring', label: 'Recurring' },
   { to: '/settings/accounts', label: 'Bank accounts' },
   { to: '/settings/categories', label: 'Categories' },
   { to: '/settings/merchants', label: 'Shops and people' },
