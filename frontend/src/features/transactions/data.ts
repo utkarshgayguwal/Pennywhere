@@ -34,7 +34,7 @@ export type Entry = {
   category: { id: number; name: string }
   /** Only a bank payment can turn up in a statement. */
   is_bank_payment: boolean
-  look_alikes: { id: number; date: string; narration: string }[]
+  look_alikes: { id: number; date: string; narration: string; account: string }[]
 }
 
 /** The filters live in the address bar, so a filtered list can be linked to, bookmarked and gone back to. */

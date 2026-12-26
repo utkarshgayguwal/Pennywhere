@@ -19,7 +19,7 @@ export function EntryDialog({ entry, accounts, choices, onClose }: Props) {
   const holders = choices.filter((choice) => choice.group === 'moved').sort((a, b) => a.name.localeCompare(b.name))
   const [direction, setDirection] = useState<'in' | 'out'>(entry?.direction ?? 'out')
   const [date, setDate] = useState(entry?.date ?? today())
-  const [accountId, setAccountId] = useState(entry?.account.id ?? holders.find((choice) => choice.name === 'Cash')?.id ?? holders[0]?.id)
+  const [accountId, setAccountId] = useState(entry?.account.id)
   const isOut = direction === 'out'
 
   return (
@@ -64,7 +64,8 @@ export function EntryDialog({ entry, accounts, choices, onClose }: Props) {
         <DateField label="Date" value={date} max={today()} onChange={setDate} error={fieldError(save.error, 'date')} />
         <SelectField
           label={isOut ? 'Paid from' : 'Received in'}
-          value={accountId}
+          required
+          value={accountId ?? ''}
           onChange={(event) => setAccountId(Number(event.target.value))}
           hint={
             accounts.some((account) => account.ledger_account_id === accountId)
@@ -73,6 +74,9 @@ export function EntryDialog({ entry, accounts, choices, onClose }: Props) {
           }
           error={fieldError(save.error, 'account_id')}
         >
+          <option value="" disabled>
+            Choose where the money was
+          </option>
           {holders.map((choice) => (
             <option key={choice.id} value={choice.id}>
               {choice.name}

@@ -36,6 +36,7 @@ class EntryResource extends JsonResource
                 'id' => $row->id,
                 'date' => $row->transaction_date->toDateString(),
                 'narration' => $row->narration,
+                'account' => $row->bankAccount->nickname,
             ]), []),
         ];
     }

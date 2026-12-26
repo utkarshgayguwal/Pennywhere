@@ -36,6 +36,11 @@ export function EntryRow({ entry, onEdit }: { entry: Entry; onEdit: () => void }
               <div key={row.id} className="mt-2 flex items-start justify-between gap-4">
                 <span className="min-w-0 break-words">
                   {formatDate(row.date)}, {row.narration}
+                  {row.account !== entry.account.nickname && (
+                    <span className="block text-muted">
+                      This one is from {row.account}. If it is the same, your entry changes from {entry.account.nickname} to {row.account}.
+                    </span>
+                  )}
                 </span>
                 <Button look="secondary" className="shrink-0" disabled={match.isPending} onClick={() => match.mutate({ entryId: entry.id, rowId: row.id })}>
                   Same payment

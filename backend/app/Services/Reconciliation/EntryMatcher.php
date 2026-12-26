@@ -29,6 +29,9 @@ class EntryMatcher
     /** People write a payment down on the day itself, and a bank can take a week to show it. */
     private const int MAX_DAYS = 7;
 
+    /** An entry can name the wrong account, such as cash for a UPI payment. Equal amounts elsewhere are often chance, so only a day. */
+    private const int MAX_DAYS_ELSEWHERE = 1;
+
     public function __construct(
         private readonly LedgerService $ledger,
         private readonly RecategorizeService $categories,
@@ -37,7 +40,7 @@ class EntryMatcher
     ) {}
 
     /**
-     * Bank rows that can be the same payment: same account, amount and direction, at most a week apart.
+     * Bank rows that can be the same payment: same amount and direction, at most a week apart, or a day in another account.
      *
      * @param  Collection<int, JournalEntry>  $entries  added by hand, with their lines and bank rows
      * @return array<int, Collection<int, BankTransaction>> by the id of the entry, the nearest day first
@@ -45,15 +48,13 @@ class EntryMatcher
     public function lookAlikes(Collection $entries): array
     {
         $open = $entries->filter(fn (JournalEntry $entry) => $entry->bankTransactions->isEmpty());
-        $accounts = BankAccount::whereIn('ledger_account_id', $open->pluck('own_account_id'))->pluck('id', 'ledger_account_id');
-        $open = $open->filter(fn (JournalEntry $entry) => $accounts->has($entry->own_account_id));
 
         if ($open->isEmpty()) {
             return [];
         }
 
-        $rows = BankTransaction::with('bankAccount', 'journalEntry.lines.ledgerAccount')
-            ->whereIn('bank_account_id', $accounts)
+        $rows = BankTransaction::with('bankAccount', 'merchant', 'journalEntry.lines.ledgerAccount')
+            ->whereIn('user_id', $open->pluck('user_id')->unique())
             ->whereIn('amount', $open->map(fn (JournalEntry $entry) => $entry->amount())->unique())
             ->whereBetween('transaction_date', [
                 $open->min('entry_date')->copy()->subDays(self::MAX_DAYS)->toDateString(),
@@ -67,12 +68,16 @@ class EntryMatcher
 
         $days = fn (JournalEntry $entry, BankTransaction $row) => abs($entry->entry_date->diffInDays($row->transaction_date));
 
+        $isSameAccount = fn (JournalEntry $entry, BankTransaction $row) => $row->bankAccount->ledger_account_id === $entry->own_account_id;
+
         return $open->mapWithKeys(fn (JournalEntry $entry) => [$entry->id => $rows
-            ->filter(fn (BankTransaction $row) => $row->bank_account_id === $accounts[$entry->own_account_id]
+            ->filter(fn (BankTransaction $row) => $row->user_id === $entry->user_id
                 && $row->amount === $entry->amount()
                 && $row->direction === $entry->direction()
-                && $days($entry, $row) <= self::MAX_DAYS)
-            ->sortBy(fn (BankTransaction $row) => $days($entry, $row))
+                && $days($entry, $row) <= ($isSameAccount($entry, $row) ? self::MAX_DAYS : self::MAX_DAYS_ELSEWHERE)
+                // Taking cash from a machine is not the same as spending it.
+                && $row->currentCategory()->id !== $entry->own_account_id)
+            ->sortBy(fn (BankTransaction $row) => [$isSameAccount($entry, $row) ? 0 : 1, $days($entry, $row)])
             ->values(),
         ])->all();
     }
@@ -83,7 +88,6 @@ class EntryMatcher
         $entries = JournalEntry::with('lines', 'bankTransactions')
             ->where('user_id', $import->user_id)
             ->where('source', EntrySource::Manual)
-            ->where('own_account_id', $import->bankAccount->ledger_account_id)
             ->whereDoesntHave('bankTransactions')
             ->get();
 
@@ -92,7 +96,7 @@ class EntryMatcher
             ->count();
     }
 
-    /** Makes the two one entry: with the user's words and category, and the day the bank gives. */
+    /** Makes the two one entry: with the user's words and category, and the day and account of the bank. */
     public function match(JournalEntry $entry, int $rowId): void
     {
         DB::transaction(function () use ($entry, $rowId): void {
@@ -112,8 +116,10 @@ class EntryMatcher
             $row->update(['journal_entry_id' => $entry->id]);
             $old->delete();
 
-            $entry->update(['entry_date' => $row->transaction_date]);
-            $this->openingBalances->adjust($row->bankAccount);
+            $accounts = [$entry->own_account_id, $row->bankAccount->ledger_account_id];
+            $entry->ownLine()->update(['ledger_account_id' => $row->bankAccount->ledger_account_id]);
+            $entry->update(['entry_date' => $row->transaction_date, 'own_account_id' => $row->bankAccount->ledger_account_id]);
+            BankAccount::with('ledgerAccount', 'user')->whereIn('ledger_account_id', $accounts)->get()->each($this->openingBalances->adjust(...));
             $this->record(AuditAction::EntryMatched, $entry, $dates);
         });
     }

@@ -119,9 +119,41 @@ class EntryMatchTest extends TestCase
 
         $this->assertSame([$this->row('NEAREST')->id, $this->row('LAST')->id], $this->suggested($entry));
         $this->postJson("/api/entries/{$entry}/match", ['transaction_id' => $this->row('OTHER SUM')->id])->assertConflict();
+    }
 
-        $cash = $this->add(['account_id' => $this->user->ledgerAccounts()->where('name', 'Cash')->sole()->id]);
-        $this->assertSame([], $this->suggested($cash));
+    public function test_an_entry_from_cash_can_turn_out_to_be_a_bank_payment(): void
+    {
+        $cash = $this->user->ledgerAccounts()->where('name', 'Cash')->sole()->id;
+        $entry = $this->add(['account_id' => $cash, 'date' => '2026-04-11']);
+        $tooFar = $this->add(['account_id' => $cash, 'date' => '2026-04-10']);
+        $import = $this->statement(['11/04/2026', '11/04/2026', 'ATM CASH 1', '500.00', null, '2,000.00'], self::PETROL);
+
+        // The cash taken from the machine that day is another thing than what it was spent on.
+        $this->assertSame([$this->row()->id], $this->suggested($entry));
+        $this->assertSame([], $this->suggested($tooFar));
+        $this->getJson("/api/imports/{$import}")->assertJsonPath('data.look_alikes', 1);
+
+        $this->deleteJson("/api/entries/{$tooFar}")->assertNoContent();
+        $this->postJson("/api/entries/{$entry}/match", ['transaction_id' => $this->row()->id])->assertOk();
+
+        $this->assertBooks('500.00', '0.00');
+        // Only the withdrawal is left in cash.
+        $this->assertSame('500.00', (string) collect(app(GeneralLedger::class)->trialBalance($this->user, '2026-12-31')['accounts'])->firstWhere('id', $cash)['debit']);
+        $this->deleteJson("/api/entries/{$entry}/match")->assertOk();
+        $this->assertBooks('1000.00', '-500.00');
+    }
+
+    public function test_rows_of_another_user_are_never_suggested(): void
+    {
+        $other = $this->registeredUser();
+        $theirs = $this->import($this->sbiAccount($other), [self::PETROL]);
+        $this->postJson("/api/imports/{$theirs->id}/confirm")->assertOk();
+        $row = $theirs->transactions()->sole()->id;
+
+        $this->actingAs($this->user);
+        $entry = $this->add(['date' => '2026-04-12']);
+        $this->assertSame([], $this->suggested($entry));
+        $this->postJson("/api/entries/{$entry}/match", ['transaction_id' => $row])->assertConflict();
     }
 
     public function test_the_month_check_names_an_entry_the_bank_does_not_show(): void
