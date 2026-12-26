@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Admin\UserSummaryResource;
+use App\Services\Admin\AppHealth;
 use App\Services\Admin\UserDirectory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,6 +14,11 @@ use Illuminate\Http\Request;
  */
 class AdminController extends Controller
 {
+    public function health(AppHealth $health): JsonResponse
+    {
+        return $this->success($health->summary());
+    }
+
     public function users(Request $request, UserDirectory $directory): JsonResponse
     {
         $search = $request->validate(['search' => ['nullable', 'string', 'max:100']])['search'] ?? null;

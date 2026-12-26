@@ -31,6 +31,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('dashboard/widgets/{type}', [DashboardController::class, 'widget']);
 
     Route::middleware('can:use-admin-screen')->prefix('admin')->group(function () {
+        Route::get('health', [AdminController::class, 'health']);
         Route::get('users', [AdminController::class, 'users']);
     });
 

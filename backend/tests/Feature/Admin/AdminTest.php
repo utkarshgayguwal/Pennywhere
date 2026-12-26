@@ -4,6 +4,8 @@ namespace Tests\Feature\Admin;
 
 use App\Enums\Role;
 use App\Enums\UserStatus;
+use App\Models\ImportFailure;
+use App\Models\StatementImport;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\ImportsStatements;
@@ -30,6 +32,7 @@ class AdminTest extends TestCase
         return $user;
     }
 
+    #[TestWith(['health'])]
     #[TestWith(['users'])]
     public function test_only_active_admins_get_in(string $page): void
     {
@@ -77,5 +80,26 @@ class AdminTest extends TestCase
 
         $this->getJson('/api/admin/users?'.http_build_query(['search' => $user->email]))->assertJsonPath('data.*.id', [$user->id]);
         $this->getJson('/api/admin/users?search=%25')->assertJsonCount(0, 'data');
+    }
+
+    public function test_health_counts_over_all_users(): void
+    {
+        $this->travelTo('2026-04-01 12:00:00');
+        $user = $this->activeUser();
+        $this->travelTo('2026-06-15 12:00:00');
+        $this->import($this->sbiAccount($this->registeredUser()), $this->aprilRows());
+        $stuck = $this->import($this->sbiAccount($user), $this->aprilRows());
+        StatementImport::whereKey($stuck->id)->update(['status' => 'processing', 'updated_at' => now()->subMinutes(6)]);
+        $this->upload($this->sbiAccount($user), "%PDF-1.4\nbroken")->assertUnprocessable();
+
+        $this->actingAs($this->admin())->getJson('/api/admin/health')->assertOk()->assertJsonPath('data', [
+            'recent_days' => 30,
+            'users' => ['total' => 3, 'new' => 2, 'signed_in' => 0],
+            'imports' => ['confirmed' => 1, 'waiting_for_review' => 1, 'stuck' => 1, 'failed' => 1],
+            'banks' => [['name' => 'State Bank of India', 'confirmed' => 0, 'failed' => 1]],
+            'failures' => ImportFailure::latest('id')->get()->map(fn (ImportFailure $failure) => [
+                'id' => $failure->id, 'bank' => 'State Bank of India', 'reason' => $failure->reason, 'failed_at' => $failure->created_at->toJSON(),
+            ])->all(),
+        ]);
     }
 }
