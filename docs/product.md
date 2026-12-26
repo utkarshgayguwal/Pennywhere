@@ -75,6 +75,7 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 | Import | Upload, preview, balance check, duplicates skipped, layout for a new bank |
 | Transactions | Bank rows and entries added by hand together. Search, filter, add an entry, change category, mark a transfer between own accounts, split, tag, apply to the same merchant |
 | Recurring | One fixed monthly total, a list by type, a calendar of what is due, price rises flagged |
+| Budgets | A limit for a category, each month or each year: what is used, what is left, and how much a day until the end of the month |
 | Month close | Does each account agree with the bank, what to check first, close and reopen, later changes |
 | Reconcile | Bank lines on the left, your records on the right, difference on top |
 | Reports | Category trends, money flow, budget against actual, net worth, saved reports |
@@ -86,10 +87,10 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 
 ### Dashboard layout (desktop)
 
-- **Left side panel:** Dashboard, Import, Transactions, Recurring, Reconcile, Reports, Ledger, Settings. The light/dark toggle sits in its **bottom-left corner**. It remembers each user's choice and follows the computer's setting on first open.
+- **Left side panel:** Dashboard, Import, Transactions, Recurring, Budgets, Reconcile, Reports, Ledger, Settings. The light/dark toggle sits in its **bottom-left corner**. It remembers each user's choice and follows the computer's setting on first open.
 - **Top bar:** Month | Quarter | 6 months | Year | Custom, with arrows to go earlier or later. “Edit layout” moves, resizes, adds and removes blocks.
 
-The starter dashboard has nine blocks. Each can be moved, resized or removed.
+The starter dashboard has ten blocks. Each can be moved, resized or removed.
 
 | Block | Shows |
 | --- | --- |
@@ -101,6 +102,7 @@ The starter dashboard has nine blocks. Each can be moved, resized or removed.
 | Spending by category | Ring chart of the five largest, beside a list of all; click one for its sub-categories |
 | Fixed monthly outflow | SIPs, EMIs, recharges, subscriptions, and what is due next |
 | Needs review | Uncategorized total and suggested matches |
+| Budgets | The five limits closest to being used up |
 | Money story | What changed, in a few plain sentences |
 
 Later you can keep several dashboards, such as “My month” and “Accountant”, and each remembers its own blocks and date range. Most new blocks need no new screen: pick a measure, a grouping, filters and a chart type.

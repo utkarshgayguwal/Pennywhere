@@ -62,6 +62,10 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | Transfers the app can't pair | The user picks the other account in the category list; that bank's row may come later | NEFT and IMPS share no number in both statements, and guessing by amount alone could hide real spending |
 | Where entries added by hand are shown | In the transaction list, among the bank's rows | A total on the dashboard opens this list, so both must hold the same payments |
 | Entry that looks like a bank row | Always ask, never join by itself | Two payments of ₹50 in one week are common, and joining the wrong ones would hide spending |
+| Changing or removing a budget | Counts from the month on screen; earlier months keep their limit | Raising a limit today must not make last month look better than it was |
+| A budget on a category | Includes its sub-categories, which may have limits of their own | “Food” should cover groceries too; the overall total counts such money once |
+| Yearly budgets | From 1 January, and left out of the monthly total | A yearly limit such as insurance has no fair share in one month |
+| Money left in a budget at the end of a month | Not carried over | Simplest to follow; can be added later |
 
 ## Dropped or replaced
 
