@@ -81,6 +81,12 @@ class User extends Authenticatable
         return $this->hasMany(RecurringItem::class);
     }
 
+    /** @return HasMany<Tag, $this> */
+    public function tags(): HasMany
+    {
+        return $this->hasMany(Tag::class);
+    }
+
     /** @return HasMany<CategorizationRule, $this> */
     public function categorizationRules(): HasMany
     {

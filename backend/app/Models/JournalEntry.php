@@ -7,6 +7,7 @@ use App\Enums\EntrySource;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -46,6 +47,18 @@ class JournalEntry extends Model
     public function bankTransactions(): HasMany
     {
         return $this->hasMany(BankTransaction::class);
+    }
+
+    /** @return BelongsToMany<Tag, $this> */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class)->orderBy('name');
+    }
+
+    /** For when another entry about the same payment goes away, or splits off from this one. */
+    public function takeTagsOf(self $other): void
+    {
+        $this->tags()->syncWithoutDetaching($other->tags()->pluck('tags.id'));
     }
 
     /** Two bank rows share a transfer, so it is no longer the user's own entry about one of them. */
