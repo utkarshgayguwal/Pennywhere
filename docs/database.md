@@ -61,7 +61,7 @@ The design has 30 app tables, plus the role tables that Spatie’s package creat
 | --- | --- | --- |
 | `tags` | Labels such as “Goa trip”, each name once per user | name |
 | `journal_entry_tag` | Which entries carry which tag. Both rows of a transfer share one entry, so also its tags | journal_entry_id, tag_id |
-| `account_valuations` | What an investment was worth on a date | ledger_account_id, valued_on, amount |
+| `account_valuations` | What an investment was worth, or a loan still was, at the end of a day; one per account and day | ledger_account_id, valued_on, amount |
 | `goals` | Savings targets | name, target_amount, target_date, ledger_account_id |
 | `alert_rules` | When to tell you something | type, conditions, channel, is_active |
 | `alerts` | Alerts already raised | alert_rule_id, message, read_at |

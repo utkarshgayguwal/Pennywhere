@@ -27,7 +27,7 @@ Each kind of code has its own folder, and inside it files are grouped by topic. 
 | MySQL | Storage |
 | React, TypeScript, Vite, Tailwind | The pages |
 | TanStack Query | Loading data and loading it again after a change |
-| Recharts | The two charts |
+| Recharts | The charts |
 | `qpdf`, `pdftotext` | Opening statements |
 | Queue worker | Reading statements in the background |
 

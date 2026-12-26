@@ -69,6 +69,8 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | Total of a list filtered by category | Counts only the part of a split payment in that category | It has to agree with the dashboard number that opens the list |
 | Splitting an entry added by hand | Not offered; add one entry for each part | The user types the amounts anyway, so a split would only be a second way to do it |
 | Tags | On the ledger entry, without a colour, and allowed in a closed month | Both rows of a transfer are one event; a name is enough to tell tags apart; a tag changes no amount |
+| Value of investments and loans | Typed by the user for a day, kept outside the ledger, and moved by the payments before and after it | No statement shows it; a profit nobody has paid out is not income, and the books stay as the bank has them |
+| A loan with only payments known | Counted as zero and shown as “Not known” | The payments alone would look like something the user owns |
 | Money left in a budget at the end of a month | Not carried over | Simplest to follow; can be added later |
 | Dropdown lists | Chrome's newer list that opens beside the field (`appearance: base-select`), styled once in `index.css` | The ordinary one covered the pointer when the list was long, so a single click picked a wrong category. Browsers without it keep their own list |
 

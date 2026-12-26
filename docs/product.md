@@ -77,9 +77,10 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 | Recurring | One fixed monthly total, a list by type, a calendar of what is due, price rises flagged |
 | Budgets | A limit for a category, each month or each year: what is used, what is left, and how much a day until the end of the month |
 | Tags | What one thing, such as a trip, cost over all categories |
+| Net worth | What you own less what you owe, today and month by month |
 | Month close | Does each account agree with the bank, what to check first, close and reopen, later changes |
 | Reconcile | Bank lines on the left, your records on the right, difference on top |
-| Reports | Category trends, money flow, budget against actual, net worth, saved reports |
+| Reports | Category trends, money flow, budget against actual, saved reports |
 | Ledger | Accountant view: trial balance on any day, and each account’s entries with a running balance, linked to the statement |
 | Settings | Accounts, categories, rules, alerts, features, periods, admin access log |
 | Admin | Users, counts, import health, access requests |
@@ -88,7 +89,7 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 
 ### Dashboard layout (desktop)
 
-- **Left side panel:** Dashboard, Import, Transactions, Recurring, Budgets, Tags, Reconcile, Reports, Ledger, Settings. The light/dark toggle sits in its **bottom-left corner**. It remembers each user's choice and follows the computer's setting on first open.
+- **Left side panel:** Dashboard, Import, Transactions, Recurring, Budgets, Tags, Net worth, Reconcile, Reports, Ledger, Settings. The light/dark toggle sits in its **bottom-left corner**. It remembers each user's choice and follows the computer's setting on first open.
 - **Top bar:** Month | Quarter | 6 months | Year | Custom, with arrows to go earlier or later. “Edit layout” moves, resizes, adds and removes blocks.
 
 The starter dashboard has ten blocks. Each can be moved, resized or removed.

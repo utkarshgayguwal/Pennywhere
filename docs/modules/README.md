@@ -14,6 +14,7 @@ Statement PDF ──> Import ──> you check it ──> Ledger ──┬──
                     ▲                           ▲      ├──> Budgets
       Categories, shops and rules        Transactions  ├──> Recurring payments
       (suggest a category)               (correct it)  ├──> Tags
+                                                       ├──> Net worth
                                                        └──> Month close
 ```
 
@@ -40,6 +41,7 @@ One example, all the way through: you pay ₹250 at a café from your SBI accoun
 | [Recurring payments](recurring.md) | What leaves every month regardless? |
 | [Budgets](budgets.md) | How much may I still spend? |
 | [Tags](tags.md) | What did the whole trip cost? |
+| [Net worth](net-worth.md) | What do I own, less what I owe? |
 | [Month close](month-close.md) | Do my books agree with the bank? |
 | [Admin](admin.md) | Is the app healthy? |
 | [How it is built](how-it-is-built.md) | What happens in the code between a click and the answer? |
