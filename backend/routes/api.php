@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\RecurringController;
 use App\Http\Controllers\Api\RuleController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\SplitController;
+use App\Http\Controllers\Api\TagController;
 use App\Http\Controllers\Api\TransactionController;
 use App\Http\Controllers\Api\TransferController;
 use App\Http\Middleware\EnsureUserIsActive;
@@ -83,6 +84,13 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::post('recurring/refresh', [RecurringController::class, 'refresh']);
     Route::patch('recurring/{item}', [RecurringController::class, 'update'])->can('manage', 'item');
 
+    Route::get('tags', [TagController::class, 'index']);
+    Route::post('transactions/tags', [TagController::class, 'addToMany']);
+    Route::middleware('can:manage,tag')->group(function () {
+        Route::patch('tags/{tag}', [TagController::class, 'update']);
+        Route::delete('tags/{tag}', [TagController::class, 'destroy']);
+    });
+
     Route::get('budgets', [BudgetController::class, 'index']);
     Route::middleware('can:manage,category')->group(function () {
         Route::put('budgets/{category}', [BudgetController::class, 'update']);
@@ -104,6 +112,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::patch('transactions/{transaction}', [TransactionController::class, 'update'])->can('manage', 'transaction');
 
     Route::middleware('can:manage,transaction')->group(function () {
+        Route::put('transactions/{transaction}/tags', [TagController::class, 'setOnTransaction']);
         Route::put('transactions/{transaction}/split', [SplitController::class, 'update']);
         Route::post('transactions/{transaction}/transfer', [TransferController::class, 'store']);
         Route::delete('transactions/{transaction}/transfer', [TransferController::class, 'destroy']);
@@ -113,6 +122,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::middleware('can:manage,entry')->group(function () {
         Route::patch('entries/{entry}', [EntryController::class, 'update']);
         Route::delete('entries/{entry}', [EntryController::class, 'destroy']);
+        Route::put('entries/{entry}/tags', [TagController::class, 'setOnEntry']);
         Route::post('entries/{entry}/match', [EntryMatchController::class, 'store']);
         Route::delete('entries/{entry}/match', [EntryMatchController::class, 'destroy']);
     });

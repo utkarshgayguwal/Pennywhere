@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\DB;
  */
 class TransactionService
 {
-    public const array RELATIONS = ['bankAccount', 'merchant', 'recurringItem', 'journalEntry.lines.ledgerAccount', 'journalEntry.bankTransactions'];
+    public const array RELATIONS = ['bankAccount', 'merchant', 'recurringItem', 'journalEntry.lines.ledgerAccount', 'journalEntry.bankTransactions', 'journalEntry.tags'];
 
     public function __construct(private readonly EntryMatcher $matcher) {}
 

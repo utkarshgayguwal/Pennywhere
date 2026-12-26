@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\DB;
  */
 class ManualEntryService
 {
-    public const array RELATIONS = ['ownAccount', 'lines.ledgerAccount', 'bankTransactions'];
+    public const array RELATIONS = ['ownAccount', 'lines.ledgerAccount', 'bankTransactions', 'tags'];
 
     public function __construct(
         private readonly LedgerService $ledger,

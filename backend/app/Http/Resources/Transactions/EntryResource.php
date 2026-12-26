@@ -30,6 +30,7 @@ class EntryResource extends JsonResource
             // A ledger account, because cash and cards are no bank accounts.
             'account' => ['id' => $this->ownAccount->id, 'nickname' => $this->ownAccount->name],
             'category' => ['id' => $category->id, 'name' => $category->name],
+            'tags' => $this->tags->map->only('id', 'name'),
             // Set for a bank payment, which should turn up in a statement some day.
             'is_bank_payment' => $this->ownAccount->subtype === AccountSubtype::Bank,
             'look_alikes' => $this->whenLoaded('lookAlikes', fn () => $this->lookAlikes->take(3)->map(fn (BankTransaction $row) => [

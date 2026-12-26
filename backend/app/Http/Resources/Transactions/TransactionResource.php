@@ -35,6 +35,7 @@ class TransactionResource extends JsonResource
                 'category' => ['id' => $part->ledgerAccount->id, 'name' => $part->ledgerAccount->name],
                 'amount' => $part->amount(),
             ]) : [],
+            'tags' => $this->journalEntry->tags->map->only('id', 'name'),
             'is_transfer' => $category->subtype === AccountSubtype::Bank,
             // A transfer whose row in the other account's statement is still missing has only one.
             'is_matched' => $this->journalEntry->bankTransactions->count() > 1,
