@@ -2,6 +2,11 @@
 
 namespace App\Enums;
 
+use App\Widgets\EarnedWidget;
+use App\Widgets\InvestedWidget;
+use App\Widgets\SpentWidget;
+use App\Widgets\Widget;
+
 /** The kinds of dashboard block. */
 enum WidgetType: string
 {
@@ -11,6 +16,16 @@ enum WidgetType: string
     case Months = 'months';
     case Categories = 'categories';
     case NeedsReview = 'needs_review';
+
+    /** @return class-string<Widget> */
+    public function widget(): string
+    {
+        return match ($this) {
+            self::Spent => SpentWidget::class,
+            self::Earned => EarnedWidget::class,
+            self::Invested => InvestedWidget::class,
+        };
+    }
 
     /** The size it has on a new dashboard. The starter dashboard holds every kind, in this order. */
     public function startingSize(): WidgetSize
