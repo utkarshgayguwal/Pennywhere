@@ -41,6 +41,7 @@ Type a new value now and then, such as once a month from your fund's app. Older 
 - **Something else you own**, such as gold or a house: add a category for it under Investments, then give it a value.
 - **Sold it or paid it off without a payment in the app?** Enter ₹0.
 - A value changes no spending, budget or ledger entry, so closed months allow it. It can change the net worth shown for past months.
+- [Goals](goals.md) use the same amounts, so a new value changes them too.
 - The chart goes back 24 months at most.
 - Merging two investment categories adds their values together. A category with a value can be archived, but not deleted.
 

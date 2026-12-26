@@ -80,6 +80,7 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | All-user totals | At least 10 people in each amount, sums only of the amounts shown, and only ended months | A total with hidden amounts in it, or a running month looked at twice, would give a single person's spending away |
 | Where the user answers | A “Privacy” screen in the menu, with the number of open requests | There is no single Settings screen, and a request must not be missed |
 | Money left in a budget at the end of a month | Not carried over | Simplest to follow; can be added later |
+| Savings goals (27 December 2026) | A goal counts everything in its account, or only the amounts set aside for it. Only one goal for each account can count everything | Several goals can share an account without counting the same money twice, and a fund used for one goal needs no typing |
 | Dropdown lists | Chrome's newer list that opens beside the field (`appearance: base-select`), styled once in `index.css` | The ordinary one covered the pointer when the list was long, so a single click picked a wrong category. Browsers without it keep their own list |
 
 ## Dropped or replaced

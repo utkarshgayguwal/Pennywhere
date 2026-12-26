@@ -80,6 +80,7 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 | Net worth | What you own less what you owe, today and month by month |
 | Month close | Does each account agree with the bank, what to check first, close and reopen, later changes |
 | Reconcile | Bank lines on the left, your records on the right, difference on top |
+| Goals | What you save for: how much you have, how much to save each month, and whether you are on track |
 | Reports | Money flow, categories month by month, saved reports and lists, CSV files. Budget against actual is on the Budgets screen |
 | Ledger | Accountant view: trial balance on any day, and each account’s entries with a running balance, linked to the statement |
 | Settings | Accounts, categories, rules, alerts, features, periods |
@@ -90,7 +91,7 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 
 ### Dashboard layout (desktop)
 
-- **Left side panel:** Dashboard, Import, Transactions, Recurring, Budgets, Tags, Net worth, Reconcile, Reports, Ledger, Settings. The light/dark toggle sits in its **bottom-left corner**. It remembers each user's choice and follows the computer's setting on first open.
+- **Left side panel:** Dashboard, Import, Transactions, Recurring, Budgets, Goals, Tags, Net worth, Reconcile, Reports, Ledger, Settings. The light/dark toggle sits in its **bottom-left corner**. It remembers each user's choice and follows the computer's setting on first open.
 - **Top bar:** Month | Quarter | 6 months | Year | Custom, with arrows to go earlier or later. “Edit layout” moves, resizes, adds and removes blocks.
 
 The starter dashboard has ten blocks. Each can be moved, resized or removed.

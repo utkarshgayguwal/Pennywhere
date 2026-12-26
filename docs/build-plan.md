@@ -1,6 +1,6 @@
 # Build plan
 
-**Status on 27 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, and so are grouped matches, so its step 1 is complete. From its step 2, budgets, splits, tags and net worth are built, so it is complete. Its step 3, reports, and step 5, admin access, are built too, so stage 2 is complete. Stage 3 comes next. Update this file as steps are completed.
+**Status on 27 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, and so are grouped matches, so its step 1 is complete. From its step 2, budgets, splits, tags and net worth are built, so it is complete. Its step 3, reports, and step 5, admin access, are built too, so stage 2 is complete. From stage 3, savings goals are built. The loan planner and the forecast come next. Update this file as steps are completed.
 
 ## To-do list
 
@@ -36,7 +36,9 @@ Everything that is done and everything that is left, in the order to build it. T
 
 **Stage 3**
 
-- [ ] Goals, loan planner and forecast
+- [x] Savings goals
+- [ ] Loan planner
+- [ ] Forecast
 - [ ] Alerts and question templates
 - [ ] Family sharing, more currencies and GST tagging
 
@@ -94,6 +96,9 @@ Build in this order. Stage 1 is the first version for daily use.
 ## Stage 3: plan ahead
 
 1. Goals, loan planner and forecast.
+   - **Done.** Goals: what you save for, how far you are and whether you are on track.
+   - Loan planner.
+   - Forecast.
 2. Alerts and question templates.
 3. Family sharing, more currencies and GST tagging.
 
