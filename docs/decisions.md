@@ -28,7 +28,7 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | Questions in plain words | Fixed templates, no AI | An AI key is extra work and shares private data |
 | Light/dark mode | Toggle at the bottom-left corner of the side panel | Utkarsh's request |
 | Sign-in | Sanctum cookies, not API tokens | JavaScript can't read the cookie, so injected code can't steal the login |
-| Sign-up | Open to anyone as `user`; first admin made by a terminal command | Nobody can become an admin through the website |
+| Sign-up | Open to anyone as `user`; first admin made by a terminal command, and keeps the `user` role for their own books | Nobody can become an admin through the website |
 | Frontend language | TypeScript | Helps stop money strings being used as numbers |
 | PDF reading | `qpdf` to unlock, `pdftotext` to extract | The password can stay out of the process list |
 | SBI dates | Save both; use Value Date for now | To be checked on real statements |

@@ -1,6 +1,6 @@
 # Database design
 
-MySQL. This is the agreed design; no migrations exist yet.
+MySQL. This is the agreed design. Tables are added stage by stage; `backend/database/migrations` shows which exist.
 
 The design has 30 app tables, plus the role tables that Spatie’s package creates. Every money column is DECIMAL(15,2). Every table that holds a user’s data carries `user_id`, so one person’s records can’t mix with another’s.
 
@@ -87,4 +87,7 @@ Splitting a transaction needs no extra table: one bank line simply gets several 
 - `transaction_date` is the date the app uses. `post_date` is filled only when the bank prints a second date. For SBI, `transaction_date` is the Value Date and `post_date` is the Post Date.
 - Add the tables stage by stage (see `docs/build-plan.md`), not all 30 at once. Ledger tables belong to stage 1, because importing posts entries.
 - Encrypted columns can't be searched. That is why `upi_ids` has `lookup_hash` and `bank_accounts` has `last_four`.
+- The app finds the accounts it depends on by `code`, listed in `Enums/SystemAccount.php`: Bank accounts, Opening balances, Uncategorized and Uncategorized income. Users can rename them but not archive or delete them.
+- Money in with no category goes to “Uncategorized income”, so it doesn't reduce the spending total.
+- Categories nest two levels deep, such as Food > Groceries.
 - Lists that users can change live in tables. Only fixed lists, such as account type, are PHP enums.
