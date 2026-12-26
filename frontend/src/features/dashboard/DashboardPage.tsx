@@ -1,33 +1,27 @@
-import { lazy, Suspense, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { Button } from '../../components/Button'
 import { ErrorMessage } from '../../components/Message'
 import { periodAround, today, type DateRange, type Period } from '../../lib/period'
 import { NeedsReviewWidget } from '../../widgets/NeedsReviewWidget'
 import { TotalWidget } from '../../widgets/TotalWidget'
+import { widgetTitles, widgetWidths } from '../../widgets/titles'
 import { useImports } from '../imports/data'
-import { useDashboard, useSaveDashboard, type WidgetSize, type WidgetType } from './data'
+import { useDashboard, useSaveDashboard, type WidgetType } from './data'
+import { LayoutEditor } from './LayoutEditor'
 import { PeriodBar, type Range } from './PeriodBar'
 
 // Only the blocks with a chart need the chart library, so it loads with them.
 const MonthsWidget = lazy(() => import('../../widgets/MonthsWidget').then((file) => ({ default: file.MonthsWidget })))
 const CategoriesWidget = lazy(() => import('../../widgets/CategoriesWidget').then((file) => ({ default: file.CategoriesWidget })))
 
-export const widgetTitles: Record<WidgetType, string> = {
-  spent: 'Spent',
-  earned: 'Earned',
-  invested: 'Invested',
-  months: 'Income and spending by month',
-  categories: 'Spending by category',
-  needs_review: 'Needs review',
-}
-
-const widths: Record<WidgetSize, string> = { small: 'col-span-2', medium: 'col-span-3', large: 'col-span-6' }
 const isRange = (text: string | null): text is Range => ['month', 'quarter', 'half_year', 'year', 'custom'].includes(text ?? '')
 
 export function DashboardPage() {
   const dashboard = useDashboard()
   const save = useSaveDashboard()
   const imports = useImports(1)
+  const [isEditing, setIsEditing] = useState(false)
   const [params, setParams] = useSearchParams()
 
   if (dashboard.isPending) return <p className="text-muted">Loading…</p>
@@ -48,11 +42,24 @@ export function DashboardPage() {
     save.mutate({ date_range: next as DateRange })
   }
 
+  if (isEditing)
+    return (
+      <>
+        <h1 className="text-2xl font-semibold">Edit dashboard layout</h1>
+        <LayoutEditor widgets={dashboard.data.widgets} onClose={() => setIsEditing(false)} />
+      </>
+    )
+
   const isEmpty = imports.isSuccess && !imports.data.items.some((item) => item.status === 'confirmed')
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Dashboard</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-2xl font-semibold">Dashboard</h1>
+        <Button look="secondary" onClick={() => setIsEditing(true)}>
+          Edit layout
+        </Button>
+      </div>
       <div className="mt-6">
         <PeriodBar range={range} period={period} onRange={changeRange} onPeriod={(next) => show(range, next)} />
       </div>
@@ -66,9 +73,10 @@ export function DashboardPage() {
           and add it to your ledger.
         </p>
       )}
+      {dashboard.data.widgets.length === 0 && <p className="mt-6">Your dashboard has no blocks. Choose “Edit layout” to add some.</p>}
       <div className="mt-6 grid grid-cols-6 gap-4">
         {dashboard.data.widgets.map((widget) => (
-          <div key={widget.type} className={widths[widget.size]}>
+          <div key={widget.type} className={widgetWidths[widget.size]}>
             <Suspense fallback={<p className="text-muted">Loading…</p>}>{content(widget.type, period, (month) => show('month', month))}</Suspense>
           </div>
         ))}
