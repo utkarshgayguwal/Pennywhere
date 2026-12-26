@@ -60,13 +60,15 @@ class StatementPdf
     /**
      * An Airtel Payments Bank statement. Each row is [date, particulars, transaction id, debit, credit, balance].
      * The table header is only on the first page, and a footer sits close under the last row of each page.
+     * With $cutLastRow, the end of each page's last description is under the "footer" or on the next "page".
      *
      * @param  list<array{string, string, string, ?string, ?string, string}>  $rows
      */
-    public static function airtel(array $rows, string $account = '9000000001', int $rowsPerPage = 20, bool $idFirst = false): string
+    public static function airtel(array $rows, string $account = '9000000001', int $rowsPerPage = 20, bool $idFirst = false, ?string $cutLastRow = null): string
     {
         $pdf = new self;
         [$detailsLeft, $idLeft] = $idFirst ? [190, 80] : [80, 300];
+        $carried = [];
 
         foreach (array_chunk($rows, $rowsPerPage) as $index => $chunk) {
             $pdf->text(20, 40, 'Airtel Payments Bank');
@@ -84,19 +86,39 @@ class StatementPdf
                 $y += self::LINE_HEIGHT + self::ROW_GAP;
             }
 
-            foreach ($chunk as [$date, $particulars, $id, $debit, $credit, $balance]) {
+            foreach ($carried as $number => $line) {
+                $pdf->text($detailsLeft, $y - 30 + $number * self::LINE_HEIGHT, $line);
+            }
+
+            $carried = [];
+
+            foreach ($chunk as $position => [$date, $particulars, $id, $debit, $credit, $balance]) {
                 $pdf->text(20, $y, $date);
                 $pdf->text($idLeft, $y, $id);
                 $pdf->rightText(455, $y, $debit ?? '-');
                 $pdf->rightText(515, $y, $credit ?? '-');
                 $pdf->rightText(580, $y, $balance);
-                $lines = self::wrap($particulars, 48);
+                $lines = str_split($particulars, 26);
+
+                if ($cutLastRow !== null && $position === count($chunk) - 1) {
+                    $carried = array_splice($lines, 1);
+                }
 
                 foreach ($lines as $number => $line) {
                     $pdf->text($detailsLeft, $y + $number * self::LINE_HEIGHT, $line);
                 }
 
                 $y += count($lines) * self::LINE_HEIGHT + self::ROW_GAP;
+            }
+
+            if ($cutLastRow === 'footer') {
+                foreach ($carried as $number => $line) {
+                    $pdf->text(20, $y - self::ROW_GAP + $number * self::LINE_HEIGHT, 'Footer');
+                    $pdf->text($detailsLeft, $y - self::ROW_GAP + $number * self::LINE_HEIGHT, $line);
+                }
+
+                $y += count($carried) * self::LINE_HEIGHT;
+                $carried = [];
             }
 
             $pdf->text(20, $y - self::ROW_GAP, 'This is a computer generated statement and needs no signature.');

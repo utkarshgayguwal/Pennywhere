@@ -21,6 +21,9 @@ abstract class BaseStatementParser
     /** Lines further apart than this many line heights do not belong together. */
     private const float MAX_LINE_GAP = 1.8;
 
+    /** How many stray lines to consider when a description is missing its end. */
+    private const int MAX_LOOSE_LINES = 10;
+
     /** Header text of the money out, money in and balance columns, which share one line. */
     abstract protected function amountHeaders(): AmountHeaders;
 
@@ -43,6 +46,21 @@ abstract class BaseStatementParser
         return false;
     }
 
+    /** Whether the bank cuts descriptions after a fixed number of characters, even inside a word. */
+    protected function cutsWords(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Whether a description, without its spaces, has its end. When the last row of a page does not,
+     * the rest is looked for around the footer and at the top of the next page.
+     */
+    protected function isComplete(string $compactNarration): bool
+    {
+        return true;
+    }
+
     /** @param list<Word> $words */
     public function parse(array $words): ParsedStatement
     {
@@ -54,13 +72,17 @@ abstract class BaseStatementParser
 
         $found = [];
         $columns = null;
+        $loose = [];
 
         foreach ($pages as $pageWords) {
             $lines = $this->lines($pageWords);
             [$columns, $body] = $this->table($lines, $columns);
 
             if ($columns !== null) {
-                array_push($found, ...$this->pageRows($body, $columns));
+                $rows = $this->pageRows($body, $columns);
+                $loose[] = [array_key_last($found), $this->linesOutsideRows($body, $rows)];
+                array_push($found, ...$rows);
+                $loose[] = [array_key_last($found), $this->linesOutsideRows($body, $rows, below: true)];
             }
         }
 
@@ -78,7 +100,14 @@ abstract class BaseStatementParser
             $found,
         ));
 
-        $rows = array_map(fn (array $row) => $this->row($row, $detailsRight), $found);
+        $longest = max(array_map(
+            fn (array $row) => max([0, ...array_map(fn (Line $line) => mb_strlen($line->text()), $row['details'])]),
+            $found,
+        ));
+        $join = fn (array $lines) => $this->cutsWords() ? $this->joinCut($lines, $longest) : $this->join($lines, $detailsRight);
+
+        $found = $this->completeRows($found, $loose, $join);
+        $rows = array_map(fn (array $row) => $this->row($row, $join($row['details'])), $found);
 
         return new ParsedStatement($this->newestFirst() ? array_reverse($rows) : $rows, $this->accountNumber($words));
     }
@@ -284,9 +313,8 @@ abstract class BaseStatementParser
     }
 
     /** @param array<string, mixed> $row */
-    private function row(array $row, float $detailsRight): StatementRow
+    private function row(array $row, string $narration): StatementRow
     {
-        $narration = $this->join($row['details'], $detailsRight);
         $out = $this->amount($row['out']);
         $in = $this->amount($row['in']);
 
@@ -361,6 +389,107 @@ abstract class BaseStatementParser
         }
 
         return $text;
+    }
+
+    /**
+     * Joins lines that were cut after a fixed number of characters. A shorter line lost a space at its
+     * end, and an indented one starts with a space. Any other cut is in the middle of a word.
+     *
+     * @param  list<Line>  $lines
+     */
+    private function joinCut(array $lines, int $length): string
+    {
+        $text = '';
+        $left = min([INF, ...array_map(fn (Line $line) => $line->left(), $lines)]);
+
+        foreach ($lines as $index => $line) {
+            $previous = $lines[$index - 1] ?? null;
+            $isIndented = $line->left() - $left > $line->characterWidth() * 0.3;
+            $hasSpace = $previous !== null && (mb_strlen($previous->text()) < $length || $isIndented);
+            $text .= ($hasSpace ? ' ' : '').$line->text();
+        }
+
+        return $text;
+    }
+
+    /**
+     * The lines of a page above its first row, or below its last one, that no row has claimed.
+     *
+     * @param  list<Line>  $lines
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<Line>
+     */
+    private function linesOutsideRows(array $lines, array $rows, bool $below = false): array
+    {
+        if ($rows === []) {
+            return $below ? [] : $lines;
+        }
+
+        $edge = $below ? $rows[array_key_last($rows)]['line']->top() : $rows[0]['line']->top();
+        $claimed = array_merge(...array_column($rows, 'details'));
+
+        return array_values(array_filter($lines, fn (Line $line) => ($below ? $line->top() > $edge : $line->top() < $edge)
+            && ! in_array($line, $claimed, true)));
+    }
+
+    /**
+     * Finds the missing end of a description that a page break or a footer cut off. Only a combination
+     * of lines that completes it is used, so footer text can never slip in.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @param  list<array{?int, list<Line>}>  $loose  each with the number of the row before it
+     * @param  callable(list<Line>): string  $join
+     * @return list<array<string, mixed>>
+     */
+    private function completeRows(array $rows, array $loose, callable $join): array
+    {
+        $lefts = array_map(fn (Line $line) => $line->left(), array_merge(...array_column($rows, 'details')));
+
+        if ($lefts === []) {
+            return $rows;
+        }
+
+        $left = min($lefts);
+
+        foreach ($rows as $index => $row) {
+            if ($this->isComplete(str_replace(' ', '', $join($row['details'])))) {
+                continue;
+            }
+
+            $candidates = [];
+
+            foreach ($loose as [$rowBefore, $lines]) {
+                if ($rowBefore === $index) {
+                    array_push($candidates, ...array_filter(array_map(
+                        fn (Line $line) => $this->detailsPart($line, $left, $row['columns']),
+                        $lines,
+                    )));
+                }
+            }
+
+            $candidates = array_slice($candidates, 0, self::MAX_LOOSE_LINES);
+
+            for ($choice = 1; $choice < 2 ** count($candidates); $choice++) {
+                $chosen = array_values(array_filter($candidates, fn (int $bit) => ($choice >> $bit) & 1, ARRAY_FILTER_USE_KEY));
+
+                if ($this->isComplete(str_replace(' ', '', $join([...$row['details'], ...$chosen])))) {
+                    array_push($rows[$index]['details'], ...$chosen);
+                    break;
+                }
+            }
+        }
+
+        return $rows;
+    }
+
+    /** The part of a line that sits in the description column, when footer text shares the line. */
+    private function detailsPart(Line $line, float $left, AmountColumns $columns): ?Line
+    {
+        $words = array_values(array_filter($line->words, fn (Word $word) => $word->left >= $left - 1
+            && $word->centre() < $columns->amountsLeft()
+            && ! $columns->isReference($word)));
+
+        return $words !== [] && $words[0]->left - $left < $line->height() ? new Line($words) : null;
     }
 
     /**

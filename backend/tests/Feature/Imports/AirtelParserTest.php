@@ -20,9 +20,9 @@ class AirtelParserTest extends TestCase
     ];
 
     /** @param list<array{string, string, string, ?string, ?string, string}> $rows */
-    private function parse(array $rows, int $rowsPerPage = 20, bool $idFirst = false): ParsedStatement
+    private function parse(array $rows, int $rowsPerPage = 20, bool $idFirst = false, ?string $cutLastRow = null): ParsedStatement
     {
-        $pdf = StatementPdf::airtel($rows, rowsPerPage: $rowsPerPage, idFirst: $idFirst);
+        $pdf = StatementPdf::airtel($rows, rowsPerPage: $rowsPerPage, idFirst: $idFirst, cutLastRow: $cutLastRow);
         $file = UploadedFile::fake()->createWithContent('statement.pdf', $pdf);
 
         return (new AirtelParser)->parse(app(PdfTextReader::class)->read($file->getPathname()));
@@ -42,7 +42,7 @@ class AirtelParserTest extends TestCase
         $this->assertSame('9000000001', $statement->accountNumber);
 
         foreach ($statement->rows as $index => $row) {
-            $this->assertSame(str_replace(' ', '', self::ROWS[$index][1]), str_replace(' ', '', $row->narration));
+            $this->assertSame(self::ROWS[$index][1], $row->narration);
             $this->assertSame(self::ROWS[$index][2], $row->reference);
         }
 
@@ -50,6 +50,18 @@ class AirtelParserTest extends TestCase
         $this->assertSame(['2026-04-01', null, null], [$load->date, $load->postDate, $load->upiNumber]);
         $this->assertSame([Direction::Out, '1250.50', '400000000001'], [$paid->direction, (string) $paid->amount, $paid->upiNumber]);
         $this->assertSame([Direction::In, '100000.00', '400000000002'], [$received->direction, (string) $received->amount, $received->upiNumber]);
+    }
+
+    #[TestWith(['footer'])]
+    #[TestWith(['page'])]
+    public function test_a_description_cut_off_at_the_end_of_a_page_is_completed(string $cut): void
+    {
+        // Only a UPI description has a known end, its RRN.
+        $rows = [...array_slice(self::ROWS, 1), ['04-04-2026', 'PAYMENT RECEIVED', 'TXN1000000004', null, '1.00', '1,03,750.50']];
+        $statement = $this->parse($rows, rowsPerPage: 1, cutLastRow: $cut);
+
+        $this->assertSame(array_column($rows, 1), array_column($statement->rows, 'narration'));
+        $this->assertSame([], $statement->breaks());
     }
 
     public function test_a_row_hidden_at_the_end_of_a_page_shows_up_as_a_break(): void
