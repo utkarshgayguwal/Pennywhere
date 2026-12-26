@@ -43,6 +43,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('merchants', [MerchantController::class, 'index']);
     Route::middleware('can:manage,merchant')->group(function () {
         Route::patch('merchants/{merchant}', [MerchantController::class, 'update']);
+        Route::post('merchants/{merchant}/merge', [MerchantController::class, 'merge']);
     });
 
     Route::get('imports', [ImportController::class, 'index']);

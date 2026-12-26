@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Merchants\MergeMerchantRequest;
 use App\Http\Requests\Merchants\UpdateMerchantRequest;
 use App\Http\Resources\Merchants\MerchantResource;
 use App\Models\Merchant;
@@ -27,5 +28,12 @@ class MerchantController extends Controller
     public function update(UpdateMerchantRequest $request, Merchant $merchant): JsonResponse
     {
         return $this->success(new MerchantResource($this->merchants->update($merchant, $request->validated())), 'Saved.');
+    }
+
+    public function merge(MergeMerchantRequest $request, Merchant $merchant): JsonResponse
+    {
+        $into = $request->user()->merchants()->findOrFail($request->integer('into_id'));
+
+        return $this->success(new MerchantResource($this->merchants->merge($merchant, $into)), 'Merged.');
     }
 }

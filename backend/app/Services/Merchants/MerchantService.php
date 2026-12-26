@@ -46,6 +46,24 @@ class MerchantService
         return $this->withDetails($merchant);
     }
 
+    /** Makes two entries for the same shop or person one. The one that stays keeps its name and category. */
+    public function merge(Merchant $merchant, Merchant $into): Merchant
+    {
+        DB::transaction(function () use ($merchant, $into): void {
+            $merchant->aliases()->update(['merchant_id' => $into->id]);
+            $merchant->transactions()->update(['merchant_id' => $into->id]);
+
+            if ($into->default_ledger_account_id === null) {
+                $into->update(['default_ledger_account_id' => $merchant->default_ledger_account_id]);
+            }
+
+            $merchant->delete();
+            $this->previews->refresh($into->user_id);
+        });
+
+        return $this->withDetails($into);
+    }
+
     private function withDetails(Merchant $merchant): Merchant
     {
         return $merchant->load('defaultCategory', 'aliases')->loadCount('transactions');

@@ -74,4 +74,32 @@ class MerchantTest extends TestCase
         $theirs = $this->merchant('theirs@ybl', $this->registeredUser());
         $this->patchJson("/api/merchants/{$theirs->id}", ['name' => 'Mine'])->assertNotFound();
     }
+
+    public function test_merging_moves_bank_names_payments_and_the_category(): void
+    {
+        $import = $this->import($this->sbiAccount($this->user), $this->aprilRows());
+        $cafe = $this->user->merchants()->sole();
+        $cafe->update(['default_ledger_account_id' => $this->category('Mess')->id]);
+        $into = $this->merchant('paytmqr1@ptys');
+
+        $this->postJson("/api/merchants/{$cafe->id}/merge", ['into_id' => $into->id])
+            ->assertOk()
+            ->assertJsonPath('data.id', $into->id)
+            ->assertJsonPath('data.category.name', 'Mess')
+            ->assertJsonPath('data.transactions_count', 1)
+            ->assertJsonCount(2, 'data.bank_names');
+
+        $this->assertModelMissing($cafe);
+        $this->getJson("/api/imports/{$import->id}/transactions")->assertJsonPath('data.0.merchant.name', 'paytmqr1@ptys');
+    }
+
+    public function test_merging_only_into_another_of_my_own(): void
+    {
+        $mine = $this->merchant('paytmqr1@ptys');
+        $theirs = $this->merchant('theirs@ybl', $this->registeredUser());
+
+        $this->postJson("/api/merchants/{$mine->id}/merge", ['into_id' => $mine->id])->assertUnprocessable();
+        $this->postJson("/api/merchants/{$mine->id}/merge", ['into_id' => $theirs->id])->assertUnprocessable();
+        $this->postJson("/api/merchants/{$theirs->id}/merge", ['into_id' => $mine->id])->assertNotFound();
+    }
 }
