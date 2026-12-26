@@ -52,9 +52,9 @@ final readonly class Line
         return array_all($this->words, fn (Word $word) => preg_match($pattern, $word->text) === 1);
     }
 
-    /** Whether any word sits at or beyond a position. */
+    /** Whether any word goes beyond a position. */
     public function reaches(float $position): bool
     {
-        return array_any($this->words, fn (Word $word) => $word->centre() >= $position);
+        return array_any($this->words, fn (Word $word) => $word->right > $position);
     }
 }

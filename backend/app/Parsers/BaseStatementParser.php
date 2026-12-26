@@ -194,7 +194,8 @@ abstract class BaseStatementParser
         }
 
         $detailsLeft = max(array_column($rows, 'datesRight'));
-        $isDetail = fn (Line $line) => $line->left() > $detailsLeft && ! $line->reaches($columns->amountsLeft());
+        $amountsFrom = min(array_column($rows, 'amountsFrom'));
+        $isDetail = fn (Line $line) => $line->left() > $detailsLeft && ! $line->reaches($amountsFrom);
 
         foreach ([-1, ...array_keys($rows)] as $index) {
             [$mine, $next] = $this->shareLines($rows[$index]['line'] ?? null, $blocks[$index] ?? [], $rows[$index + 1]['line'] ?? null, $isDetail);
@@ -254,7 +255,7 @@ abstract class BaseStatementParser
         return [array_slice($between, 0, $split), array_slice($between, $split)];
     }
 
-    /** @return array{line: Line, columns: AmountColumns, dates: list<string>, datesRight: float, out: ?string, in: ?string, balance: string, details: list<Line>}|null */
+    /** @return array{line: Line, columns: AmountColumns, dates: list<string>, datesRight: float, amountsFrom: float, out: ?string, in: ?string, balance: string, details: list<Line>}|null */
     private function startRow(Line $line, AmountColumns $columns): ?array
     {
         [$dates, $datesRight, $rest] = $this->leadingDates($line->words);
@@ -263,10 +264,20 @@ abstract class BaseStatementParser
             return null;
         }
 
-        $details = array_values(array_filter($rest, fn (Word $word) => $word->centre() < $columns->amountsLeft()));
+        $isAmount = fn (string $text) => preg_match(self::AMOUNT, $text) === 1;
+
+        // A description can stick out a little towards the amounts, so the first amount decides where it ends.
+        $split = array_find_key($rest, fn (Word $word) => $word->centre() >= $columns->amountsLeft()
+            && ($word->text === $this->emptyAmount() || $isAmount($word->text)));
+
+        if ($split === null) {
+            return null;
+        }
+
+        $details = array_slice($rest, 0, $split);
         $cells = $columns->read(
-            array_values(array_filter($rest, fn (Word $word) => $word->centre() >= $columns->amountsLeft())),
-            fn (string $text) => preg_match(self::AMOUNT, $text) === 1,
+            array_slice($rest, $split),
+            $isAmount,
             $this->emptyAmount(),
         );
 
@@ -279,6 +290,7 @@ abstract class BaseStatementParser
             'columns' => $columns,
             'dates' => $dates,
             'datesRight' => $datesRight,
+            'amountsFrom' => $rest[$split]->left,
             ...$cells,
             'details' => $details === [] ? [] : [new Line($details)],
         ];
@@ -468,7 +480,7 @@ abstract class BaseStatementParser
             foreach ($loose as [$rowBefore, $lines]) {
                 if ($rowBefore === $index) {
                     array_push($candidates, ...array_filter(array_map(
-                        fn (Line $line) => $this->detailsPart($line, $left, $row['columns']),
+                        fn (Line $line) => $this->detailsPart($line, $left, $row),
                         $lines,
                     )));
                 }
@@ -489,12 +501,18 @@ abstract class BaseStatementParser
         return $rows;
     }
 
-    /** The part of a line that sits in the description column, when footer text shares the line. */
-    private function detailsPart(Line $line, float $left, AmountColumns $columns): ?Line
+    /**
+     * The part of a line that belongs to the description column, when footer text shares the line or is
+     * printed over it. A footer in the same column has another text size.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    private function detailsPart(Line $line, float $left, array $row): ?Line
     {
         $words = array_values(array_filter($line->words, fn (Word $word) => $word->left >= $left - 1
-            && $word->centre() < $columns->amountsLeft()
-            && ! $columns->isReference($word)));
+            && $word->right <= $row['amountsFrom']
+            && abs(($word->bottom - $word->top) - $row['line']->height()) < 0.5
+            && ! $row['columns']->isReference($word)));
 
         return $words !== [] && $words[0]->left - $left < $line->height() ? new Line($words) : null;
     }

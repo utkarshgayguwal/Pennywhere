@@ -81,7 +81,7 @@ PAYMENT RECEIVED FOR FIRST LOAD IN CKYC FLOW
 
 Airtel cuts descriptions after every 26 characters, even inside a word, so the parser joins the pieces again. The last row of a page can continue at the top of the next one. A UPI description is known to be complete when it ends with its 12-digit RRN; for other descriptions the parser can't tell, so their text may stay cut there. Amounts are not affected.
 
-Open problem: on the real statement two UPI rows, one of them in the middle of a page, still lose everything after the first line. The cause is not known yet. `php artisan app:statement-layout <file>` saves where words sit on the page with their content hidden, so this can be fixed without anyone reading the statement.
+Two things on the real statement cut a description short, and both are handled: a last letter that sticks out towards the amount columns, and small footer text printed over the last row of a page. If a new layout causes trouble, `php artisan app:statement-layout <file>` saves where words sit on the page with their content hidden, so it can be fixed without anyone reading the statement.
 
 In the Airtel sample the running balance did not follow from the last visible row of page 1 to the first row of page 2, so a row may be hidden behind the page footer. The row-by-row balance check must catch this.
 
