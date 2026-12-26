@@ -23,6 +23,8 @@ class BankAccountResource extends JsonResource
             'last_four' => $this->last_four,
             'opening_balance' => $this->opening_balance,
             'opening_date' => $this->opening_date?->toDateString(),
+            // Once a statement is in the ledger, the opening balance comes from the bank.
+            'opening_locked' => $this->hasConfirmedImports(),
         ];
     }
 }

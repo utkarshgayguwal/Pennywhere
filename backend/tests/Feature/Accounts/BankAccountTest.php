@@ -5,10 +5,13 @@ namespace Tests\Feature\Accounts;
 use App\Models\Bank;
 use App\Models\BankAccount;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\ImportsStatements;
 use Tests\TestCase;
 
 class BankAccountTest extends TestCase
 {
+    use ImportsStatements;
+
     /** @return array<string, mixed> */
     private function details(): array
     {
@@ -73,6 +76,20 @@ class BankAccountTest extends TestCase
 
         $this->assertModelMissing($account);
         $this->assertDatabaseMissing('ledger_accounts', ['id' => $account->ledger_account_id]);
+    }
+
+    public function test_an_account_with_statements_keeps_its_opening_balance_and_cannot_be_deleted(): void
+    {
+        $account = $this->sbiAccount($this->registeredUser());
+        $import = $this->import($account, $this->aprilRows());
+        $this->postJson("/api/imports/{$import->id}/confirm")->assertOk();
+        $url = "/api/bank-accounts/{$account->id}";
+
+        $this->patchJson($url, ['nickname' => 'Main', 'opening_balance' => '10000', 'opening_date' => '2026-04-01'])
+            ->assertOk()
+            ->assertJsonPath('data.opening_locked', true);
+        $this->patchJson($url, ['opening_balance' => '1'])->assertConflict();
+        $this->deleteJson($url)->assertConflict();
     }
 
     public function test_other_users_accounts_look_like_they_do_not_exist(): void

@@ -3,6 +3,7 @@
 namespace App\Services\Accounts;
 
 use App\Enums\SystemAccount;
+use App\Exceptions\ConflictException;
 use App\Models\BankAccount;
 use App\Models\User;
 use App\Services\Ledger\OpeningBalanceService;
@@ -47,7 +48,13 @@ class BankAccountService
     public function update(BankAccount $account, array $data): BankAccount
     {
         return DB::transaction(function () use ($account, $data): BankAccount {
-            $account->update($data);
+            $account->fill($data);
+
+            if ($account->isDirty(['opening_balance', 'opening_date']) && $account->hasConfirmedImports()) {
+                throw new ConflictException('The opening balance comes from your first statement, so it can’t be changed.');
+            }
+
+            $account->save();
             $account->ledgerAccount->update(['name' => $account->nickname]);
             $this->openingBalances->sync($account);
 
@@ -58,6 +65,10 @@ class BankAccountService
     public function delete(BankAccount $account): void
     {
         DB::transaction(function () use ($account): void {
+            if ($account->imports()->exists()) {
+                throw new ConflictException('This account has statements, so it can’t be deleted.');
+            }
+
             $ledgerAccount = $account->ledgerAccount;
             $this->openingBalances->remove($account);
             $account->delete();
