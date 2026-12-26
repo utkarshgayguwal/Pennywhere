@@ -2,8 +2,10 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClie
 import { api, apiPage } from '../../lib/api'
 import type { Frequency } from '../recurring/data'
 
+/** A row of a bank statement. */
 export type Transaction = {
   id: number
+  by_hand: false
   date: string
   narration: string
   direction: 'in' | 'out'
@@ -18,9 +20,21 @@ export type Transaction = {
   merchant: { id: number; name: string; remembered_category_id: number | null } | null
 }
 
+/** A payment the user added. Its account is one of the ledger, because cash is no bank account. */
+export type Entry = {
+  id: number
+  by_hand: true
+  date: string
+  narration: string
+  direction: 'in' | 'out'
+  amount: string
+  account: { id: number; nickname: string }
+  category: { id: number; name: string }
+}
+
 /** The filters live in the address bar, so a filtered list can be linked to, bookmarked and gone back to. */
 export const filterNames = [
-  'search', 'from', 'to', 'account_id', 'category_id', 'merchant_id', 'kind', 'transfers', 'needs_review', 'direction', 'min_amount', 'max_amount', 'sort', 'page',
+  'search', 'from', 'to', 'account_id', 'category_id', 'merchant_id', 'kind', 'by_hand', 'transfers', 'needs_review', 'direction', 'min_amount', 'max_amount', 'sort', 'page',
 ] as const
 
 export type FilterName = (typeof filterNames)[number]
@@ -30,13 +44,13 @@ export function useTransactions(params: URLSearchParams) {
   const query = known.toString()
   return useQuery({
     queryKey: ['transactions', query],
-    queryFn: () => apiPage<Transaction, { money_in: string; money_out: string }>(`/transactions?${query}`),
+    queryFn: () => apiPage<Transaction | Entry, { money_in: string; money_out: string }>(`/transactions?${query}`),
     placeholderData: keepPreviousData,
   })
 }
 
 /** Everything that adds up or lists what a transaction is filed under. */
-function reload(client: QueryClient) {
+export function reload(client: QueryClient) {
   for (const key of ['merchants', 'imports', 'recurring', 'dashboard', 'ledger', 'months']) client.invalidateQueries({ queryKey: [key] })
   return client.invalidateQueries({ queryKey: ['transactions'] })
 }
@@ -51,6 +65,22 @@ export function useTransfer() {
         : api<unknown>('POST', `/transactions/${id}/transfer`, { bank_account_id: accountId }),
     onSuccess: () => reload(client),
   })
+}
+
+type EntryBody = Pick<Entry, 'direction' | 'amount' | 'date'> & { description: string; account_id: number | undefined; category_id: number }
+
+export function useSaveEntry() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, body }: { id?: number; body: EntryBody }) =>
+      id === undefined ? api<Entry>('POST', '/entries', body) : api<Entry>('PATCH', `/entries/${id}`, body),
+    onSuccess: () => reload(client),
+  })
+}
+
+export function useDeleteEntry() {
+  const client = useQueryClient()
+  return useMutation({ mutationFn: (id: number) => api<void>('DELETE', `/entries/${id}`), onSuccess: () => reload(client) })
 }
 
 type Choice = { ids: number[]; categoryId: number; remember?: boolean }

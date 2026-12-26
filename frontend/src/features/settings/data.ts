@@ -5,6 +5,8 @@ export type Bank = { id: number; name: string; can_import: boolean }
 
 export type BankAccount = {
   id: number
+  /** The same account in the ledger, next to cash and cards. */
+  ledger_account_id: number
   bank: Bank
   nickname: string
   last_four: string | null

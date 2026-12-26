@@ -11,7 +11,9 @@ import { useCategoryChoices } from '../imports/choices'
 import { RememberPrompt } from '../imports/RememberPrompt'
 import { frequencyNames } from '../recurring/data'
 import { useBankAccounts } from '../settings/data'
-import { useRecategorize, useTransactions, useTransfer, type FilterName, type Transaction } from './data'
+import { useRecategorize, useTransactions, useTransfer, type Entry, type FilterName, type Transaction } from './data'
+import { EntryDialog } from './EntryDialog'
+import { EntryRow } from './EntryRow'
 import { Filters } from './Filters'
 import { RepeatDialog } from './RepeatDialog'
 import { TransferDialog } from './TransferDialog'
@@ -26,6 +28,7 @@ export function TransactionsPage() {
   const [askingFor, setAskingFor] = useState<number | null>(null)
   const undoTransfer = useTransfer()
   const [moving, setMoving] = useState<Transaction | null>(null)
+  const [entering, setEntering] = useState<Entry | 'new' | null>(null)
   const [repeating, setRepeating] = useState<Transaction | null>(null)
 
   function filter(changes: Partial<Record<FilterName, string>>) {
@@ -41,10 +44,11 @@ export function TransactionsPage() {
   }
 
   const items = transactions.data?.items ?? []
-  const selectable = items.filter((item) => !item.is_transfer)
+  const selectable = items.filter((item) => !item.by_hand && !item.is_transfer)
   const allSelected = selectable.length > 0 && selected.length === selectable.length
   const sort = params.get('sort') ?? '-date'
-  const merchantName = params.get('merchant_id') ? items[0]?.merchant?.name : undefined
+  const first = items[0]
+  const merchantName = params.get('merchant_id') && first && !first.by_hand ? first.merchant?.name : undefined
 
   const sortButton = (field: 'date' | 'amount', label: string) => (
     <button type="button" className="font-medium hover:text-ink" onClick={() => filter({ sort: sort === `-${field}` ? field : `-${field}` })}>
@@ -57,7 +61,12 @@ export function TransactionsPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Transactions</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-2xl font-semibold">Transactions</h1>
+        <Button disabled={!choices.data || !accounts.data} onClick={() => setEntering('new')}>
+          Add entry
+        </Button>
+      </div>
       <Filters
         params={params}
         onChange={filter}
@@ -83,7 +92,7 @@ export function TransactionsPage() {
                 <Link to="/imports" className="font-medium text-accent underline underline-offset-4">
                   import a statement
                 </Link>{' '}
-                and add it to your ledger.
+                and add it to your ledger. Cash spending is in no statement, so use “Add entry” for that.
               </>
             )}
           </p>
@@ -144,61 +153,65 @@ export function TransactionsPage() {
                 </tr>
               </thead>
               <tbody>
-                {items.map((item) => (
-                  <tr key={item.id} className="border-b border-line align-top">
-                    <td className="py-3">
-                      {!item.is_transfer && (
-                        <input
-                          type="checkbox"
-                          aria-label={`Select ${item.narration}`}
-                          className="size-4 accent-accent"
-                          checked={selected.includes(item.id)}
-                          onChange={(event) => setSelected((old) => (event.target.checked ? [...old, item.id] : old.filter((id) => id !== item.id)))}
-                        />
-                      )}
-                    </td>
-                    <td className="py-3 pr-4 tabular-nums">{formatDate(item.date)}</td>
-                    <Description item={item} onRepeat={() => setRepeating(item)} />
-                    <td className="py-3 pr-4 text-right tabular-nums">
-                      {item.direction === 'in' ? '+' : '−'}
-                      {formatRupees(item.amount)}
-                    </td>
-                    <td className="py-2">
-                      {item.is_transfer ? (
-                        <div className="py-1">
-                          <span className="block text-muted">Transfer: {item.category.name}</span>
-                          {!item.is_matched && <span className="block text-muted">Not in that account’s statements yet</span>}
-                          <button
-                            type="button"
-                            className="text-muted underline underline-offset-4 hover:text-ink"
-                            disabled={undoTransfer.isPending}
-                            onClick={() => undoTransfer.mutate({ id: item.id })}
-                          >
-                            Not a transfer
-                          </button>
-                        </div>
-                      ) : (
-                        <CategoryPicker
-                          label={`Category for ${item.narration}`}
-                          value={item.category}
-                          choices={choices.data}
-                          disabled={change.isPending && change.variables.ids.includes(item.id)}
-                          onChange={(categoryId) => change.mutate({ ids: [item.id], categoryId }, { onSuccess: () => setAskingFor(item.id) })}
-                          onTransfer={() => setMoving(item)}
-                        />
-                      )}
-                      {askingFor === item.id && item.merchant && item.merchant.remembered_category_id !== item.category.id && (
-                        <RememberPrompt
-                          category={item.category.name}
-                          merchant={item.merchant.name}
-                          disabled={change.isPending}
-                          onAlways={() => change.mutate({ ids: [item.id], categoryId: item.category.id, remember: true })}
-                          onOnce={() => setAskingFor(null)}
-                        />
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {items.map((item) =>
+                  item.by_hand ? (
+                    <EntryRow key={`entry-${item.id}`} entry={item} onEdit={() => setEntering(item)} />
+                  ) : (
+                    <tr key={item.id} className="border-b border-line align-top">
+                      <td className="py-3">
+                        {!item.is_transfer && (
+                          <input
+                            type="checkbox"
+                            aria-label={`Select ${item.narration}`}
+                            className="size-4 accent-accent"
+                            checked={selected.includes(item.id)}
+                            onChange={(event) => setSelected((old) => (event.target.checked ? [...old, item.id] : old.filter((id) => id !== item.id)))}
+                          />
+                        )}
+                      </td>
+                      <td className="py-3 pr-4 tabular-nums">{formatDate(item.date)}</td>
+                      <Description item={item} onRepeat={() => setRepeating(item)} />
+                      <td className="py-3 pr-4 text-right tabular-nums">
+                        {item.direction === 'in' ? '+' : '−'}
+                        {formatRupees(item.amount)}
+                      </td>
+                      <td className="py-2">
+                        {item.is_transfer ? (
+                          <div className="py-1">
+                            <span className="block text-muted">Transfer: {item.category.name}</span>
+                            {!item.is_matched && <span className="block text-muted">Not in that account’s statements yet</span>}
+                            <button
+                              type="button"
+                              className="text-muted underline underline-offset-4 hover:text-ink"
+                              disabled={undoTransfer.isPending}
+                              onClick={() => undoTransfer.mutate({ id: item.id })}
+                            >
+                              Not a transfer
+                            </button>
+                          </div>
+                        ) : (
+                          <CategoryPicker
+                            label={`Category for ${item.narration}`}
+                            value={item.category}
+                            choices={choices.data}
+                            disabled={change.isPending && change.variables.ids.includes(item.id)}
+                            onChange={(categoryId) => change.mutate({ ids: [item.id], categoryId }, { onSuccess: () => setAskingFor(item.id) })}
+                            onTransfer={() => setMoving(item)}
+                          />
+                        )}
+                        {askingFor === item.id && item.merchant && item.merchant.remembered_category_id !== item.category.id && (
+                          <RememberPrompt
+                            category={item.category.name}
+                            merchant={item.merchant.name}
+                            disabled={change.isPending}
+                            onAlways={() => change.mutate({ ids: [item.id], categoryId: item.category.id, remember: true })}
+                            onOnce={() => setAskingFor(null)}
+                          />
+                        )}
+                      </td>
+                    </tr>
+                  ),
+                )}
               </tbody>
             </table>
             <Pager meta={transactions.data.meta} onChange={(page) => filter({ page: String(page) })} />
@@ -206,6 +219,9 @@ export function TransactionsPage() {
         )}
       </div>
       {moving && <TransferDialog item={moving} accounts={accounts.data ?? []} onClose={() => setMoving(null)} />}
+      {entering && choices.data && accounts.data && (
+        <EntryDialog entry={entering === 'new' ? null : entering} accounts={accounts.data} choices={choices.data} onClose={() => setEntering(null)} />
+      )}
       {repeating && <RepeatDialog item={repeating} onClose={() => setRepeating(null)} />}
     </>
   )

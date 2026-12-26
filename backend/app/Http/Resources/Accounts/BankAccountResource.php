@@ -18,6 +18,7 @@ class BankAccountResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'ledger_account_id' => $this->ledger_account_id,
             'bank' => new BankResource($this->bank),
             'nickname' => $this->nickname,
             'last_four' => $this->last_four,

@@ -24,6 +24,7 @@ export function Filters({ params, onChange, onClear, accounts, choices, merchant
   const labels: { name: FilterName; text: string }[] = [
     ...(value('kind') ? [{ name: 'kind' as const, text: kindNames[value('kind')] ?? value('kind') }] : []),
     ...(value('needs_review') === '1' ? [{ name: 'needs_review' as const, text: 'Needs review' }] : []),
+    ...(value('by_hand') === '1' ? [{ name: 'by_hand' as const, text: 'Added by hand' }] : []),
     ...(value('merchant_id') ? [{ name: 'merchant_id' as const, text: merchantName ?? 'One shop or person' }] : []),
   ]
   const isFiltered = [...params].some(([name, text]) => text && name !== 'page' && name !== 'sort')

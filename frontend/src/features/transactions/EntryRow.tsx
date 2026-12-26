@@ -1,0 +1,62 @@
+import { useState } from 'react'
+import { Button } from '../../components/Button'
+import { Dialog } from '../../components/Dialog'
+import { ErrorMessage } from '../../components/Message'
+import { formatDate } from '../../lib/date'
+import { formatRupees } from '../../lib/money'
+import { useDeleteEntry, type Entry } from './data'
+
+const quiet = 'text-muted underline underline-offset-4 hover:text-ink'
+
+/** An entry added by hand, as a row of the transaction list. */
+export function EntryRow({ entry, onEdit }: { entry: Entry; onEdit: () => void }) {
+  const [isDeleting, setIsDeleting] = useState(false)
+
+  return (
+    <tr className="border-b border-line align-top">
+      <td />
+      <td className="py-3 pr-4 tabular-nums">{formatDate(entry.date)}</td>
+      <td className="py-3 pr-4 break-words">
+        <span className="block font-medium">{entry.narration}</span>
+        <span className="block text-muted">{entry.account.nickname}, added by hand</span>
+        <span className="flex gap-4">
+          <button type="button" className={quiet} onClick={onEdit}>
+            Edit
+          </button>
+          <button type="button" className={quiet} onClick={() => setIsDeleting(true)}>
+            Delete
+          </button>
+        </span>
+        {isDeleting && <DeleteDialog entry={entry} onClose={() => setIsDeleting(false)} />}
+      </td>
+      <td className="py-3 pr-4 text-right tabular-nums">
+        {entry.direction === 'in' ? '+' : '−'}
+        {formatRupees(entry.amount)}
+      </td>
+      <td className="py-3">{entry.category.name}</td>
+    </tr>
+  )
+}
+
+function DeleteDialog({ entry, onClose }: { entry: Entry; onClose: () => void }) {
+  const remove = useDeleteEntry()
+
+  return (
+    <Dialog title="Delete this entry?" onClose={onClose}>
+      <p className="text-sm break-words">
+        {entry.narration}, {formatRupees(entry.amount)} on {formatDate(entry.date)}. It can’t be undone.
+      </p>
+      <div className="mt-5 space-y-4">
+        <ErrorMessage error={remove.error} />
+        <div className="flex justify-end gap-2">
+          <Button look="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button look="danger" className="border border-danger px-4 py-2" disabled={remove.isPending} onClick={() => remove.mutate(entry.id, { onSuccess: onClose })}>
+            Delete entry
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  )
+}
