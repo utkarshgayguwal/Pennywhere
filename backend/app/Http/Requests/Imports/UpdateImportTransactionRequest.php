@@ -2,8 +2,7 @@
 
 namespace App\Http\Requests\Imports;
 
-use App\Models\LedgerAccount;
-use Closure;
+use App\Rules\OwnCategoryChoice;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateImportTransactionRequest extends FormRequest
@@ -12,11 +11,7 @@ class UpdateImportTransactionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category_id' => ['required', 'integer', function (string $attribute, mixed $value, Closure $fail): void {
-                if (LedgerAccount::where('user_id', $this->user()->id)->choices()->whereKey($value)->doesntExist()) {
-                    $fail('Choose one of your own categories.');
-                }
-            }],
+            'category_id' => ['required', 'integer', new OwnCategoryChoice($this->user()->id)],
             'remember' => ['sometimes', 'boolean'],
         ];
     }

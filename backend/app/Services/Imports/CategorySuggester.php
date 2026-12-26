@@ -45,20 +45,39 @@ class CategorySuggester
             }
         }
 
-        if ($merchant?->defaultCategory?->accepts($row->direction)) {
+        return $this->choose($account->user_id, $row->direction, $row->narration, $merchant, $rules);
+    }
+
+    /** @return Collection<int, CategorizationRule> in the order they are tried */
+    public function rulesFor(int $userId): Collection
+    {
+        return CategorizationRule::where('user_id', $userId)
+            ->where('is_active', true)
+            ->with('ledgerAccount')
+            ->orderBy('priority')
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * What the user's remembered categories and rules say, without looking at other payments.
+     *
+     * @param  Collection<int, CategorizationRule>  $rules
+     * @return array{ledger_account_id: int, category_source: CategorySource}
+     */
+    public function choose(int $userId, Direction $direction, string $narration, ?Merchant $merchant, Collection $rules): array
+    {
+        if ($merchant?->defaultCategory?->accepts($direction)) {
             return ['ledger_account_id' => $merchant->default_ledger_account_id, 'category_source' => CategorySource::Merchant];
         }
 
-        $rule = $rules->first(fn (CategorizationRule $rule) => $rule->ledgerAccount->accepts($row->direction) && $rule->matches($row->narration));
+        $rule = $rules->first(fn (CategorizationRule $rule) => $rule->ledgerAccount->accepts($direction) && $rule->matches($narration));
 
         if ($rule !== null) {
             return ['ledger_account_id' => $rule->ledger_account_id, 'category_source' => CategorySource::Rule];
         }
 
-        return [
-            'ledger_account_id' => $this->uncategorized($account, $row->direction),
-            'category_source' => CategorySource::None,
-        ];
+        return ['ledger_account_id' => $this->uncategorized($userId, $direction), 'category_source' => CategorySource::None];
     }
 
     /** @return Builder<BankTransaction> */
@@ -67,10 +86,10 @@ class CategorySuggester
         return BankTransaction::oppositeUpiPayment($account->user_id, $row->upiNumber, (string) $row->amount, $row->direction);
     }
 
-    private function uncategorized(BankAccount $account, Direction $direction): int
+    private function uncategorized(int $userId, Direction $direction): int
     {
         $system = $direction === Direction::Out ? SystemAccount::Uncategorized : SystemAccount::UncategorizedIncome;
 
-        return LedgerAccount::where('user_id', $account->user_id)->system($system)->valueOrFail('id');
+        return LedgerAccount::where('user_id', $userId)->system($system)->valueOrFail('id');
     }
 }

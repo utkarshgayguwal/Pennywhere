@@ -44,7 +44,7 @@ class StatementProcessor
             $known = $account->transactions()->whereIn('row_hash', array_keys($rows))->pluck('row_hash')->flip();
             $new = array_diff_key($rows, $known->all());
 
-            $rules = $account->user->categorizationRules()->where('is_active', true)->with('ledgerAccount')->orderBy('priority')->get();
+            $rules = $this->categories->rulesFor($import->user_id);
 
             foreach ($new as $hash => $row) {
                 $merchant = $row->payee === null ? null : $this->merchants->resolve($import->user_id, $row->payee);

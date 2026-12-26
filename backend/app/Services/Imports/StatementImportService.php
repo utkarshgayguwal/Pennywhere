@@ -25,6 +25,7 @@ class StatementImportService
     public function __construct(
         private readonly PdfTextReader $reader,
         private readonly ParserRegistry $parsers,
+        private readonly PreviewCategorizer $previews,
     ) {}
 
     /**
@@ -83,21 +84,9 @@ class StatementImportService
 
             if ($merchant !== null && ($remember || $isShopPayment)) {
                 $merchant->update(['default_ledger_account_id' => $categoryId]);
-                $this->applyToPreview($import, $merchant->load('defaultCategory'));
+                $this->previews->refresh($import->user_id);
             }
         });
-    }
-
-    /** Files the merchant's other rows in this preview, except those the user or a matching payment decided. */
-    private function applyToPreview(StatementImport $import, Merchant $merchant): void
-    {
-        $directions = array_filter(Direction::cases(), fn (Direction $direction) => $merchant->defaultCategory->accepts($direction));
-
-        $import->transactions()
-            ->where('merchant_id', $merchant->id)
-            ->whereIn('direction', $directions)
-            ->whereIn('category_source', [CategorySource::None, CategorySource::Rule, CategorySource::Merchant])
-            ->update(['ledger_account_id' => $merchant->default_ledger_account_id, 'category_source' => CategorySource::Merchant]);
     }
 
     /**
