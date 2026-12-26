@@ -31,7 +31,8 @@ export type ImportRow = {
   balance_after: string
   page: number
   category: { id: number; name: string }
-  category_source: 'none' | 'user' | 'refund' | 'transfer'
+  category_source: 'none' | 'user' | 'refund' | 'transfer' | 'merchant' | 'rule'
+  merchant: { name: string; remembered_category_id: number | null } | null
 }
 
 const listKey = ['imports']
@@ -67,12 +68,15 @@ export function useUpload() {
 export function useChooseCategory(importId: string, page: number) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: ({ rowId, categoryId }: { rowId: number; categoryId: number }) =>
-      api<ImportRow>('PATCH', `/imports/${importId}/transactions/${rowId}`, { category_id: categoryId }),
-    onSuccess: (saved) =>
+    mutationFn: ({ rowId, categoryId, remember }: { rowId: number; categoryId: number; remember?: boolean }) =>
+      api<ImportRow>('PATCH', `/imports/${importId}/transactions/${rowId}`, { category_id: categoryId, remember }),
+    onSuccess: (saved) => {
       client.setQueryData<Page<ImportRow>>([...importKey(importId), 'rows', page], (old) =>
         old ? { ...old, items: old.items.map((row) => (row.id === saved.id ? saved : row)) } : old,
-      ),
+      )
+      // A remembered category also fills the other rows of that shop or person, on any page.
+      return client.invalidateQueries({ queryKey: [...importKey(importId), 'rows'] })
+    },
   })
 }
 

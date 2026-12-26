@@ -133,6 +133,15 @@ function Actions({ statement }: { statement: ImportDetail }) {
 const notes: Partial<Record<ImportRow['category_source'], string>> = {
   refund: 'Refund of an earlier payment',
   transfer: 'Transfer between your accounts',
+  merchant: 'Category you chose before',
+  rule: 'Category found from a keyword',
+}
+
+const isRemembered = (row: ImportRow) => row.merchant?.remembered_category_id === row.category.id
+
+function note(row: ImportRow) {
+  if (row.category_source === 'user' && row.merchant && isRemembered(row)) return `Remembered for ${row.merchant.name}`
+  return notes[row.category_source]
 }
 
 function Rows({ id, editable }: { id: string; editable: boolean }) {
@@ -140,6 +149,7 @@ function Rows({ id, editable }: { id: string; editable: boolean }) {
   const rows = useImportRows(id, page, true)
   const choices = useCategoryChoices()
   const choose = useChooseCategory(id, page)
+  const [askingFor, setAskingFor] = useState<number | null>(null)
 
   if (rows.isPending || choices.isPending) return <p className="mt-8 text-muted">Loading rows…</p>
   if (rows.isError || choices.isError) return <ErrorMessage error={rows.error ?? choices.error} />
@@ -166,7 +176,7 @@ function Rows({ id, editable }: { id: string; editable: boolean }) {
                 {row.narration}
                 <span className="block text-muted">
                   Page {row.page}
-                  {notes[row.category_source] && `. ${notes[row.category_source]}`}
+                  {note(row) && `. ${note(row)}`}
                 </span>
               </td>
               <td className="py-3 pr-4 text-right tabular-nums">
@@ -176,13 +186,34 @@ function Rows({ id, editable }: { id: string; editable: boolean }) {
               <td className="py-3 pr-4 text-right text-muted tabular-nums">{formatRupees(row.balance_after)}</td>
               <td className="py-2">
                 {editable ? (
-                  <CategoryPicker
-                    label={`Category for ${row.narration}`}
-                    value={row.category}
-                    choices={choices.data}
-                    disabled={choose.isPending && choose.variables.rowId === row.id}
-                    onChange={(categoryId) => choose.mutate({ rowId: row.id, categoryId })}
-                  />
+                  <>
+                    <CategoryPicker
+                      label={`Category for ${row.narration}`}
+                      value={row.category}
+                      choices={choices.data}
+                      disabled={choose.isPending && choose.variables.rowId === row.id}
+                      onChange={(categoryId) => choose.mutate({ rowId: row.id, categoryId }, { onSuccess: () => setAskingFor(row.id) })}
+                    />
+                    {askingFor === row.id && row.merchant && !isRemembered(row) && (
+                      <div role="status" className="mt-2">
+                        <p className="break-words">
+                          Always use {row.category.name} for {row.merchant.name}?
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          <Button
+                            look="secondary"
+                            disabled={choose.isPending}
+                            onClick={() => choose.mutate({ rowId: row.id, categoryId: row.category.id, remember: true })}
+                          >
+                            Always
+                          </Button>
+                          <Button look="secondary" disabled={choose.isPending} onClick={() => setAskingFor(null)}>
+                            Just this one
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </>
                 ) : (
                   <span className="block py-1">{row.category.name}</span>
                 )}
