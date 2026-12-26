@@ -33,6 +33,11 @@ class CategoryTest extends TestCase
         $this->assertFalse($names->has('Opening balances'));
     }
 
+    public function test_mess_is_a_starter_category_under_food(): void
+    {
+        $this->assertSame('Food', $this->category('Mess')->parent->name);
+    }
+
     public function test_adding_a_sub_category(): void
     {
         $this->postJson('/api/categories', ['kind' => 'expense', 'name' => 'Snacks', 'parent_id' => $this->category('Food')->id])

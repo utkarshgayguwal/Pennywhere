@@ -64,7 +64,7 @@ class StarterChartOfAccounts
             ['code' => '4999', 'name' => 'Uncategorized income', 'type' => $income, 'colour' => '#6B7280'],
 
             ['code' => '5000', 'name' => 'Food', 'type' => $expense, 'colour' => '#C2410C', 'children' => [
-                '5010' => 'Groceries', '5020' => 'Eating out',
+                '5010' => 'Groceries', '5020' => 'Eating out', '5030' => 'Mess',
             ]],
             ['code' => '5100', 'name' => 'Home', 'type' => $expense, 'colour' => '#1D4ED8', 'children' => [
                 '5110' => 'Rent', '5120' => 'Electricity', '5130' => 'Water and gas', '5140' => 'Repairs',
