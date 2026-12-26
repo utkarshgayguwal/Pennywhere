@@ -53,3 +53,12 @@ export function periodName({ from, to }: Period): string {
   if (isWhole.from !== from || isWhole.to !== to) return `${dayName(from)} to ${dayName(to)}`
   return first === last ? monthName(first) : `${monthName(first)} to ${monthName(last)}`
 }
+
+/** The days of a month in rows of Monday to Sunday. A place before the first or after the last day is null. */
+export function weeksOf(month: Period): (string | null)[][] {
+  const emptyBefore = (new Date(`${month.from}T00:00:00Z`).getUTCDay() + 6) % 7
+  const days = Array.from({ length: Number(month.to.slice(8)) }, (_, index) => `${month.from.slice(0, 8)}${pad(index + 1)}`)
+  const places = [...Array<null>(emptyBefore).fill(null), ...days]
+  while (places.length % 7 > 0) places.push(null)
+  return Array.from({ length: places.length / 7 }, (_, week) => places.slice(week * 7, week * 7 + 7))
+}

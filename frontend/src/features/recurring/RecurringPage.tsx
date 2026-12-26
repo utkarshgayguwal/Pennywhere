@@ -7,6 +7,7 @@ import { formatRupees } from '../../lib/money'
 import { dayName } from '../../lib/period'
 import { useChange } from '../settings/data'
 import { frequencyNames, kindNames, useRecurring, type Kind, type RecurringItem, type Status } from './data'
+import { DueCalendar } from './DueCalendar'
 import { RepeatFields } from './RepeatFields'
 
 export function RecurringPage() {
@@ -133,6 +134,7 @@ export function RecurringPage() {
               )
             })}
           </table>
+          <DueCalendar />
         </>
       )}
 
