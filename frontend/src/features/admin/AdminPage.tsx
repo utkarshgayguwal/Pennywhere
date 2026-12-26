@@ -175,7 +175,12 @@ function Access({ user, onAsk }: { user: UserSummary; onAsk: () => void }) {
     <div className="space-y-1">
       {active.length > 0 && (
         <Link to={`/admin/users/${user.id}`} className="block font-medium text-accent underline underline-offset-4">
-          {active.some((grant) => grant.scope === 'transactions') ? 'See transactions' : 'See totals'}
+          See totals
+        </Link>
+      )}
+      {active.some((grant) => grant.scope === 'transactions') && (
+        <Link to={`/admin/users/${user.id}?show=transactions`} className="block font-medium text-accent underline underline-offset-4">
+          See transactions
         </Link>
       )}
       {waiting ? (

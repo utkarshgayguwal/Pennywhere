@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { Button } from '../../components/Button'
 import { ErrorMessage } from '../../components/Message'
 import { Pager } from '../../components/Pager'
 import { PeriodBar } from '../../components/PeriodBar'
@@ -25,16 +24,21 @@ export function UserMoneyPage() {
       <Link to="/admin" className="text-sm text-muted underline underline-offset-4 hover:text-ink">
         Back to Admin
       </Link>
-      <div className="mt-4">
-        <PeriodBar range={range} period={period} onRange={changeRange} onStep={step} onDates={(next) => show('custom', next)} />
+      <div role="group" aria-label="Show" className="mt-4 flex gap-6 border-b border-line">
+        {(['totals', 'transactions'] as const).map((view) => (
+          <button
+            key={view}
+            type="button"
+            aria-pressed={isList === (view === 'transactions')}
+            className="-mb-px border-b-2 border-transparent py-2 font-medium text-muted hover:text-ink aria-pressed:border-accent aria-pressed:text-ink"
+            onClick={() => choose(view)}
+          >
+            {view === 'totals' ? 'Totals' : 'Transactions'}
+          </button>
+        ))}
       </div>
-      <div role="group" aria-label="Show" className="mt-4 flex gap-2">
-        <Button look="secondary" aria-pressed={!isList} className={isList ? '' : 'bg-selected'} onClick={() => choose('totals')}>
-          Totals
-        </Button>
-        <Button look="secondary" aria-pressed={isList} className={isList ? 'bg-selected' : ''} onClick={() => choose('transactions')}>
-          Transactions
-        </Button>
+      <div className="mt-6">
+        <PeriodBar range={range} period={period} onRange={changeRange} onStep={step} onDates={(next) => show('custom', next)} />
       </div>
       {isList ? <Transactions key={period.from + period.to} userId={userId} period={period} /> : <Totals userId={userId} period={period} />}
     </>
