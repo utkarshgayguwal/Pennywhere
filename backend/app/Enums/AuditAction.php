@@ -7,6 +7,7 @@ enum AuditAction: string
     case MonthClosed = 'month_closed';
     case MonthReopened = 'month_reopened';
     case CategoryChanged = 'category_changed';
+    case PaymentSplit = 'payment_split';
     case CategoriesMerged = 'categories_merged';
     case StatementAdded = 'statement_added';
     case EntryAdded = 'entry_added';

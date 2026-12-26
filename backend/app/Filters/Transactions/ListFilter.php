@@ -34,15 +34,22 @@ abstract class ListFilter
      */
     protected function filterCategory(Builder $query, string $accounts): Builder
     {
-        /** @param callable(Builder<LedgerAccount>): mixed $account */
-        $filedUnder = fn (Builder $query, callable $account) => $query->whereHas($accounts, $account);
+        return $query->when($this->hasCategory(), fn (Builder $query) => $query->whereHas($accounts, $this->wantedAccounts(...)));
+    }
 
-        return $query
-            ->when($this->value('category_id'), fn (Builder $query, mixed $id) => $filedUnder($query, fn (Builder $account) => $account
-                ->where(fn (Builder $account) => $account->whereKey($id)->orWhere('parent_id', $id))))
-            ->when($this->value('kind'), fn (Builder $query, string $kind) => $filedUnder($query, fn (Builder $account) => $account
-                ->ofKind(CategoryKind::from($kind))))
-            ->when($this->value('needs_review'), fn (Builder $query) => $filedUnder($query, fn (Builder $account) => $account
-                ->whereIn('code', [SystemAccount::Uncategorized, SystemAccount::UncategorizedIncome])));
+    protected function hasCategory(): bool
+    {
+        return $this->value('category_id') || $this->value('kind') || $this->value('needs_review');
+    }
+
+    /** @param Builder<LedgerAccount> $query */
+    protected function wantedAccounts(Builder $query): void
+    {
+        $query
+            ->when($this->value('category_id'), fn (Builder $query, mixed $id) => $query
+                ->where(fn (Builder $query) => $query->whereKey($id)->orWhere('parent_id', $id)))
+            ->when($this->value('kind'), fn (Builder $query, string $kind) => $query->ofKind(CategoryKind::from($kind)))
+            ->when($this->value('needs_review'), fn (Builder $query) => $query
+                ->whereIn('code', [SystemAccount::Uncategorized, SystemAccount::UncategorizedIncome]));
     }
 }

@@ -7,6 +7,7 @@ use App\Enums\Direction;
 use App\Enums\EntrySource;
 use App\Enums\RecurringStatus;
 use App\Models\BankTransaction;
+use App\Models\JournalLine;
 use App\Services\Recurring\RecurringService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -29,6 +30,11 @@ class TransactionResource extends JsonResource
             'account' => ['id' => $this->bankAccount->id, 'nickname' => $this->bankAccount->nickname],
             'page' => $this->source_page,
             'category' => ['id' => $category->id, 'name' => $category->name],
+            // How a split payment is divided. Empty for any other.
+            'parts' => $this->isSplit() ? $this->parts()->map(fn (JournalLine $part) => [
+                'category' => ['id' => $part->ledgerAccount->id, 'name' => $part->ledgerAccount->name],
+                'amount' => $part->amount(),
+            ]) : [],
             'is_transfer' => $category->subtype === AccountSubtype::Bank,
             // A transfer whose row in the other account's statement is still missing has only one.
             'is_matched' => $this->journalEntry->bankTransactions->count() > 1,

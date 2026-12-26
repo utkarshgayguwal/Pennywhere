@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\MonthController;
 use App\Http\Controllers\Api\RecurringController;
 use App\Http\Controllers\Api\RuleController;
 use App\Http\Controllers\Api\SettingController;
+use App\Http\Controllers\Api\SplitController;
 use App\Http\Controllers\Api\TransactionController;
 use App\Http\Controllers\Api\TransferController;
 use App\Http\Middleware\EnsureUserIsActive;
@@ -103,6 +104,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::patch('transactions/{transaction}', [TransactionController::class, 'update'])->can('manage', 'transaction');
 
     Route::middleware('can:manage,transaction')->group(function () {
+        Route::put('transactions/{transaction}/split', [SplitController::class, 'update']);
         Route::post('transactions/{transaction}/transfer', [TransferController::class, 'store']);
         Route::delete('transactions/{transaction}/transfer', [TransferController::class, 'destroy']);
     });

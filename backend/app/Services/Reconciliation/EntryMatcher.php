@@ -132,6 +132,10 @@ class EntryMatcher
             $row = $entry->bankTransactions->first() ?? throw new ConflictException('This entry belongs to no row of a statement.');
             $this->lock->ensureOpen($entry->user_id, [$entry->entry_date, $row->transaction_date]);
 
+            if ($entry->lines->count() > 2) {
+                throw new ConflictException('This payment is split. Put it under one category first.');
+            }
+
             $bank = $entry->ownAccount;
             $category = $entry->categoryLine()->ledgerAccount;
             $isOut = $row->direction === Direction::Out;

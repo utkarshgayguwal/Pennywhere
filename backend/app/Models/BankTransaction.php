@@ -6,6 +6,7 @@ use App\Enums\CategorySource;
 use App\Enums\Direction;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -82,6 +83,7 @@ class BankTransaction extends Model
 
     /**
      * The account on the other side of this bank line: from the ledger once posted, else the preview choice.
+     * Of a split payment, the first part.
      */
     public function currentCategory(): LedgerAccount
     {
@@ -89,8 +91,20 @@ class BankTransaction extends Model
             return $this->ledgerAccount;
         }
 
+        return $this->parts()->firstOrFail()->ledgerAccount;
+    }
+
+    /** @return Collection<int, JournalLine> the other side of this bank line in the ledger: more than one when it is split */
+    public function parts(): Collection
+    {
         return $this->journalEntry->lines
-            ->firstOrFail(fn (JournalLine $line) => $line->ledger_account_id !== $this->bankAccount->ledger_account_id)
-            ->ledgerAccount;
+            ->filter(fn (JournalLine $line) => $line->ledger_account_id !== $this->bankAccount->ledger_account_id)
+            ->sortBy('id')
+            ->values();
+    }
+
+    public function isSplit(): bool
+    {
+        return $this->parts()->count() > 1;
     }
 }

@@ -18,6 +18,12 @@ class JournalLine extends Model
         return ['debit' => 'decimal:2', 'credit' => 'decimal:2'];
     }
 
+    /** Whichever side it is on. */
+    public function amount(): string
+    {
+        return $this->debit === '0.00' ? $this->credit : $this->debit;
+    }
+
     /** @return BelongsTo<JournalEntry, $this> */
     public function journalEntry(): BelongsTo
     {

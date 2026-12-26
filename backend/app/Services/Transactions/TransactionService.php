@@ -58,7 +58,7 @@ class TransactionService
     }
 
     /**
-     * Money in and out over all pages of a list.
+     * Money in and out over all pages of a list. Of a split payment, only the parts in the category that is asked for.
      *
      * @param  array<string, mixed>  $filters
      * @return array{money_in: string, money_out: string}
@@ -67,7 +67,7 @@ class TransactionService
     {
         $sums = $this->query($user, $filters)
             ->groupBy('direction')
-            ->selectRaw('direction, SUM(amount) AS total')
+            ->selectRaw('direction, SUM(counted) AS total')
             ->pluck('total', 'direction');
         $total = fn (Direction $direction) => (string) BigDecimal::of($sums[$direction->value] ?? 0)->toScale(2);
 
@@ -79,9 +79,11 @@ class TransactionService
      */
     private function query(User $user, array $filters): Builder
     {
-        $rows = (new TransactionFilter($filters))
+        $filter = new TransactionFilter($filters);
+        $rows = $filter
             ->apply(BankTransaction::query()->where('user_id', $user->id)->whereNotNull('journal_entry_id'))
-            ->selectRaw('id, 0 AS by_hand, transaction_date AS day, direction, amount');
+            ->selectRaw('id, 0 AS by_hand, transaction_date AS day, direction, amount')
+            ->selectSub($filter->wantedAmount() ?? 'amount', 'counted');
 
         $entries = (new EntryFilter($filters))
             ->apply(JournalEntry::query()
@@ -91,7 +93,7 @@ class TransactionService
                 ->where('journal_entries.user_id', $user->id)
                 ->where('source', EntrySource::Manual)
                 ->whereDoesntHave('bankTransactions'))
-            ->selectRaw("journal_entries.id, 1 AS by_hand, entry_date AS day, CASE WHEN own.credit > 0 THEN 'out' ELSE 'in' END AS direction, own.debit + own.credit AS amount");
+            ->selectRaw("journal_entries.id, 1 AS by_hand, entry_date AS day, CASE WHEN own.credit > 0 THEN 'out' ELSE 'in' END AS direction, own.debit + own.credit AS amount, own.debit + own.credit AS counted");
 
         return DB::query()->fromSub($rows->toBase()->unionAll($entries->toBase()), 'transactions');
     }

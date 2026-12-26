@@ -13,6 +13,8 @@ use App\Models\Merchant;
 use App\Models\User;
 use App\Services\Budgets\BudgetService;
 use App\Services\Ledger\MonthLock;
+use Brick\Math\BigDecimal;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -111,6 +113,7 @@ class CategoryService
             $this->lock->ensureOpen($category->user_id, $dates);
             $this->lock->record($category->user_id, $dates, AuditAction::CategoriesMerged, $into, ['from' => $category->name, 'to' => $into->name]);
 
+            $this->joinParts($category, $into);
             $category->journalLines()->update($moved);
             BankTransaction::where('ledger_account_id', $category->id)->update($moved);
             CategorizationRule::where('ledger_account_id', $category->id)->update($moved);
@@ -122,6 +125,25 @@ class CategoryService
         });
 
         return $into;
+    }
+
+    /** A payment split between the two gets one part for both. */
+    private function joinParts(LedgerAccount $category, LedgerAccount $into): void
+    {
+        $split = fn (LedgerAccount $account) => $account->journalLines()->whereHas('journalEntry', fn (Builder $entry) => $entry->has('lines', '>', 2))->get();
+        $kept = $split($into)->keyBy('journal_entry_id');
+
+        foreach ($split($category) as $line) {
+            $other = $kept[$line->journal_entry_id] ?? null;
+
+            if ($other !== null) {
+                $other->update([
+                    'debit' => (string) BigDecimal::of($other->debit)->plus($line->debit),
+                    'credit' => (string) BigDecimal::of($other->credit)->plus($line->credit),
+                ]);
+                $line->delete();
+            }
+        }
     }
 
     private function ensureNoChildren(LedgerAccount $category): void

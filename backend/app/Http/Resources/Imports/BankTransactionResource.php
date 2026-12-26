@@ -23,7 +23,7 @@ class BankTransactionResource extends JsonResource
             'amount' => $this->amount,
             'balance_after' => $this->balance_after,
             'page' => $this->source_page,
-            'category' => ['id' => $category->id, 'name' => $category->name],
+            'category' => ['id' => $category->id, 'name' => $this->journalEntry === null ? $category->name : $this->parts()->pluck('ledgerAccount.name')->join(', ', ' and ')],
             'category_source' => $this->category_source,
             'merchant' => $this->merchant === null ? null : [
                 'name' => $this->merchant->name,

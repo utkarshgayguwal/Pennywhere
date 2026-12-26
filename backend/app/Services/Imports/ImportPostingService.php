@@ -89,7 +89,8 @@ class ImportPostingService
             return;
         }
 
-        $category = $this->category($account, $transaction);
+        $refunded = $transaction->category_source === CategorySource::Refund ? $this->refundedPayment($transaction) : null;
+        $category = $this->category($account, $transaction, $refunded);
         $bank = $account->ledgerAccount;
         $isOut = $transaction->direction === Direction::Out;
 
@@ -102,6 +103,12 @@ class ImportPostingService
             from: $isOut ? $bank : $category,
             amount: BigDecimal::of($transaction->amount),
         );
+
+        if ($refunded?->isSplit()) {
+            $this->ledger->divide($entry, $bank->id, $refunded->parts()
+                ->mapWithKeys(fn (JournalLine $part) => [$part->ledger_account_id => BigDecimal::of($part->amount())])
+                ->all());
+        }
 
         $transaction->update(['journal_entry_id' => $entry->id]);
     }
@@ -172,25 +179,24 @@ class ImportPostingService
         return true;
     }
 
-    private function category(BankAccount $account, BankTransaction $transaction): LedgerAccount
+    private function category(BankAccount $account, BankTransaction $transaction, ?BankTransaction $refunded): LedgerAccount
     {
         return match ($transaction->category_source) {
-            CategorySource::Refund => $this->refundedCategory($transaction) ?? $transaction->ledgerAccount,
+            CategorySource::Refund => $refunded?->currentCategory() ?? $transaction->ledgerAccount,
             // Its other side is gone or already paired, so it is an ordinary row again.
             CategorySource::Transfer => $this->uncategorized($account, $transaction->direction),
             default => $transaction->ledgerAccount,
         };
     }
 
-    /** A refund cancels the original spending, in whatever category that is now. */
-    private function refundedCategory(BankTransaction $transaction): ?LedgerAccount
+    /** A refund cancels the original spending, in whatever categories that is now. */
+    private function refundedPayment(BankTransaction $transaction): ?BankTransaction
     {
         return $this->oppositePayment($transaction)
             ->where('bank_account_id', $transaction->bank_account_id)
             ->whereNotNull('journal_entry_id')
             ->with('bankAccount', 'journalEntry.lines.ledgerAccount', 'ledgerAccount')
-            ->first()
-            ?->currentCategory();
+            ->first();
     }
 
     private function uncategorized(BankAccount $account, Direction $direction): LedgerAccount

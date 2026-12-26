@@ -5,6 +5,7 @@ namespace App\Filters\Transactions;
 use App\Enums\AccountSubtype;
 use App\Enums\EntrySource;
 use App\Models\BankTransaction;
+use App\Models\JournalLine;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -31,6 +32,19 @@ class TransactionFilter extends ListFilter
             ->when($this->value('transfers'), fn (Builder $query) => $query->whereHas('journalEntry', fn (Builder $entry) => $entry
                 ->whereHas('lines', fn (Builder $line) => $line->whereRelation('ledgerAccount', 'subtype', AccountSubtype::Bank), '>=', 2)))
             ->when($this->value('by_hand'), fn (Builder $query) => $query->whereRelation('journalEntry', 'source', EntrySource::Manual));
+    }
+
+    /**
+     * How much of each row the filters are about: with a category, only the parts of a split payment that are filed there.
+     *
+     * @return Builder<JournalLine>|null null for the whole amount
+     */
+    public function wantedAmount(): ?Builder
+    {
+        return ! $this->hasCategory() ? null : JournalLine::query()
+            ->whereColumn('journal_lines.journal_entry_id', 'bank_transactions.journal_entry_id')
+            ->whereHas('ledgerAccount', $this->wantedAccounts(...))
+            ->selectRaw('SUM(debit + credit)');
     }
 
     /** @param Builder<BankTransaction> $query */

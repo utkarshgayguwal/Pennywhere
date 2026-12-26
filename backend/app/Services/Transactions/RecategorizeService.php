@@ -11,18 +11,21 @@ use App\Models\JournalEntry;
 use App\Models\JournalLine;
 use App\Models\LedgerAccount;
 use App\Models\User;
+use App\Services\Ledger\LedgerService;
 use App\Services\Ledger\MonthLock;
 use App\Services\Merchants\MerchantService;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Files a transaction that is already in the ledger under another category. Only the category side of
- * the entry changes, so the amount, the bank side and the balance of the entry stay the same.
+ * the entry changes, or is split into several categories, so the amount, the bank side and the balance of the entry stay the same.
  */
 class RecategorizeService
 {
-    public function __construct(private readonly MerchantService $merchants, private readonly MonthLock $lock) {}
+    public function __construct(private readonly MerchantService $merchants, private readonly MonthLock $lock, private readonly LedgerService $ledger) {}
 
     /**
      * Files many transactions at once: all of them, or none. Nothing is remembered for later payments.
@@ -57,6 +60,23 @@ class RecategorizeService
     }
 
     /**
+     * Divides a payment between categories, or files it under one again. Nothing is remembered for the shop, because
+     * the next bill is divided differently.
+     *
+     * @param  array<int, BigDecimal>  $parts  category id => amount, adding up to the payment
+     */
+    public function split(BankTransaction $transaction, array $parts): void
+    {
+        DB::transaction(function () use ($transaction, $parts): void {
+            $this->divide($transaction, $parts, CategorySource::User);
+
+            foreach ($this->refundsOf($transaction) as $refund) {
+                $this->divide($refund, $parts, CategorySource::Refund);
+            }
+        });
+    }
+
+    /**
      * @param  list<int>  $entryIds
      * @return list<CarbonInterface>
      */
@@ -69,34 +89,62 @@ class RecategorizeService
     {
         $this->file($transaction, $categoryId, CategorySource::User);
 
-        // A refund cancels this spending, so it moves along.
-        $refunds = $transaction->upi_number === null ? [] : BankTransaction::oppositeUpiPayment(
+        foreach ($this->refundsOf($transaction) as $refund) {
+            $this->file($refund, $categoryId, CategorySource::Refund);
+        }
+    }
+
+    /** @return Collection<int, BankTransaction> A refund cancels the spending, so it moves along. */
+    private function refundsOf(BankTransaction $transaction): Collection
+    {
+        return $transaction->upi_number === null ? new Collection : BankTransaction::oppositeUpiPayment(
             $transaction->user_id, $transaction->upi_number, $transaction->amount, $transaction->direction,
         )
             ->where('bank_account_id', $transaction->bank_account_id)
             ->where('category_source', CategorySource::Refund)
             ->whereNotNull('journal_entry_id')
+            ->with('bankAccount')
             ->get();
-
-        foreach ($refunds as $refund) {
-            $this->file($refund, $categoryId, CategorySource::Refund);
-        }
     }
 
-    private function file(BankTransaction $transaction, int $categoryId, CategorySource $source): void
+    /** @param array<int, BigDecimal> $parts */
+    private function divide(BankTransaction $transaction, array $parts, CategorySource $source): void
+    {
+        $old = $this->categoryLines($transaction)->pluck('ledgerAccount.name');
+        $names = LedgerAccount::whereKey(array_keys($parts))->pluck('name', 'id');
+        $entry = JournalEntry::findOrFail($transaction->journal_entry_id);
+
+        $this->ledger->divide($entry, $transaction->bankAccount->ledger_account_id, $parts);
+        $this->lock->record($transaction->user_id, [$entry->entry_date], count($parts) > 1 ? AuditAction::PaymentSplit : AuditAction::CategoryChanged, $transaction, [
+            'from' => $old->join(', ', ' and '),
+            'to' => collect(array_keys($parts))->map(fn (int $id) => $names[$id])->join(', ', ' and '),
+        ]);
+        $transaction->update(['category_source' => $source]);
+    }
+
+    /** @return Collection<int, JournalLine> */
+    private function categoryLines(BankTransaction $transaction): Collection
     {
         $lines = JournalLine::with('ledgerAccount')
             ->where('journal_entry_id', $transaction->journal_entry_id)
             ->where('ledger_account_id', '!=', $transaction->bankAccount->ledger_account_id)
+            ->orderBy('id')
             ->lockForUpdate()
             ->get();
 
-        if ($lines->count() !== 1) {
-            throw new ConflictException('This transaction is split, so it has more than one category.');
+        if ($lines->contains(fn (JournalLine $line) => $line->ledgerAccount->subtype === AccountSubtype::Bank)) {
+            throw new ConflictException('This is a transfer between your own accounts, so it has no category. Choose “Not a transfer” first.');
         }
 
-        if ($lines->first()->ledgerAccount->subtype === AccountSubtype::Bank) {
-            throw new ConflictException('This is a transfer between your own accounts, so it has no category. Choose “Not a transfer” first.');
+        return $lines;
+    }
+
+    private function file(BankTransaction $transaction, int $categoryId, CategorySource $source): void
+    {
+        $lines = $this->categoryLines($transaction);
+
+        if ($lines->count() !== 1) {
+            throw new ConflictException('This payment is split, so it has more than one category. Change its split instead.');
         }
 
         $line = $lines->first();
