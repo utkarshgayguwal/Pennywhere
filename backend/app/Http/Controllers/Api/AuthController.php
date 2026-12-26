@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\RegisterRequest;
+use App\Http\Resources\Auth\UserResource;
+use App\Services\Auth\RegistrationService;
+use App\Services\Auth\SessionService;
+use Illuminate\Http\JsonResponse;
+
+class AuthController extends Controller
+{
+    public function __construct(private readonly SessionService $sessions) {}
+
+    public function register(RegisterRequest $request, RegistrationService $registration): JsonResponse
+    {
+        $user = $registration->register($request->safe(['name', 'email', 'password']));
+        $this->sessions->start($request, $user);
+
+        return $this->created(new UserResource($user), 'Welcome!');
+    }
+}
