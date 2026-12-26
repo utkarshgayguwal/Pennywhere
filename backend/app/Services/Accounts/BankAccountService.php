@@ -38,4 +38,15 @@ class BankAccountService
                 ->load('bank');
         });
     }
+
+    /** @param array<string, mixed> $data */
+    public function update(BankAccount $account, array $data): BankAccount
+    {
+        return DB::transaction(function () use ($account, $data): BankAccount {
+            $account->update($data);
+            $account->ledgerAccount->update(['name' => $account->nickname]);
+
+            return $account->load('bank');
+        });
+    }
 }

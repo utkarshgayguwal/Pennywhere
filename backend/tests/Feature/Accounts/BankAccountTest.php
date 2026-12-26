@@ -50,4 +50,25 @@ class BankAccountTest extends TestCase
                 ->assertJsonStructure(['errors' => ['opening_balance']]);
         }
     }
+
+    public function test_renaming_keeps_the_number_and_renames_the_ledger_account(): void
+    {
+        $user = $this->registeredUser();
+        $this->actingAs($user)->postJson('/api/bank-accounts', $this->details());
+        $account = BankAccount::sole();
+
+        $this->patchJson("/api/bank-accounts/{$account->id}", ['nickname' => 'Main'])
+            ->assertOk()
+            ->assertJsonPath('data.last_four', '2345');
+
+        $this->assertSame('Main', $account->ledgerAccount()->sole()->name);
+    }
+
+    public function test_an_admin_cannot_touch_another_users_account(): void
+    {
+        $account = BankAccount::factory()->create();
+        $admin = $this->registeredUser()->assignRole('admin');
+
+        $this->actingAs($admin)->patchJson("/api/bank-accounts/{$account->id}", ['nickname' => 'Mine'])->assertNotFound();
+    }
 }

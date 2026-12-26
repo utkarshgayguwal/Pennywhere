@@ -28,4 +28,11 @@ class BankAccountController extends Controller
 
         return $this->created(new BankAccountResource($account), 'Account added.');
     }
+
+    public function update(SaveBankAccountRequest $request, BankAccount $bankAccount): JsonResponse
+    {
+        $account = $this->accounts->update($bankAccount, $request->validated());
+
+        return $this->success(new BankAccountResource($account), 'Account saved.');
+    }
 }
