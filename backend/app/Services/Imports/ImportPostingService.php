@@ -2,6 +2,7 @@
 
 namespace App\Services\Imports;
 
+use App\Enums\AuditAction;
 use App\Enums\CategorySource;
 use App\Enums\Direction;
 use App\Enums\EntrySource;
@@ -10,10 +11,12 @@ use App\Enums\SystemAccount;
 use App\Exceptions\ConflictException;
 use App\Models\BankAccount;
 use App\Models\BankTransaction;
+use App\Models\JournalEntry;
 use App\Models\JournalLine;
 use App\Models\LedgerAccount;
 use App\Models\StatementImport;
 use App\Services\Ledger\LedgerService;
+use App\Services\Ledger\MonthLock;
 use App\Services\Ledger\OpeningBalanceService;
 use App\Services\Recurring\RecurringService;
 use Brick\Math\BigDecimal;
@@ -29,6 +32,7 @@ class ImportPostingService
         private readonly LedgerService $ledger,
         private readonly OpeningBalanceService $openingBalances,
         private readonly RecurringService $recurring,
+        private readonly MonthLock $lock,
     ) {}
 
     public function confirm(StatementImport $import): StatementImport
@@ -44,6 +48,8 @@ class ImportPostingService
                 throw new ConflictException('The balances in this statement don’t add up, so a row may be missing. It can’t be added to your ledger.');
             }
 
+            $dates = $import->transactions()->distinct()->pluck('transaction_date')->all();
+            $this->lock->ensureOpen($import->user_id, $dates);
             $this->setOpeningBalance($import);
 
             foreach ($import->transactions()->with('ledgerAccount')->orderBy('id')->get() as $transaction) {
@@ -51,6 +57,7 @@ class ImportPostingService
             }
 
             $import->update(['status' => ImportStatus::Confirmed]);
+            $this->lock->record($import->user_id, $dates, AuditAction::StatementAdded, $import, ['account' => $import->bankAccount->nickname]);
             $this->recurring->refresh($import->bankAccount->user);
 
             return $import;
@@ -112,7 +119,8 @@ class ImportPostingService
 
         $lines = $otherSide === null
             ? collect()
-            : JournalLine::where('journal_entry_id', $otherSide->journal_entry_id)
+            : JournalLine::with('ledgerAccount')
+                ->where('journal_entry_id', $otherSide->journal_entry_id)
                 ->where('ledger_account_id', '!=', $otherSide->bankAccount->ledger_account_id)
                 ->get();
 
@@ -120,6 +128,13 @@ class ImportPostingService
         if ($lines->count() !== 1 || BankAccount::where('ledger_account_id', $lines->first()->ledger_account_id)->exists()) {
             return false;
         }
+
+        $dates = JournalEntry::whereKey($otherSide->journal_entry_id)->pluck('entry_date')->all();
+        $this->lock->ensureOpen($account->user_id, $dates);
+        $this->lock->record($account->user_id, $dates, AuditAction::CategoryChanged, $otherSide, [
+            'from' => $lines->first()->ledgerAccount->name,
+            'to' => $account->nickname,
+        ]);
 
         $lines->first()->update(['ledger_account_id' => $account->ledger_account_id]);
         $transaction->update([

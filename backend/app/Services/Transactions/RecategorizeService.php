@@ -3,12 +3,17 @@
 namespace App\Services\Transactions;
 
 use App\Enums\AccountSubtype;
+use App\Enums\AuditAction;
 use App\Enums\CategorySource;
 use App\Exceptions\ConflictException;
 use App\Models\BankTransaction;
+use App\Models\JournalEntry;
 use App\Models\JournalLine;
+use App\Models\LedgerAccount;
 use App\Models\User;
+use App\Services\Ledger\MonthLock;
 use App\Services\Merchants\MerchantService;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -17,7 +22,7 @@ use Illuminate\Support\Facades\DB;
  */
 class RecategorizeService
 {
-    public function __construct(private readonly MerchantService $merchants) {}
+    public function __construct(private readonly MerchantService $merchants, private readonly MonthLock $lock) {}
 
     /**
      * Files many transactions at once: all of them, or none. Nothing is remembered for later payments.
@@ -31,6 +36,9 @@ class RecategorizeService
                 ->whereNotNull('journal_entry_id')
                 ->with('bankAccount')
                 ->findOrFail($ids);
+
+            // Asked for all of them first, so that the message names every closed month.
+            $this->lock->ensureOpen($user->id, $this->entryDates($transactions->pluck('journal_entry_id')->all()));
 
             foreach ($transactions as $transaction) {
                 $this->fileWithRefunds($transaction, $categoryId);
@@ -46,6 +54,15 @@ class RecategorizeService
             $this->fileWithRefunds($transaction, $categoryId);
             $this->merchants->learn($transaction, $categoryId, $remember);
         });
+    }
+
+    /**
+     * @param  list<int>  $entryIds
+     * @return list<CarbonInterface>
+     */
+    private function entryDates(array $entryIds): array
+    {
+        return JournalEntry::whereKey($entryIds)->distinct()->pluck('entry_date')->all();
     }
 
     private function fileWithRefunds(BankTransaction $transaction, int $categoryId): void
@@ -82,7 +99,18 @@ class RecategorizeService
             throw new ConflictException('This is a transfer between your own accounts, so it has no category.');
         }
 
-        $lines->first()->update(['ledger_account_id' => $categoryId]);
+        $line = $lines->first();
+        $dates = $this->entryDates([$transaction->journal_entry_id]);
+        $this->lock->ensureOpen($transaction->user_id, $dates);
+
+        if ($line->ledger_account_id !== $categoryId) {
+            $this->lock->record($transaction->user_id, $dates, AuditAction::CategoryChanged, $transaction, [
+                'from' => $line->ledgerAccount->name,
+                'to' => LedgerAccount::whereKey($categoryId)->value('name'),
+            ]);
+        }
+
+        $line->update(['ledger_account_id' => $categoryId]);
         $transaction->update(['category_source' => $source]);
     }
 }

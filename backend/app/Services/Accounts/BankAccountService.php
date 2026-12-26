@@ -50,13 +50,15 @@ class BankAccountService
         return DB::transaction(function () use ($account, $data): BankAccount {
             $account->fill($data);
 
-            if ($account->isDirty(['opening_balance', 'opening_date']) && $account->hasConfirmedImports()) {
+            $isNewOpening = $account->isDirty(['opening_balance', 'opening_date']);
+
+            if ($isNewOpening && $account->hasConfirmedImports()) {
                 throw new ConflictException('The opening balance comes from your first statement, so it can’t be changed.');
             }
 
             $account->save();
             $account->ledgerAccount->update(['name' => $account->nickname]);
-            $this->openingBalances->sync($account);
+            $isNewOpening ? $this->openingBalances->sync($account) : $this->openingBalances->rename($account);
 
             return $account->load('bank');
         });

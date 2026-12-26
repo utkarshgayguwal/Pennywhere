@@ -2,18 +2,23 @@
 
 namespace App\Services\Categories;
 
+use App\Enums\AuditAction;
 use App\Enums\CategoryKind;
 use App\Exceptions\ConflictException;
 use App\Models\BankTransaction;
 use App\Models\CategorizationRule;
+use App\Models\JournalEntry;
 use App\Models\LedgerAccount;
 use App\Models\Merchant;
 use App\Models\User;
+use App\Services\Ledger\MonthLock;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class CategoryService
 {
+    public function __construct(private readonly MonthLock $lock) {}
+
     /** @return Collection<int, LedgerAccount> */
     public function listFor(User $user): Collection
     {
@@ -100,6 +105,10 @@ class CategoryService
 
         DB::transaction(function () use ($category, $into): void {
             $moved = ['ledger_account_id' => $into->id];
+            $dates = JournalEntry::whereRelation('lines', 'ledger_account_id', $category->id)->distinct()->pluck('entry_date')->all();
+
+            $this->lock->ensureOpen($category->user_id, $dates);
+            $this->lock->record($category->user_id, $dates, AuditAction::CategoriesMerged, $into, ['from' => $category->name, 'to' => $into->name]);
 
             $category->journalLines()->update($moved);
             BankTransaction::where('ledger_account_id', $category->id)->update($moved);

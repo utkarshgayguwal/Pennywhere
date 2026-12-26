@@ -12,6 +12,8 @@ use InvalidArgumentException;
 
 class LedgerService
 {
+    public function __construct(private readonly MonthLock $lock) {}
+
     /**
      * Records money moving from one account to another: debit where it went, credit where it left.
      * Both sides use the same amount, so the entry always balances.
@@ -34,6 +36,8 @@ class LedgerService
         }
 
         return DB::transaction(function () use ($user, $date, $description, $source, $to, $from, $amount): JournalEntry {
+            $this->lock->ensureOpen($user->id, [$date]);
+
             $entry = $user->journalEntries()->create([
                 'entry_date' => $date,
                 'description' => $description,
