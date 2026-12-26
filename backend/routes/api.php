@@ -44,6 +44,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::middleware('can:manage,import')->group(function () {
         Route::get('imports/{import}', [ImportController::class, 'show']);
         Route::post('imports/{import}/confirm', [ImportController::class, 'confirm']);
+        Route::delete('imports/{import}', [ImportController::class, 'destroy']);
         Route::get('imports/{import}/transactions', [ImportTransactionController::class, 'index']);
         Route::patch('imports/{import}/transactions/{transaction}', [ImportTransactionController::class, 'update'])->scopeBindings();
     });

@@ -11,6 +11,7 @@ use App\Services\Imports\ImportPostingService;
 use App\Services\Imports\StatementImportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 /**
  * Ownership of {import} is checked by the "can:manage" middleware in routes/api.php.
@@ -44,5 +45,12 @@ class ImportController extends Controller
         $import = $posting->confirm($import);
 
         return $this->success(new ImportDetailResource($import->load('bankAccount')), 'Added to your ledger.');
+    }
+
+    public function destroy(StatementImport $import): Response
+    {
+        $this->imports->discard($import);
+
+        return $this->noContent();
     }
 }

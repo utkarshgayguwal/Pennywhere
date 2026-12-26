@@ -94,4 +94,18 @@ class PreviewImportTest extends TestCase
         $this->patchJson("/api/imports/{$mine->id}/transactions/{$theirs->transactions()->first()->id}", ['category_id' => $category])
             ->assertNotFound();
     }
+
+    public function test_discarding_removes_the_rows_but_never_a_confirmed_import(): void
+    {
+        $account = $this->sbiAccount($this->registeredUser());
+        $import = $this->import($account, $this->aprilRows());
+
+        $this->deleteJson("/api/imports/{$import->id}")->assertNoContent();
+        $this->assertDatabaseEmpty('bank_transactions');
+
+        $confirmed = $this->import($account, $this->aprilRows());
+        $this->postJson("/api/imports/{$confirmed->id}/confirm")->assertOk();
+        $this->deleteJson("/api/imports/{$confirmed->id}")->assertConflict();
+        $this->assertDatabaseCount('bank_transactions', 4);
+    }
 }
