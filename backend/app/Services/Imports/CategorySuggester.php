@@ -48,11 +48,7 @@ class CategorySuggester
     /** @return Builder<BankTransaction> */
     private function sameUpiPayment(BankAccount $account, StatementRow $row): Builder
     {
-        return BankTransaction::where('user_id', $account->user_id)
-            ->where('upi_number', $row->upiNumber)
-            ->where('amount', (string) $row->amount)
-            ->where('direction', $row->direction->opposite())
-            ->orderBy('id');
+        return BankTransaction::oppositeUpiPayment($account->user_id, $row->upiNumber, (string) $row->amount, $row->direction);
     }
 
     private function uncategorized(BankAccount $account, Direction $direction): int

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\CategorySource;
 use App\Enums\Direction;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -50,6 +51,21 @@ class BankTransaction extends Model
     public function journalEntry(): BelongsTo
     {
         return $this->belongsTo(JournalEntry::class);
+    }
+
+    /**
+     * The same UPI payment seen from its other side: a refund in the same account, or a transfer
+     * in another account of the same user.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeOppositeUpiPayment(Builder $query, int $userId, string $upiNumber, string $amount, Direction $direction): void
+    {
+        $query->where('user_id', $userId)
+            ->where('upi_number', $upiNumber)
+            ->where('amount', $amount)
+            ->where('direction', $direction->opposite())
+            ->orderBy('id');
     }
 
     /**
