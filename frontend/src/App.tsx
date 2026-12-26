@@ -5,6 +5,7 @@ import { ErrorMessage } from './components/Message'
 import { AuthPage } from './features/auth/AuthPage'
 import { useUser } from './features/auth/session'
 import { AccountsPage } from './features/settings/AccountsPage'
+import { CategoriesPage } from './features/settings/CategoriesPage'
 
 export default function App() {
   const user = useUser()
@@ -34,6 +35,7 @@ export default function App() {
     <Routes>
       <Route element={<AppLayout user={user.data} />}>
         <Route path="/settings/accounts" element={<AccountsPage />} />
+        <Route path="/settings/categories" element={<CategoriesPage />} />
         {/* The dashboard takes over "/" in step 4. */}
         <Route path="*" element={<Navigate to="/settings/accounts" replace />} />
       </Route>
