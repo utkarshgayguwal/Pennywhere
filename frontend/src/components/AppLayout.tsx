@@ -12,6 +12,7 @@ const screens = [
   { to: '/transactions', label: 'Transactions' },
   { to: '/recurring', label: 'Recurring' },
   { to: '/budgets', label: 'Budgets' },
+  { to: '/goals', label: 'Goals' },
   { to: '/tags', label: 'Tags' },
   { to: '/net-worth', label: 'Net worth' },
   { to: '/reports', label: 'Reports' },

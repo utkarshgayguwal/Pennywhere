@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
 
 type Totals = { owned: string; owed: string; net_worth: string }
@@ -27,11 +27,17 @@ export type NetWorth = Totals & {
 
 export const useNetWorth = () => useQuery({ queryKey: ['net-worth'], queryFn: () => api<NetWorth>('GET', '/net-worth') })
 
+/** A goal follows what its account is worth. */
+function reload(client: QueryClient) {
+  client.invalidateQueries({ queryKey: ['goals'] })
+  return client.invalidateQueries({ queryKey: ['net-worth'] })
+}
+
 export function useSaveValue() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: ({ accountId, ...body }: { accountId: number; amount: string; date: string }) => api<unknown>('PUT', `/net-worth/accounts/${accountId}`, body),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['net-worth'] }),
+    onSuccess: () => reload(client),
   })
 }
 
@@ -39,6 +45,6 @@ export function useRemoveValue() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => api<void>('DELETE', `/net-worth/values/${id}`),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['net-worth'] }),
+    onSuccess: () => reload(client),
   })
 }
