@@ -25,7 +25,7 @@ class BankBalanceCheck
     /**
      * Accounts that had not started by that day are left out.
      *
-     * @return list<array{id: int, nickname: string, ledger_balance: string, bank_balance: ?string, on_the_way: string, difference: ?string, last_row_date: ?string, gaps: list<array{after: string, before: string, amount: string}>, only_in_records: list<array{date: string, description: string, amount: string}>}>
+     * @return list<array{id: int, nickname: string, ledger_balance: string, bank_balance: ?string, on_the_way: string, difference: ?string, last_row_date: ?string, gaps: list<array{after: string, before: string, amount: string}>, only_in_records: list<array{date: string, description: string, amount: string, by_hand: bool}>}>
      */
     public function at(User $user, CarbonImmutable $day): array
     {
@@ -36,7 +36,7 @@ class BankBalanceCheck
             ->all();
     }
 
-    /** @return array{id: int, nickname: string, ledger_balance: string, bank_balance: ?string, on_the_way: string, difference: ?string, last_row_date: ?string, gaps: list<array{after: string, before: string, amount: string}>, only_in_records: list<array{date: string, description: string, amount: string}>} */
+    /** @return array{id: int, nickname: string, ledger_balance: string, bank_balance: ?string, on_the_way: string, difference: ?string, last_row_date: ?string, gaps: list<array{after: string, before: string, amount: string}>, only_in_records: list<array{date: string, description: string, amount: string, by_hand: bool}>} */
     private function check(BankAccount $account, string $day): array
     {
         $ledger = $this->ledgerBalance($account, $day);
@@ -140,9 +140,9 @@ class BankBalanceCheck
     }
 
     /**
-     * Transfers the user marked, whose row is not in this account's statements.
+     * Transfers the user marked and payments they added, whose row is not in this account's statements.
      *
-     * @return list<array{date: string, description: string, amount: string}>
+     * @return list<array{date: string, description: string, amount: string, by_hand: bool}>
      */
     private function onlyInRecords(BankAccount $account, string $day): array
     {
@@ -157,6 +157,7 @@ class BankBalanceCheck
                 'date' => $line->journalEntry->entry_date->toDateString(),
                 'description' => $line->journalEntry->description,
                 'amount' => (string) $this->decimal($line->debit)->minus($line->credit),
+                'by_hand' => $line->journalEntry->source === EntrySource::Manual,
             ])
             ->sortBy('date')
             ->values()

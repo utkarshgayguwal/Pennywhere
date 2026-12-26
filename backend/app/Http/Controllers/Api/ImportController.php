@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\ImportStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Imports\StoreImportRequest;
 use App\Http\Resources\Imports\ImportDetailResource;
@@ -9,6 +10,7 @@ use App\Http\Resources\Imports\ImportResource;
 use App\Models\StatementImport;
 use App\Services\Imports\ImportPostingService;
 use App\Services\Imports\StatementImportService;
+use App\Services\Reconciliation\EntryMatcher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -18,7 +20,7 @@ use Illuminate\Http\Response;
  */
 class ImportController extends Controller
 {
-    public function __construct(private readonly StatementImportService $imports) {}
+    public function __construct(private readonly StatementImportService $imports, private readonly EntryMatcher $matcher) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -37,14 +39,14 @@ class ImportController extends Controller
 
     public function show(StatementImport $import): JsonResponse
     {
-        return $this->success(new ImportDetailResource($import->load('bankAccount')));
+        return $this->success($this->details($import));
     }
 
     public function confirm(StatementImport $import, ImportPostingService $posting): JsonResponse
     {
         $import = $posting->confirm($import);
 
-        return $this->success(new ImportDetailResource($import->load('bankAccount')), 'Added to your ledger.');
+        return $this->success($this->details($import), 'Added to your ledger.');
     }
 
     public function destroy(StatementImport $import): Response
@@ -52,5 +54,12 @@ class ImportController extends Controller
         $this->imports->discard($import);
 
         return $this->noContent();
+    }
+
+    private function details(StatementImport $import): ImportDetailResource
+    {
+        $import->load('bankAccount');
+
+        return new ImportDetailResource($import, $import->status === ImportStatus::Confirmed ? $this->matcher->countIn($import) : 0);
     }
 }

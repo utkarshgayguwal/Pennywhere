@@ -12,5 +12,7 @@ enum AuditAction: string
     case EntryAdded = 'entry_added';
     case EntryChanged = 'entry_changed';
     case EntryRemoved = 'entry_removed';
+    case EntryMatched = 'entry_matched';
+    case EntryUnmatched = 'entry_unmatched';
     case OpeningBalanceChanged = 'opening_balance_changed';
 }

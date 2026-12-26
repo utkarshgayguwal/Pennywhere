@@ -48,10 +48,22 @@ class JournalEntry extends Model
         return $this->hasMany(BankTransaction::class);
     }
 
+    /** Two bank rows share a transfer, so it is no longer the user's own entry about one of them. */
+    public function becomeTransfer(): void
+    {
+        $this->update(['source' => EntrySource::Import, 'own_account_id' => null]);
+    }
+
     /** The line of the account that was paid from or into. For an entry added by hand. */
     public function ownLine(): JournalLine
     {
         return $this->lines->firstOrFail('ledger_account_id', $this->own_account_id);
+    }
+
+    /** The line opposite the own account of an entry added by hand. */
+    public function categoryLine(): JournalLine
+    {
+        return $this->lines->firstOrFail(fn (JournalLine $line) => $line->ledger_account_id !== $this->own_account_id);
     }
 
     /** Seen from the own account of an entry added by hand. */

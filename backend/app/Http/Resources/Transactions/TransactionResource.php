@@ -4,6 +4,7 @@ namespace App\Http\Resources\Transactions;
 
 use App\Enums\AccountSubtype;
 use App\Enums\Direction;
+use App\Enums\EntrySource;
 use App\Enums\RecurringStatus;
 use App\Models\BankTransaction;
 use App\Services\Recurring\RecurringService;
@@ -31,6 +32,10 @@ class TransactionResource extends JsonResource
             'is_transfer' => $category->subtype === AccountSubtype::Bank,
             // A transfer whose row in the other account's statement is still missing has only one.
             'is_matched' => $this->journalEntry->bankTransactions->count() > 1,
+            // What the user had written down about this payment before the statement came.
+            'entry' => $this->journalEntry->source === EntrySource::Manual
+                ? ['id' => $this->journalEntry->id, 'description' => $this->journalEntry->description]
+                : null,
             'can_repeat' => $this->direction === Direction::Out && $this->merchant !== null && RecurringService::canRepeat($category),
             // The frequency of the recurring payment it belongs to. A suggestion does not count until the user agrees.
             'repeats' => $this->recurringItem?->status === RecurringStatus::Active ? $this->recurringItem->frequency : null,

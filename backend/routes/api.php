@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\BankController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\EntryController;
+use App\Http\Controllers\Api\EntryMatchController;
 use App\Http\Controllers\Api\ImportController;
 use App\Http\Controllers\Api\ImportTransactionController;
 use App\Http\Controllers\Api\LedgerController;
@@ -103,6 +104,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::middleware('can:manage,entry')->group(function () {
         Route::patch('entries/{entry}', [EntryController::class, 'update']);
         Route::delete('entries/{entry}', [EntryController::class, 'destroy']);
+        Route::post('entries/{entry}/match', [EntryMatchController::class, 'store']);
+        Route::delete('entries/{entry}/match', [EntryMatchController::class, 'destroy']);
     });
 
     Route::get('imports', [ImportController::class, 'index']);

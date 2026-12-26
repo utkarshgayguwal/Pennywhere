@@ -9,8 +9,10 @@ use App\Filters\Transactions\TransactionFilter;
 use App\Models\BankTransaction;
 use App\Models\JournalEntry;
 use App\Models\User;
+use App\Services\Reconciliation\EntryMatcher;
 use Brick\Math\BigDecimal;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +23,8 @@ use Illuminate\Support\Facades\DB;
 class TransactionService
 {
     public const array RELATIONS = ['bankAccount', 'merchant', 'recurringItem', 'journalEntry.lines.ledgerAccount', 'journalEntry.bankTransactions'];
+
+    public function __construct(private readonly EntryMatcher $matcher) {}
 
     /**
      * @param  array<string, mixed>  $filters
@@ -40,6 +44,9 @@ class TransactionService
         $ids = fn (int $byHand) => $page->getCollection()->where('by_hand', $byHand)->pluck('id');
         $rows = BankTransaction::with(self::RELATIONS)->findMany($ids(0))->keyBy('id');
         $entries = JournalEntry::with(ManualEntryService::RELATIONS)->findMany($ids(1))->keyBy('id');
+
+        $lookAlikes = $this->matcher->lookAlikes($entries);
+        $entries->each(fn (JournalEntry $entry) => $entry->setRelation('lookAlikes', $lookAlikes[$entry->id] ?? new Collection));
 
         return $page->through(fn (object $item) => $item->by_hand ? $entries[$item->id] : $rows[$item->id]);
     }

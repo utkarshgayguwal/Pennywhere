@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Imports;
 
 use App\Enums\ImportStatus;
+use App\Models\StatementImport;
 use Illuminate\Http\Request;
 
 /**
@@ -10,6 +11,11 @@ use Illuminate\Http\Request;
  */
 class ImportDetailResource extends ImportResource
 {
+    public function __construct(StatementImport $import, private readonly int $lookAlikes = 0)
+    {
+        parent::__construct($import);
+    }
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
@@ -23,6 +29,8 @@ class ImportDetailResource extends ImportResource
             'gap' => $previous !== null && $previous !== $this->opening_balance
                 ? ['previous_closing_balance' => $previous]
                 : null,
+            // Payments added by hand that seem to be in this statement too.
+            'look_alikes' => $this->lookAlikes,
         ];
     }
 }

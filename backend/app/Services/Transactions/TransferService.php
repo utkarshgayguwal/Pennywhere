@@ -49,6 +49,7 @@ class TransferService
 
             $this->recordChange($transaction, $entry, $line->ledgerAccount->name, $other->nickname);
             $line->update(['ledger_account_id' => $other->ledger_account_id]);
+            $entry->becomeTransfer();
             $filed = ['category_source' => CategorySource::Transfer, 'recurring_item_id' => null];
             $transaction->update($filed);
 

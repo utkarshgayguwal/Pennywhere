@@ -40,6 +40,7 @@ class TransactionFilter extends ListFilter
 
         $query->where(fn (Builder $query) => $query
             ->whereLike('narration', $like)
+            ->orWhereHas('journalEntry', fn (Builder $query) => $query->where('source', EntrySource::Manual)->whereLike('description', $like))
             ->orWhereHas('merchant', fn (Builder $query) => $query->whereLike('name', $like)));
     }
 }

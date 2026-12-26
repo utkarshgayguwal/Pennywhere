@@ -139,7 +139,7 @@ class ImportPostingService
         $otherSide = $this->oppositePayment($transaction)
             ->where('bank_account_id', '!=', $account->id)
             ->whereNotNull('journal_entry_id')
-            ->with('bankAccount')
+            ->with('bankAccount', 'journalEntry')
             ->first();
 
         $lines = $otherSide === null
@@ -162,6 +162,7 @@ class ImportPostingService
         ]);
 
         $lines->first()->update(['ledger_account_id' => $account->ledger_account_id]);
+        $otherSide->journalEntry->becomeTransfer();
         $transaction->update([
             'journal_entry_id' => $otherSide->journal_entry_id,
             'ledger_account_id' => $otherSide->bankAccount->ledger_account_id,
