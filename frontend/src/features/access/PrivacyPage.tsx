@@ -49,7 +49,7 @@ function Row({ grant }: { grant: Grant }) {
   return (
     <li className="border-b border-line py-5">
       <p className="font-medium break-words">
-        {grant.status === 'waiting' && `${who} asks to see ${scopeNames[grant.scope]}`}
+        {grant.status === 'waiting' && `${who} asks to see ${grant.sees_totals_until ? 'your transactions too' : scopeNames[grant.scope]}`}
         {grant.status === 'active' && `${who} can see ${scopeNames[grant.scope]} until ${momentTime(grant.expires_at ?? '')}`}
         {grant.status === 'declined' && `You declined ${who} on ${momentName(grant.declined_at ?? '')}`}
         {grant.status === 'stopped' && `You stopped the access of ${who} on ${momentTime(grant.stopped_at ?? '')}`}
@@ -71,17 +71,21 @@ function Row({ grant }: { grant: Grant }) {
   )
 }
 
+const leftOut = 'People are shown as “Person”, and the bank’s text, UPI IDs, account numbers, tags and what you typed yourself are left out.'
+
 const choices: { scope: Scope; label: string; note: string }[] = [
   { scope: 'totals', label: 'Only my totals', note: 'What you earned, spent and invested each month, and your spending by category, with the names of your categories.' },
   {
     scope: 'transactions',
     label: 'My totals and transactions',
-    note: 'Also each payment: its date, amount, category and shop. People are shown as “Person”, and the bank’s text, UPI IDs, account numbers, tags and what you typed yourself are left out.',
+    note: `Also each payment: its date, amount, category and shop. ${leftOut}`,
   },
 ]
 
 function AnswerForm({ grant, answer }: { grant: Grant; answer: ReturnType<typeof useAnswer> }) {
-  const [scope, setScope] = useState<Scope>('totals')
+  const [chosen, setScope] = useState<Scope>('totals')
+  const already = grant.sees_totals_until
+  const scope = already ? 'transactions' : chosen
   // Never more than what was asked for.
   const offered = grant.scope === 'totals' ? choices.slice(0, 1) : choices
 
@@ -93,18 +97,27 @@ function AnswerForm({ grant, answer }: { grant: Grant; answer: ReturnType<typeof
         answer.mutate({ id: grant.id, action: 'allow', scope, days: Number(new FormData(event.currentTarget).get('days')) })
       }}
     >
-      <fieldset>
-        <legend className="font-medium">What do you want to show?</legend>
-        {offered.map((choice) => (
-          <label key={choice.scope} className="mt-2 flex items-start gap-3">
-            <input type="radio" name="scope" className="mt-0.5 size-4 shrink-0 accent-accent" checked={scope === choice.scope} onChange={() => setScope(choice.scope)} />
-            <span>
-              {choice.label}
-              <span className="block text-muted">{choice.note}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
+      {already ? (
+        <>
+          <p>They can already see your totals until {momentTime(already)}. That stays the same, whatever you answer here.</p>
+          <p>
+            <span className="font-medium">If you allow this, they also see each payment:</span> its date, amount, category and shop. {leftOut}
+          </p>
+        </>
+      ) : (
+        <fieldset>
+          <legend className="font-medium">What do you want to show?</legend>
+          {offered.map((choice) => (
+            <label key={choice.scope} className="mt-2 flex items-start gap-3">
+              <input type="radio" name="scope" className="mt-0.5 size-4 shrink-0 accent-accent" checked={scope === choice.scope} onChange={() => setScope(choice.scope)} />
+              <span>
+                {choice.label}
+                <span className="block text-muted">{choice.note}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
       <div className="flex items-end gap-3">
         <div className="w-40">
           <SelectField label="For how long?" name="days" defaultValue="1">

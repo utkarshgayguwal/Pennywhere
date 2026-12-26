@@ -22,6 +22,7 @@ The names of your categories are shown. So a category that you named after a per
 
 ## Rules worth knowing
 
+- If an admin can already see your totals and asks for your transactions too, you answer only about the transactions. The totals stay for as long as you allowed them, also when you decline.
 - A permission is for the one admin who asked. Another admin has to ask too.
 - An admin has only one open request to you at a time, and can take it back.
 - Someone who stops being an admin loses the access with it.

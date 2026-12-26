@@ -23,6 +23,8 @@ class AccessGrantResource extends JsonResource
             'status' => $this->status(),
             'scope' => $this->scope,
             'reason' => $this->reason,
+            // Of a request for more: until when this admin can see the totals anyway.
+            'sees_totals_until' => $this->whenLoaded('current', fn () => $this->current?->expires_at, null),
             'asked_at' => $this->created_at,
             'granted_at' => $this->granted_at,
             'expires_at' => $this->expires_at,

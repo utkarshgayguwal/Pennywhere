@@ -23,12 +23,21 @@ class AccessService
     /** @return LengthAwarePaginator<int, AccessGrant> open requests first */
     public function listFor(User $user): LengthAwarePaginator
     {
-        return AccessGrant::where('user_id', $user->id)
+        $grants = AccessGrant::where('user_id', $user->id)
             ->with(['admin', 'views' => fn ($views) => $views->limit(self::VIEWS_SHOWN)])
             ->withCount('views')
             ->orderByRaw('granted_at IS NULL AND declined_at IS NULL DESC')
             ->orderByDesc('id')
             ->paginate(20);
+        $active = AccessGrant::where('user_id', $user->id)->active()->orderByDesc('expires_at')->get();
+
+        // Someone who asks for more is not asked about again what they can see already.
+        $grants->getCollection()->each(fn (AccessGrant $grant) => $grant->setRelation(
+            'current',
+            $grant->status() === AccessStatus::Waiting ? $active->firstWhere('admin_id', $grant->admin_id) : null,
+        ));
+
+        return $grants;
     }
 
     public function request(User $admin, User $user, AccessScope $scope, string $reason): AccessGrant
@@ -65,6 +74,10 @@ class AccessService
         return $this->change($grant, AccessStatus::Waiting, function (AccessGrant $grant) use ($scope, $days): void {
             if (! $grant->scope->covers($scope)) {
                 throw new ConflictException('The admin asked only for your totals.');
+            }
+
+            if (AccessGrant::where('user_id', $grant->user_id)->where('admin_id', $grant->admin_id)->active()->get()->contains(fn (AccessGrant $current) => $current->scope->covers($scope))) {
+                throw new ConflictException('They can already see this. Load the page again.');
             }
 
             $grant->update(['scope' => $scope, 'granted_at' => now(), 'expires_at' => now()->addDays($days)]);

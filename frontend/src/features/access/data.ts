@@ -16,6 +16,8 @@ export type Grant = {
   status: Status
   scope: Scope
   reason: string
+  /** Of a request for more: until when this admin can see your totals anyway. */
+  sees_totals_until: string | null
   asked_at: string
   granted_at: string | null
   expires_at: string | null

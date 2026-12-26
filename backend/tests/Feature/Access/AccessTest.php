@@ -148,6 +148,36 @@ class AccessTest extends TestCase
         $this->assertSees(200, 403);
     }
 
+    public function test_a_request_for_more_does_not_ask_for_the_totals_again(): void
+    {
+        $this->allow('totals', 7);
+        $id = $this->ask('transactions');
+
+        $this->actingAs($this->user)->getJson('/api/access')
+            ->assertJsonPath('data.0.sees_totals_until', '2026-05-17T12:00:00.000000Z')
+            ->assertJsonPath('data.1.sees_totals_until', null);
+        $this->postJson("/api/access/{$id}/allow", ['scope' => 'totals', 'days' => 1])->assertConflict();
+        $this->postJson("/api/access/{$id}/allow", ['scope' => 'transactions', 'days' => 1])->assertOk();
+        $this->assertSees(200, 200);
+
+        // The totals stay for as long as they were allowed.
+        $this->travel(1)->days();
+        $this->assertSees(200, 403);
+
+        // Once those have ended too, a request that is still open is about both again.
+        $this->ask('transactions');
+        $this->travel(6)->days();
+        $this->actingAs($this->user)->getJson('/api/access')->assertJsonPath('data.0.sees_totals_until', null);
+    }
+
+    public function test_declining_more_keeps_the_totals(): void
+    {
+        $this->allow('totals');
+        $id = $this->ask('transactions');
+        $this->actingAs($this->user)->postJson("/api/access/{$id}/decline")->assertOk();
+        $this->assertSees(200, 403);
+    }
+
     public function test_the_user_sees_every_look(): void
     {
         $this->allow();
