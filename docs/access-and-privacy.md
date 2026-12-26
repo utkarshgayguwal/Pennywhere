@@ -41,7 +41,9 @@ While permission is active:
 - Encrypt saved account numbers (`bank_accounts`) and the user's own UPI IDs (`upi_ids`) with Laravel's encrypted casts.
 - Mask full account numbers inside bank descriptions before saving them. UPI IDs inside descriptions, and in merchant patterns, stay readable so that search and rules work. They are never sent to an admin.
 - Encrypt queued jobs that carry statement text.
-- Keep uploaded PDFs in private storage and delete them after a confirmed import, unless the user chose to keep them.
+- Never store uploaded PDFs. Read them during upload and throw them away.
+- Database errors are logged without the values, because those can be bank descriptions.
+- Laravel Boost is limited to `expense_tracker_test` in `.mcp.json`, so real data in `expense_tracker` is not offered to a coding assistant.
 - Create the first admin with a terminal command. Sign-up on the website only ever gives the `user` role.
 - No "log in as user" feature.
 - Policies check ownership on every record, and every query is limited to the signed-in user. The only exception is an admin read covered by an active `access_grants` row.

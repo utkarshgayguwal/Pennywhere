@@ -38,6 +38,11 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | Statement text in the queue | Encrypted jobs | It would otherwise sit readable in the database |
 | Admin timing | Users, counts and import health end stage 1; permission-based access is stage 2 | Neither was in the plan; admins see no money data until then |
 | Commits | Base setup on `main`; new features that need testing on `feature/<feature-name>`; no pushing | Utkarsh's git rules |
+| Uploaded PDFs | Never stored | Nothing uses the file after it is read, so keeping it only adds risk |
+| Opening balance | The earliest imported statement sets it | The bank's figure is more reliable than a typed one |
+| Statement with a balance break | Can be viewed, not confirmed | The ledger must agree with the bank |
+| Waiting previews | One per account at a time | Rows in one preview would look like duplicates in another |
+| Moving money to cash, wallets, cards or loans | Offered beside the categories as “Moved, not spent” | An ATM withdrawal is not spending |
 
 ## Dropped or replaced
 
