@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\Categories\CategoryResource;
+use App\Services\Categories\CategoryService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * {category} is limited to category accounts in AppServiceProvider, and its owner is
+ * checked by the "can:manage" middleware in routes/api.php.
+ */
+class CategoryController extends Controller
+{
+    public function __construct(private readonly CategoryService $categories) {}
+
+    public function index(Request $request): JsonResponse
+    {
+        return $this->success(CategoryResource::collection($this->categories->listFor($request->user())));
+    }
+}
