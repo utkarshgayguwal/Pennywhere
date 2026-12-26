@@ -45,6 +45,8 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | Moving money to cash, wallets, cards or loans | Offered beside the categories as “Moved, not spent” | An ATM withdrawal is not spending |
 | How sure the app is of a category | Not stored; `category_source` says what decided it | Every layer is an exact match, so a score would be made up |
 | Unknown UPI payee | Treated as a person: ask before remembering | A personal QR code looks the same for a small shop and a friend |
+| New keyword rule | Tried before all older ones | The newest wish should win; any rule can be moved to the front |
+| Merging categories | Only within the same kind, and never the ones the app needs | Merging spending into income would change what the books say |
 
 ## Dropped or replaced
 

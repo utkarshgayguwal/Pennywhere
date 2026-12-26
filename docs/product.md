@@ -99,7 +99,8 @@ You can keep several dashboards, such as “My month” and “Accountant”, an
 | You can change | How |
 | --- | --- |
 | Categories | Add, rename, nest, recolour, merge or archive |
-| Rules | Build “if description contains X and amount is above Y, then category Z”, and preview the result first |
+| Shops and people | Name them, set their category, merge two entries for the same one |
+| Rules | Build “if description contains X, then category Z”, preview the result first, and choose which rule is tried first. Later: “and amount is above Y” |
 | Dashboards and reports | Drag, resize, add blocks, save any filter as a view |
 | Banks | Mark the columns of a new statement once and save the layout |
 | Features | Switch budgets, goals, tags or the ledger off if you don’t use them |
