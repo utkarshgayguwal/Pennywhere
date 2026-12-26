@@ -58,6 +58,18 @@ abstract class BaseStatementParser
         return false;
     }
 
+    /** Whether the bank wraps a description at whatever letter reaches the edge of the column, never at a space. */
+    protected function breaksAnywhere(): bool
+    {
+        return false;
+    }
+
+    /** Finds the account number in the text at the start of the statement. */
+    protected function accountNumberPattern(): string
+    {
+        return '/Account\s*(?:Number|No\.?)\s*:?\s*([\dX*]{5,14}\d{4})\b/i';
+    }
+
     /**
      * Whether a description, without its spaces, has its end. When the last row of a page does not,
      * the rest is looked for around the footer and at the top of the next page.
@@ -116,7 +128,16 @@ abstract class BaseStatementParser
         $found = $this->completeRows($found, $loose, $join);
         $rows = array_map(fn (array $row) => $this->row($row, $join($row['details'])), $found);
 
-        return new ParsedStatement($this->newestFirst() ? array_reverse($rows) : $rows, $this->accountNumber($words));
+        return $this->oldestFirst(new ParsedStatement($rows, $this->accountNumber($words)));
+    }
+
+    /** The bank's usual order is used, unless the balances only add up the other way round. */
+    private function oldestFirst(ParsedStatement $asPrinted): ParsedStatement
+    {
+        $reversed = new ParsedStatement(array_reverse($asPrinted->rows), $asPrinted->accountNumber);
+        [$usual, $other] = $this->newestFirst() ? [$reversed, $asPrinted] : [$asPrinted, $reversed];
+
+        return $usual->breaks() !== [] && $other->breaks() === [] ? $other : $usual;
     }
 
     /**
@@ -459,7 +480,9 @@ abstract class BaseStatementParser
 
         foreach ($lines as $index => $line) {
             $previous = $lines[$index - 1] ?? null;
-            $wasCut = $previous !== null && $columnRight - $previous->right() < $previous->characterWidth();
+            // Where any letter can be the one that no longer fitted, it can be a wide one.
+            $wasCut = $previous !== null
+                && $columnRight - $previous->right() < $previous->characterWidth() * ($this->breaksAnywhere() ? 2 : 1);
             $text .= ($previous === null || $wasCut ? '' : ' ').$line->text();
         }
 
@@ -582,6 +605,6 @@ abstract class BaseStatementParser
     {
         $text = implode(' ', array_column(array_slice($words, 0, 300), 'text'));
 
-        return preg_match('/Account\s*(?:Number|No\.?)\s*:?\s*([\dX*]{5,14}\d{4})\b/i', $text, $match) ? $match[1] : null;
+        return preg_match($this->accountNumberPattern(), $text, $match) ? $match[1] : null;
     }
 }

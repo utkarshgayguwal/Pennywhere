@@ -128,6 +128,59 @@ class StatementPdf
         return $pdf->build();
     }
 
+    /**
+     * An IndusInd Bank statement. Each row is [date, particulars, reference, withdrawal, deposit, balance].
+     *
+     * @param  list<array{string, string, string, string, string, string}>  $rows
+     */
+    public static function indusind(array $rows, string $account = '100000000001', int $rowsPerPage = 15): string
+    {
+        $pdf = new self;
+
+        foreach (array_chunk($rows, $rowsPerPage) as $index => $chunk) {
+            $y = 60.0;
+
+            if ($index === 0) {
+                $pdf->text(50, 40, 'Account Statement');
+                $pdf->text(50, 52, $account);
+
+                foreach ([80 => 'Account No.', 170 => 'Account Type', 280 => 'Currency', 370 => 'Lien Amount', 470 => 'Balance'] as $x => $heading) {
+                    $pdf->text($x, 90, $heading);
+                }
+
+                foreach ([73 => $account, 170 => 'SAVINGS', 280 => 'INR', 370 => '0.00', 470 => '9,999.00'] as $x => $value) {
+                    $pdf->text($x, 110, $value);
+                }
+
+                foreach ([50 => 'Date', 125 => 'Particulars', 255 => 'Chq No/Ref No', 345 => 'Withdrawal', 435 => 'Deposit', 495 => 'Balance'] as $x => $heading) {
+                    $pdf->text($x, 150, $heading);
+                }
+
+                $y = 175.0;
+            }
+
+            foreach ($chunk as [$date, $particulars, $reference, $withdrawal, $deposit, $balance]) {
+                $lines = str_split($particulars, 26);
+                $pdf->text(50, $y, $date);
+                $pdf->text(255, $y, $reference);
+                $pdf->rightText(395, $y, $withdrawal);
+                $pdf->rightText(468, $y, $deposit);
+                $pdf->rightText(528, $y, $balance);
+
+                foreach ($lines as $number => $line) {
+                    $pdf->text(125, $y + $number * self::LINE_HEIGHT, $line);
+                }
+
+                $y += count($lines) * self::LINE_HEIGHT + 2 * self::ROW_GAP;
+            }
+
+            $pdf->text(50, 790, 'This is a computer generated statement and needs no signature.');
+            $pdf->finishPage();
+        }
+
+        return $pdf->build();
+    }
+
     /** Locks a PDF the way banks do. */
     public static function lock(string $pdf, string $password): string
     {

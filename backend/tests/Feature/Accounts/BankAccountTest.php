@@ -45,10 +45,12 @@ class BankAccountTest extends TestCase
 
     public function test_banks_say_whether_their_statements_can_be_read(): void
     {
+        Bank::create(['parser_key' => 'other', 'name' => 'Some Other Bank']);
+
         $banks = collect($this->actingAs($this->registeredUser())->getJson('/api/banks')->assertOk()->json('data'))->pluck('can_import', 'name');
 
-        $this->assertTrue($banks['State Bank of India'] && $banks['Airtel Payments Bank']);
-        $this->assertFalse($banks['IndusInd Bank']);
+        $this->assertTrue($banks['State Bank of India'] && $banks['IndusInd Bank'] && $banks['Airtel Payments Bank']);
+        $this->assertFalse($banks['Some Other Bank']);
     }
 
     public function test_amounts_must_be_text_with_at_most_two_decimals(): void
