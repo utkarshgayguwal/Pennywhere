@@ -1,8 +1,10 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 import { Button } from '../../components/Button'
 import { ErrorMessage } from '../../components/Message'
-import { periodAround, shiftPeriod, today, type DateRange, type Period } from '../../lib/period'
+import { PeriodBar } from '../../components/PeriodBar'
+import { usePeriod } from '../../components/usePeriod'
+import type { Period } from '../../lib/period'
 import { FixedOutflowWidget } from '../../widgets/FixedOutflowWidget'
 import { FreeToSpendWidget } from '../../widgets/FreeToSpendWidget'
 import { MoneyStoryWidget } from '../../widgets/MoneyStoryWidget'
@@ -12,44 +14,20 @@ import { widgetTitles, widgetWidths } from '../../widgets/titles'
 import { useImports } from '../imports/data'
 import { useDashboard, useSaveDashboard, type WidgetType } from './data'
 import { LayoutEditor } from './LayoutEditor'
-import { PeriodBar, type Range } from './PeriodBar'
 
 // Only the blocks with a chart need the chart library, so it loads with them.
 const MonthsWidget = lazy(() => import('../../widgets/MonthsWidget').then((file) => ({ default: file.MonthsWidget })))
 const CategoriesWidget = lazy(() => import('../../widgets/CategoriesWidget').then((file) => ({ default: file.CategoriesWidget })))
-
-const isRange = (text: string | null): text is Range => ['month', 'quarter', 'half_year', 'year', 'custom'].includes(text ?? '')
 
 export function DashboardPage() {
   const dashboard = useDashboard()
   const save = useSaveDashboard()
   const imports = useImports(1)
   const [isEditing, setIsEditing] = useState(false)
-  const [params, setParams] = useSearchParams()
+  const { range, period, show, changeRange, step } = usePeriod(dashboard.data?.date_range ?? 'month')
 
   if (dashboard.isPending) return <p className="text-muted">Loading…</p>
   if (dashboard.isError) return <ErrorMessage error={dashboard.error} />
-
-  // The address holds the period, so that coming back from a list of transactions shows the same one.
-  const chosen = params.get('range')
-  const range: Range = isRange(chosen) ? chosen : dashboard.data.date_range
-  const periodIn = (address: URLSearchParams): Period => {
-    const [from, to] = [address.get('from'), address.get('to')]
-    return from && to ? { from, to } : periodAround(range === 'custom' ? 'month' : range, today())
-  }
-  const period = periodIn(params)
-  // The address changes a moment before the screen does. Quick clicks must build on each other, so they start from the address.
-  const latest = () => periodIn(new URLSearchParams(window.location.search))
-
-  const show = (nextRange: Range, next: Period) => setParams({ range: nextRange, ...next })
-
-  function changeRange(next: Range) {
-    const { to } = latest()
-    if (next === 'custom') return show('custom', latest())
-    // Stay near what is on screen, but never beyond today.
-    show(next, periodAround(next, to < today() ? to : today()))
-    save.mutate({ date_range: next as DateRange })
-  }
 
   if (isEditing)
     return (
@@ -70,7 +48,16 @@ export function DashboardPage() {
         </Button>
       </div>
       <div className="mt-6">
-        <PeriodBar range={range} period={period} onRange={changeRange} onStep={(steps) => range !== 'custom' && show(range, shiftPeriod(range, latest(), steps))} onDates={(next) => show('custom', next)} />
+        <PeriodBar
+          range={range}
+          period={period}
+          onRange={(next) => {
+            changeRange(next)
+            if (next !== 'custom') save.mutate({ date_range: next })
+          }}
+          onStep={step}
+          onDates={(next) => show('custom', next)}
+        />
       </div>
       <ErrorMessage error={save.error} />
       {isEmpty && (

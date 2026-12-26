@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { Button } from '../../components/Button'
-import { TextField } from '../../components/Field'
-import { periodName, today, type DateRange, type Period } from '../../lib/period'
-
-export type Range = DateRange | 'custom'
+import { periodName, today, type Period } from '../lib/period'
+import { Button } from './Button'
+import { TextField } from './Field'
+import type { Range } from './usePeriod'
 
 const ranges: { range: Range; label: string }[] = [
   { range: 'month', label: 'Month' },
