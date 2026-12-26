@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Services\Reports;
+
+use Carbon\CarbonImmutable;
+
+/**
+ * A range of days, both ends included.
+ */
+final readonly class Period
+{
+    /** Statements are from Indian banks, so "today" is the day in India. */
+    private const string TIMEZONE = 'Asia/Kolkata';
+
+    private function __construct(public CarbonImmutable $from, public CarbonImmutable $to) {}
+
+    public static function between(string $from, string $to): self
+    {
+        return new self(CarbonImmutable::parse($from), CarbonImmutable::parse($to));
+    }
+
+    /**
+     * What to compare with. Whole months are compared with the same number of months before, anything
+     * else with the same number of days. While a period is still running, only as much of the one before
+     * is used, so that 10 days are not compared with a full month.
+     */
+    public function previous(): self
+    {
+        $today = CarbonImmutable::parse(CarbonImmutable::now(self::TIMEZONE)->toDateString());
+        $isRunning = $today >= $this->from && $today < $this->to;
+        $dayBefore = $this->from->subDay();
+
+        if ($this->isWholeMonths()) {
+            $months = $this->months();
+            $end = $isRunning ? $today->subMonthsNoOverflow($months)->min($dayBefore) : $dayBefore;
+
+            return new self($this->from->subMonthsNoOverflow($months), $end);
+        }
+
+        $start = $this->from->subDays($this->days());
+
+        return new self($start, $isRunning ? $start->addDays((int) $this->from->diffInDays($today)) : $dayBefore);
+    }
+
+    /** At least six months, up to the month this period ends in, so that a chart has something to compare. */
+    public function widenedToMonths(int $atLeast = 6): self
+    {
+        $to = $this->to->endOfMonth()->startOfDay();
+        $from = $this->from->startOfMonth()->min($to->startOfMonth()->subMonths($atLeast - 1));
+
+        return new self($from, $to);
+    }
+
+    /** @return list<string> such as "2026-04" */
+    public function monthNames(): array
+    {
+        $names = [];
+
+        for ($month = $this->from->startOfMonth(); $month <= $this->to; $month = $month->addMonth()) {
+            $names[] = $month->format('Y-m');
+        }
+
+        return $names;
+    }
+
+    /** @return array{string, string} */
+    public function dates(): array
+    {
+        return [$this->from->toDateString(), $this->to->toDateString()];
+    }
+
+    private function isWholeMonths(): bool
+    {
+        return $this->from->day === 1 && $this->to->isLastOfMonth();
+    }
+
+    private function months(): int
+    {
+        return count($this->monthNames());
+    }
+
+    private function days(): int
+    {
+        return (int) $this->from->diffInDays($this->to) + 1;
+    }
+}
