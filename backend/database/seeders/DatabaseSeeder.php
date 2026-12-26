@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\Role as RoleName;
+use App\Models\Bank;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
 
@@ -15,6 +16,14 @@ class DatabaseSeeder extends Seeder
     {
         foreach (RoleName::cases() as $role) {
             Role::findOrCreate($role->value, 'web');
+        }
+
+        foreach ([
+            'sbi' => 'State Bank of India',
+            'indusind' => 'IndusInd Bank',
+            'airtel' => 'Airtel Payments Bank',
+        ] as $key => $name) {
+            Bank::firstOrCreate(['parser_key' => $key], ['name' => $name]);
         }
     }
 }
