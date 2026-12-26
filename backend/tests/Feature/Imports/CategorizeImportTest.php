@@ -3,6 +3,7 @@
 namespace Tests\Feature\Imports;
 
 use App\Models\LedgerAccount;
+use App\Models\MerchantAlias;
 use App\Models\StatementImport;
 use App\Models\User;
 use Illuminate\Testing\TestResponse;
@@ -129,5 +130,18 @@ class CategorizeImportTest extends TestCase
         $theirs = $this->import($this->sbiAccount($this->registeredUser()), $rows);
 
         $this->rows($theirs)->assertJsonPath('data.0.category_source', 'none')->assertJsonPath('data.0.merchant.remembered_category_id', null);
+    }
+
+    public function test_discarding_forgets_new_names_but_not_what_was_taught(): void
+    {
+        $rows = [$this->paid('SAMPLE STORE/YESB/paytmqr1@ok', 900), $this->paid('SAMPLE PERSON/YESB/9000000000@ok', 800, '400000000002')];
+        $account = $this->sbiAccount($this->user);
+        $import = $this->import($account, $rows);
+        $this->choose($import, 0, 'Groceries');
+
+        $this->deleteJson("/api/imports/{$import->id}")->assertNoContent();
+
+        $this->assertSame(['samplestore|paytmqr1@ok'], MerchantAlias::pluck('pattern')->all());
+        $this->rows($this->import($account, $rows))->assertJsonPath('data.0.category.name', 'Groceries');
     }
 }

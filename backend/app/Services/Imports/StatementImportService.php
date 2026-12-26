@@ -110,7 +110,14 @@ class StatementImportService
                 throw new ConflictException('This statement is already in your ledger, so it can’t be discarded.');
             }
 
+            $merchantIds = $import->transactions()->whereNotNull('merchant_id')->distinct()->pluck('merchant_id');
             $import->delete();
+
+            // Names seen only in this statement go with it. What the user taught the app stays.
+            Merchant::whereKey($merchantIds)
+                ->whereNull('default_ledger_account_id')
+                ->whereDoesntHave('transactions')
+                ->delete();
         });
     }
 

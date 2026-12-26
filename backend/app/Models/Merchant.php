@@ -26,6 +26,12 @@ class Merchant extends Model
         return $this->hasMany(MerchantAlias::class);
     }
 
+    /** @return HasMany<BankTransaction, $this> */
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(BankTransaction::class);
+    }
+
     /** @return BelongsTo<LedgerAccount, $this> */
     public function defaultCategory(): BelongsTo
     {
