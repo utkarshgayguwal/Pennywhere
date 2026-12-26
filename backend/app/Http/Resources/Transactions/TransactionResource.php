@@ -7,6 +7,7 @@ use App\Enums\Direction;
 use App\Enums\EntrySource;
 use App\Enums\RecurringStatus;
 use App\Models\BankTransaction;
+use App\Models\GroupedEntry;
 use App\Models\JournalLine;
 use App\Services\Recurring\RecurringService;
 use Illuminate\Http\Request;
@@ -43,6 +44,8 @@ class TransactionResource extends JsonResource
             'entry' => $this->journalEntry->source === EntrySource::Manual
                 ? ['id' => $this->journalEntry->id, 'description' => $this->journalEntry->description]
                 : null,
+            // The same, when it was several entries.
+            'grouped_entries' => $this->groupedEntries->map(fn (GroupedEntry $entry) => $entry->only('id', 'description', 'amount')),
             'can_repeat' => $this->direction === Direction::Out && $this->merchant !== null && RecurringService::canRepeat($category),
             // The frequency of the recurring payment it belongs to. A suggestion does not count until the user agrees.
             'repeats' => $this->recurringItem?->status === RecurringStatus::Active ? $this->recurringItem->frequency : null,

@@ -9,6 +9,7 @@ use App\Filters\Transactions\TransactionFilter;
 use App\Models\BankTransaction;
 use App\Models\JournalEntry;
 use App\Models\User;
+use App\Services\Reconciliation\EntryGrouper;
 use App\Services\Reconciliation\EntryMatcher;
 use Brick\Math\BigDecimal;
 use Generator;
@@ -23,9 +24,9 @@ use Illuminate\Support\Facades\DB;
  */
 class TransactionService
 {
-    public const array RELATIONS = ['bankAccount', 'merchant', 'recurringItem', 'journalEntry.lines.ledgerAccount', 'journalEntry.bankTransactions', 'journalEntry.tags'];
+    public const array RELATIONS = ['bankAccount', 'merchant', 'recurringItem', 'journalEntry.lines.ledgerAccount', 'journalEntry.bankTransactions', 'journalEntry.tags', 'groupedEntries'];
 
-    public function __construct(private readonly EntryMatcher $matcher) {}
+    public function __construct(private readonly EntryMatcher $matcher, private readonly EntryGrouper $grouper) {}
 
     /**
      * @param  array<string, mixed>  $filters
@@ -40,7 +41,10 @@ class TransactionService
         $entries = JournalEntry::with(ManualEntryService::RELATIONS)->findMany($ids(1))->keyBy('id');
 
         $lookAlikes = $this->matcher->lookAlikes($entries);
-        $entries->each(fn (JournalEntry $entry) => $entry->setRelation('lookAlikes', $lookAlikes[$entry->id] ?? new Collection));
+        $groups = collect($this->grouper->suggestions($user, $entries->filter(fn (JournalEntry $entry) => $entry->bankTransactions->isEmpty())->values()));
+        $entries->each(fn (JournalEntry $entry) => $entry
+            ->setRelation('lookAlikes', $lookAlikes[$entry->id] ?? new Collection)
+            ->setRelation('group', $groups->first(fn (array $group) => $group['entries']->contains($entry))));
 
         return $page->through(fn (object $item) => $item->by_hand ? $entries[$item->id] : $rows[$item->id]);
     }

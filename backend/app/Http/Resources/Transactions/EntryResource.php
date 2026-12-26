@@ -39,6 +39,8 @@ class EntryResource extends JsonResource
                 'narration' => $row->narration,
                 'account' => $row->bankAccount->nickname,
             ]), []),
+            // Other entries that together with this one add up to a bank row.
+            'group' => $this->whenLoaded('group', fn () => $this->group === null ? null : new EntryGroupResource($this->group), null),
         ];
     }
 }

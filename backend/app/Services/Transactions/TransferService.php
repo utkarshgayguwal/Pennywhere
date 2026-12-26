@@ -41,6 +41,10 @@ class TransferService
     public function mark(BankTransaction $transaction, BankAccount $other): void
     {
         DB::transaction(function () use ($transaction, $other): void {
+            if ($transaction->groupedEntries()->exists()) {
+                throw new ConflictException('This payment is made of entries you added. Choose “Not the same payment” first.');
+            }
+
             $entry = $this->entryOf($transaction);
             $line = $this->categoryLine($transaction, $entry);
             $match = $this->rowIn($other, $transaction);
@@ -125,6 +129,7 @@ class TransferService
     {
         return $this->otherSide($transaction->user_id, $transaction->direction, $transaction->amount, $transaction->transaction_date, $transaction->upi_number)
             ->where('bank_account_id', $other->id)
+            ->whereDoesntHave('groupedEntries')
             ->with('bankAccount', 'journalEntry.lines.ledgerAccount')
             ->get()
             ->first(fn (BankTransaction $row) => $row->journalEntry->lines->count() === 2 && $row->currentCategory()->subtype !== AccountSubtype::Bank);

@@ -5,6 +5,7 @@ namespace App\Services\Accounts;
 use App\Enums\SystemAccount;
 use App\Exceptions\ConflictException;
 use App\Models\BankAccount;
+use App\Models\GroupedEntry;
 use App\Models\User;
 use App\Services\Ledger\OpeningBalanceService;
 use Illuminate\Database\Eloquent\Collection;
@@ -74,7 +75,7 @@ class BankAccountService
             $ledgerAccount = $account->ledgerAccount;
             $this->openingBalances->remove($account);
 
-            if ($ledgerAccount->journalLines()->exists()) {
+            if ($ledgerAccount->journalLines()->exists() || GroupedEntry::where('own_account_id', $ledgerAccount->id)->exists()) {
                 throw new ConflictException('Transfers or entries you added use this account, so it can’t be deleted.');
             }
 

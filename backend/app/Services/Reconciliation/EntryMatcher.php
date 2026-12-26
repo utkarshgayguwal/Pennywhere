@@ -2,7 +2,6 @@
 
 namespace App\Services\Reconciliation;
 
-use App\Enums\AccountSubtype;
 use App\Enums\AuditAction;
 use App\Enums\CategorySource;
 use App\Enums\Direction;
@@ -17,6 +16,7 @@ use App\Services\Ledger\MonthLock;
 use App\Services\Ledger\OpeningBalanceService;
 use App\Services\Transactions\RecategorizeService;
 use Brick\Math\BigDecimal;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -26,13 +26,8 @@ use Illuminate\Support\Facades\DB;
  */
 class EntryMatcher
 {
-    /** People write a payment down on the day itself, and a bank can take a week to show it. */
-    private const int MAX_DAYS = 7;
-
-    /** An entry can name the wrong account, such as cash for a UPI payment. Equal amounts elsewhere are often chance, so only a day. */
-    private const int MAX_DAYS_ELSEWHERE = 1;
-
     public function __construct(
+        private readonly NearbyRows $nearby,
         private readonly LedgerService $ledger,
         private readonly RecategorizeService $categories,
         private readonly OpeningBalanceService $openingBalances,
@@ -53,37 +48,17 @@ class EntryMatcher
             return [];
         }
 
-        $rows = BankTransaction::with('bankAccount', 'merchant', 'journalEntry.lines.ledgerAccount')
-            ->whereIn('user_id', $open->pluck('user_id')->unique())
-            ->whereIn('amount', $open->map(fn (JournalEntry $entry) => $entry->amount())->unique())
-            ->whereBetween('transaction_date', [
-                $open->min('entry_date')->copy()->subDays(self::MAX_DAYS)->toDateString(),
-                $open->max('entry_date')->copy()->addDays(self::MAX_DAYS)->toDateString(),
-            ])
-            ->whereRelation('journalEntry', 'source', EntrySource::Import)
-            ->orderBy('id')
-            ->get()
-            // Not a split payment, and not a transfer between own accounts.
-            ->filter(fn (BankTransaction $row) => $row->journalEntry->lines->count() === 2 && $row->currentCategory()->subtype !== AccountSubtype::Bank);
-
-        $days = fn (JournalEntry $entry, BankTransaction $row) => abs($entry->entry_date->diffInDays($row->transaction_date));
-
-        $isSameAccount = fn (JournalEntry $entry, BankTransaction $row) => $row->bankAccount->ledger_account_id === $entry->own_account_id;
+        $rows = $this->nearby->around($open, fn (Builder $query) => $query->whereIn('amount', $open->map(fn (JournalEntry $entry) => $entry->amount())->unique()));
 
         return $open->mapWithKeys(fn (JournalEntry $entry) => [$entry->id => $rows
-            ->filter(fn (BankTransaction $row) => $row->user_id === $entry->user_id
-                && $row->amount === $entry->amount()
-                && $row->direction === $entry->direction()
-                && $days($entry, $row) <= ($isSameAccount($entry, $row) ? self::MAX_DAYS : self::MAX_DAYS_ELSEWHERE)
-                // Taking cash from a machine is not the same as spending it.
-                && $row->currentCategory()->id !== $entry->own_account_id)
-            ->sortBy(fn (BankTransaction $row) => [$isSameAccount($entry, $row) ? 0 : 1, $days($entry, $row)])
+            ->filter(fn (BankTransaction $row) => $row->amount === $entry->amount() && ! $row->isSplit() && $this->nearby->fits($entry, $row))
+            ->sortBy(fn (BankTransaction $row) => [$this->nearby->isSameAccount($entry, $row) ? 0 : 1, $this->nearby->days($entry, $row)])
             ->values(),
         ])->all();
     }
 
-    /** How many entries added by hand look like a row of this statement. */
-    public function countIn(StatementImport $import): int
+    /** @return list<int> the ids of entries added by hand that look like a row of this statement */
+    public function idsIn(StatementImport $import): array
     {
         $entries = JournalEntry::with('lines', 'bankTransactions')
             ->where('user_id', $import->user_id)
@@ -93,7 +68,8 @@ class EntryMatcher
 
         return collect($this->lookAlikes($entries))
             ->filter(fn (Collection $rows) => $rows->contains('statement_import_id', $import->id))
-            ->count();
+            ->keys()
+            ->all();
     }
 
     /** Makes the two one entry: with the user's words and category, and the day and account of the bank. */

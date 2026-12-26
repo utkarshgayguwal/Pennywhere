@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\BudgetController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\EntryController;
+use App\Http\Controllers\Api\EntryGroupController;
 use App\Http\Controllers\Api\EntryMatchController;
 use App\Http\Controllers\Api\ImportController;
 use App\Http\Controllers\Api\ImportTransactionController;
@@ -130,6 +131,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::middleware('can:manage,transaction')->group(function () {
         Route::put('transactions/{transaction}/tags', [TagController::class, 'setOnTransaction']);
         Route::put('transactions/{transaction}/split', [SplitController::class, 'update']);
+        Route::post('transactions/{transaction}/entries', [EntryGroupController::class, 'store']);
+        Route::delete('transactions/{transaction}/entries', [EntryGroupController::class, 'destroy']);
         Route::post('transactions/{transaction}/transfer', [TransferController::class, 'store']);
         Route::delete('transactions/{transaction}/transfer', [TransferController::class, 'destroy']);
     });
@@ -140,6 +143,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::delete('entries/{entry}', [EntryController::class, 'destroy']);
         Route::put('entries/{entry}/tags', [TagController::class, 'setOnEntry']);
         Route::post('entries/{entry}/match', [EntryMatchController::class, 'store']);
+        Route::get('entries/{entry}/groups', [EntryGroupController::class, 'index']);
         Route::delete('entries/{entry}/match', [EntryMatchController::class, 'destroy']);
     });
 

@@ -7,6 +7,7 @@ use App\Enums\CategoryKind;
 use App\Exceptions\ConflictException;
 use App\Models\BankTransaction;
 use App\Models\CategorizationRule;
+use App\Models\GroupedEntry;
 use App\Models\JournalEntry;
 use App\Models\LedgerAccount;
 use App\Models\Merchant;
@@ -95,7 +96,7 @@ class CategoryService
         $this->ensureNotSystem($category);
         $this->ensureNoChildren($category);
 
-        if ($category->journalLines()->exists() || BankTransaction::where('ledger_account_id', $category->id)->exists()) {
+        if ($category->journalLines()->exists() || BankTransaction::where('ledger_account_id', $category->id)->exists() || GroupedEntry::where('ledger_account_id', $category->id)->exists()) {
             throw new ConflictException('Transactions use this category, so archive it instead.');
         }
 
@@ -126,6 +127,7 @@ class CategoryService
             $this->joinParts($category, $into);
             $category->journalLines()->update($moved);
             BankTransaction::where('ledger_account_id', $category->id)->update($moved);
+            GroupedEntry::where('ledger_account_id', $category->id)->update($moved);
             CategorizationRule::where('ledger_account_id', $category->id)->update($moved);
             Merchant::where('default_ledger_account_id', $category->id)->update(['default_ledger_account_id' => $into->id]);
 

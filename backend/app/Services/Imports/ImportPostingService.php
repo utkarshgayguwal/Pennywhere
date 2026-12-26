@@ -150,6 +150,7 @@ class ImportPostingService
         $otherSide = $this->oppositePayment($transaction)
             ->where('bank_account_id', '!=', $account->id)
             ->whereNotNull('journal_entry_id')
+            ->whereDoesntHave('groupedEntries')
             ->with('bankAccount', 'journalEntry')
             ->first();
 

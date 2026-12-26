@@ -32,7 +32,9 @@ class TransactionFilter extends ListFilter
             // Only a transfer has a bank account on both sides of its entry.
             ->when($this->value('transfers'), fn (Builder $query) => $query->whereHas('journalEntry', fn (Builder $entry) => $entry
                 ->whereHas('lines', fn (Builder $line) => $line->whereRelation('ledgerAccount', 'subtype', AccountSubtype::Bank), '>=', 2)))
-            ->when($this->value('by_hand'), fn (Builder $query) => $query->whereRelation('journalEntry', 'source', EntrySource::Manual));
+            ->when($this->value('by_hand'), fn (Builder $query) => $query->where(fn (Builder $query) => $query
+                ->whereRelation('journalEntry', 'source', EntrySource::Manual)
+                ->orHas('groupedEntries')));
     }
 
     /**
@@ -56,6 +58,7 @@ class TransactionFilter extends ListFilter
         $query->where(fn (Builder $query) => $query
             ->whereLike('narration', $like)
             ->orWhereHas('journalEntry', fn (Builder $query) => $query->where('source', EntrySource::Manual)->whereLike('description', $like))
+            ->orWhereHas('groupedEntries', fn (Builder $query) => $query->whereLike('description', $like))
             ->orWhereHas('merchant', fn (Builder $query) => $query->whereLike('name', $like)));
     }
 }

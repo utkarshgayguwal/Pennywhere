@@ -10,6 +10,7 @@ use App\Http\Resources\Imports\ImportResource;
 use App\Models\StatementImport;
 use App\Services\Imports\ImportPostingService;
 use App\Services\Imports\StatementImportService;
+use App\Services\Reconciliation\EntryGrouper;
 use App\Services\Reconciliation\EntryMatcher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ use Illuminate\Http\Response;
  */
 class ImportController extends Controller
 {
-    public function __construct(private readonly StatementImportService $imports, private readonly EntryMatcher $matcher) {}
+    public function __construct(private readonly StatementImportService $imports, private readonly EntryMatcher $matcher, private readonly EntryGrouper $grouper) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -60,6 +61,8 @@ class ImportController extends Controller
     {
         $import->load('bankAccount');
 
-        return new ImportDetailResource($import, $import->status === ImportStatus::Confirmed ? $this->matcher->countIn($import) : 0);
+        $lookAlikes = $import->status === ImportStatus::Confirmed ? [...$this->matcher->idsIn($import), ...$this->grouper->idsIn($import)] : [];
+
+        return new ImportDetailResource($import, count(array_unique($lookAlikes)));
     }
 }
