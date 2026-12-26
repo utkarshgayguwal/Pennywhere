@@ -44,7 +44,7 @@ The design has 30 app tables, plus the role tables that Spatie’s package creat
 | --- | --- | --- |
 | `recurring_items` | SIPs, EMIs, recharges, subscriptions | merchant_id, kind, frequency, status. Its payments point to it with `recurring_item_id` on `bank_transactions`; the amount, category and next date are worked out from them |
 | `budgets` | A limit per category. A change adds a row, so earlier months keep the limit they had | ledger_account_id, period_type (month or year), amount (empty: the budget stopped), starts_on |
-| `audit_logs` | Who changed what, and when. So far: closing, reopening, and every change to a month after it was first closed | actor_id, accounting_period_id, action, record_type, record_id, changes, created_at |
+| `audit_logs` | Who changed what, and when. So far: closing, reopening, every change to a month after it was first closed, and each time an admin looked at money that a user allowed | actor_id, accounting_period_id, action, record_type, record_id, changes, created_at |
 
 ## Customization
 
@@ -66,7 +66,7 @@ The design has 30 app tables, plus the role tables that Spatie’s package creat
 | `goals` | Savings targets | name, target_amount, target_date, ledger_account_id |
 | `alert_rules` | When to tell you something | type, conditions, channel, is_active |
 | `alerts` | Alerts already raised | alert_rule_id, message, read_at |
-| `access_grants` | Permission you gave an admin | admin_id, scope, reason, expires_at, revoked_at |
+| `access_grants` | An admin's request to see your money, and your answer | admin_id, scope, reason, granted_at, expires_at, declined_at, revoked_at |
 
 Splitting a transaction needs no extra table: one bank line simply gets several ledger lines.
 

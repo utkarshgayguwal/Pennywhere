@@ -1,17 +1,29 @@
 # Admin
 
-**In one sentence:** an admin sees who uses the app and whether statements can be read, but nobody's money.
+**In one sentence:** an admin sees who uses the app and whether statements can be read, and one user's money only while that user allows it.
 
 ## What the screen shows
 
-- **Users:** name, email, join date, last sign-in, number of accounts and statements, problems and status.
 - **App health** over the last 30 days: new and active users, statements that could not be read, and how each bank is doing.
 - **Stuck statements:** still being read after 5 minutes. This usually means that the background worker isn't running.
 - **Latest problems:** the reason a statement failed, with every digit removed, because a reason could hold part of an account number.
+- **Spending of all users together**, by month and category.
+- **Users:** name, email, join date, last sign-in, number of accounts and statements, problems and status. In the “Money” column an admin asks for access, and opens what a user has allowed.
 
-## What it never shows
+## Seeing one user's money
 
-Amounts, transactions, categories, account numbers, UPI IDs and passwords. The server doesn't send them, so this doesn't depend on the page hiding them.
+*Example: Asha writes that her September total looks wrong. The admin chooses “Ask for access” beside her name and types why. Asha finds the request on her Privacy screen and allows her totals for 1 day.*
+
+The user decides what to show and for how long, and sees every look. That part has its own guide: [Privacy](privacy.md).
+
+## Spending of all users together
+
+*Example: 12 people bought groceries in April, and 3 paid for travel. The table shows Food for April, and leaves Travel out.*
+
+- An amount is shown only when at least 10 people are in it. Other amounts are left out of the totals too. Otherwise the total less the amounts shown would tell what those few people spent.
+- Only months that have ended are shown. Looking twice at a running month would show what someone spent in between.
+- Categories are put together by name, with their sub-categories. A category that only a few people made never reaches 10.
+- With fewer than 10 users the table is always empty.
 
 ## How it works
 
@@ -20,8 +32,8 @@ Amounts, transactions, categories, account numbers, UPI IDs and passwords. The s
 
 ## Rules worth knowing
 
-- An admin can't sign in as someone else, and can't close or reopen anyone's month.
-- Not built yet: seeing one user's totals **with that user's permission**, for a limited time and with a log. The plan is in [access and privacy](../access-and-privacy.md).
+- An admin can't sign in as someone else, can't change anyone's data, and can't close or reopen anyone's month.
+- Account numbers, UPI IDs, the bank's text and passwords are never sent to an admin.
 - Not built yet: suspending a user from this screen.
 
 ## Where it is in the code
@@ -30,9 +42,11 @@ Amounts, transactions, categories, account numbers, UPI IDs and passwords. The s
 | --- | --- |
 | Counts and problems | `backend/app/Services/Admin/AppHealth.php` |
 | List of users | `backend/app/Services/Admin/UserDirectory.php` |
+| Spending of all users | `backend/app/Services/Admin/AllUserTotals.php` |
+| One user's money | `backend/app/Services/Access/`, see [Privacy](privacy.md) |
 | Who may open it | the `use-admin-screen` gate in `backend/app/Providers/AppServiceProvider.php` |
 | Screen | `frontend/src/features/admin/` |
-| Table | `import_failures`. Kept when a statement is retried or discarded |
+| Tables | `import_failures` (kept when a statement is retried or discarded), `access_grants` |
 
 ## Questions you may be asked
 

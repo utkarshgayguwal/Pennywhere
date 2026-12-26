@@ -45,6 +45,7 @@ One example, all the way through: you pay ₹250 at a café from your SBI accoun
 | [Net worth](net-worth.md) | What do I own, less what I owe? |
 | [Reports](reports.md) | How does it develop over time, and how do I get it into a spreadsheet? |
 | [Month close](month-close.md) | Do my books agree with the bank? |
+| [Privacy](privacy.md) | Who may see my money, and who looked? |
 | [Admin](admin.md) | Is the app healthy? |
 | [How it is built](how-it-is-built.md) | What happens in the code between a click and the answer? |
 

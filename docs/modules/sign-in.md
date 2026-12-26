@@ -15,7 +15,7 @@
 - There are two roles, **user** and **admin**. The website only ever creates users.
 - The first admin is made in the terminal with `php artisan app:create-admin`. An admin keeps the user role for their own books.
 - Every record carries the id of its owner. If you ask for someone else's record, the answer is “not found”, so you can't even learn that it exists.
-- An admin sees no one's money. See [Admin](admin.md).
+- An admin sees no one's money, unless that person allows it. See [Privacy](privacy.md).
 
 ## Rules worth knowing
 

@@ -75,6 +75,10 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | A loan with only payments known | Counted as zero and shown as “Not known” | The payments alone would look like something the user owns |
 | Saved report | Keeps the filters, not the amounts; a month or year opens with the current one | It can't go out of date. Fixed dates are still possible with Custom |
 | Dates in a CSV file | 2026-04-01, unlike dd/mm/yyyy on screen | A computer set to American dates would swap day and month without a warning |
+| Who starts an admin's access | The admin asks with a reason, and the user answers | The user then never has to look up an admin, and knows what it is for |
+| What the user can allow | What was asked, or less; for 1, 7 or 30 days | Showing more than needed should not happen by mistake |
+| All-user totals | At least 10 people in each amount, sums only of the amounts shown, and only ended months | A total with hidden amounts in it, or a running month looked at twice, would give a single person's spending away |
+| Where the user answers | A “Privacy” screen in the menu, with the number of open requests | There is no single Settings screen, and a request must not be missed |
 | Money left in a budget at the end of a month | Not carried over | Simplest to follow; can be added later |
 | Dropdown lists | Chrome's newer list that opens beside the field (`appearance: base-select`), styled once in `index.css` | The ordinary one covered the pointer when the list was long, so a single click picked a wrong category. Browsers without it keep their own list |
 

@@ -6,13 +6,13 @@ Two roles, `admin` and `user`, through `spatie/laravel-permission`. "You" means 
 
 An admin sees how the app is doing at all times, and one person’s money only while that person allows it. That includes monthly, quarterly, 6-month and yearly totals.
 
-**When it is built.** The Admin screen with users, counts and import health comes at the end of stage 1. Permission-based access (`access_grants`, its log and the all-user totals) comes in stage 2. Until then, admins see no money data at all.
+**Built.** The Admin screen with users, counts and import health came at the end of stage 1. Permission, its log and the all-user totals came at the end of stage 2.
 
 | What | When an admin sees it |
 | --- | --- |
 | Name, email, status, join date, last login | Always |
 | Number of accounts and imports, last import date, import failures | Always |
-| Spending totals across all users together, by period and category | Always, once at least 10 users are in the figure |
+| Spending totals across all users together, by month and category | Always, once at least 10 users are in the figure |
 | One user’s totals by month, quarter, 6 months and year | Only with that user’s permission |
 | One user’s transactions | Only with that user’s permission, chosen separately |
 | Account numbers, UPI IDs, PDFs, passwords | Never |
@@ -35,6 +35,10 @@ While permission is active:
 - An admin sees a clean shop name or “Person”, never the bank’s raw description.
 - Each view of money data is logged, and the user can see that log.
 - The backend leaves hidden data out of the reply, so nothing depends on React hiding it.
+
+How it is enforced: `AccessService::open()` refuses without an active permission of that user for that admin, and writes the look into `audit_logs` before any money is read. Every endpoint that shows an admin one user's money calls it first. What a shared payment holds is listed in `SharedTransactionResource`, and a test checks the whole reply.
+
+**All-user totals.** The limit of 10 users counts for each amount (one category in one month), not only for the table. An amount with fewer people is also left out of the sums, and only months that have ended are shown, so nobody's spending can be worked out by subtracting.
 
 ## Always
 

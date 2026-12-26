@@ -82,8 +82,9 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 | Reconcile | Bank lines on the left, your records on the right, difference on top |
 | Reports | Money flow, categories month by month, saved reports and lists, CSV files. Budget against actual is on the Budgets screen |
 | Ledger | Accountant view: trial balance on any day, and each account’s entries with a running balance, linked to the statement |
-| Settings | Accounts, categories, rules, alerts, features, periods, admin access log |
-| Admin | Users, counts, import health, access requests |
+| Settings | Accounts, categories, rules, alerts, features, periods |
+| Privacy | Requests of admins to see your money, your answers, and each time they looked |
+| Admin | Users, counts, import health, access requests, spending of all users together |
 
 ## What can be changed without code
 
