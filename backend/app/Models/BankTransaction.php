@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 #[Fillable([
     'user_id', 'bank_account_id', 'transaction_date', 'post_date', 'narration', 'reference', 'upi_number', 'direction', 'amount',
-    'balance_after', 'row_hash', 'source_page', 'merchant_id', 'ledger_account_id', 'category_source', 'journal_entry_id',
+    'balance_after', 'row_hash', 'source_page', 'merchant_id', 'recurring_item_id', 'ledger_account_id', 'category_source', 'journal_entry_id',
 ])]
 class BankTransaction extends Model
 {
@@ -51,6 +51,12 @@ class BankTransaction extends Model
     public function merchant(): BelongsTo
     {
         return $this->belongsTo(Merchant::class);
+    }
+
+    /** @return BelongsTo<RecurringItem, $this> */
+    public function recurringItem(): BelongsTo
+    {
+        return $this->belongsTo(RecurringItem::class);
     }
 
     /** @return BelongsTo<JournalEntry, $this> */

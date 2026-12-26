@@ -6,6 +6,7 @@ use App\Enums\Direction;
 use App\Enums\MerchantKind;
 use App\Models\BankTransaction;
 use App\Models\Merchant;
+use App\Models\RecurringItem;
 use App\Models\User;
 use App\Services\Imports\PreviewCategorizer;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -70,6 +71,7 @@ class MerchantService
         DB::transaction(function () use ($merchant, $into): void {
             $merchant->aliases()->update(['merchant_id' => $into->id]);
             $merchant->transactions()->update(['merchant_id' => $into->id]);
+            RecurringItem::where('merchant_id', $merchant->id)->update(['merchant_id' => $into->id]);
 
             if ($into->default_ledger_account_id === null) {
                 $into->update(['default_ledger_account_id' => $merchant->default_ledger_account_id]);
