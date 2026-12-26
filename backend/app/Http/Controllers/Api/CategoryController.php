@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Categories\StoreCategoryRequest;
 use App\Http\Resources\Categories\CategoryResource;
 use App\Services\Categories\CategoryService;
 use Illuminate\Http\JsonResponse;
@@ -19,5 +20,12 @@ class CategoryController extends Controller
     public function index(Request $request): JsonResponse
     {
         return $this->success(CategoryResource::collection($this->categories->listFor($request->user())));
+    }
+
+    public function store(StoreCategoryRequest $request): JsonResponse
+    {
+        $category = $this->categories->create($request->user(), $request->validated());
+
+        return $this->created(new CategoryResource($category), 'Category added.');
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Services\Categories;
 
+use App\Enums\CategoryKind;
 use App\Models\LedgerAccount;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -12,5 +13,20 @@ class CategoryService
     public function listFor(User $user): Collection
     {
         return $user->ledgerAccounts()->categories()->orderBy('name')->get();
+    }
+
+    /** @param array<string, mixed> $data */
+    public function create(User $user, array $data): LedgerAccount
+    {
+        $kind = CategoryKind::from($data['kind']);
+
+        return $user->ledgerAccounts()->create([
+            'parent_id' => $data['parent_id'] ?? null,
+            'name' => $data['name'],
+            'colour' => $data['colour'] ?? null,
+            'icon' => $data['icon'] ?? null,
+            'type' => $kind->type(),
+            'subtype' => $kind->subtype(),
+        ]);
     }
 }
