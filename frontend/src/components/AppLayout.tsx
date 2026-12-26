@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
-import { useSignOut, type User } from '../features/auth/session'
+import { isAdmin, useSignOut, type User } from '../features/auth/session'
 import { Button } from './Button'
 import { ErrorMessage } from './Message'
 import { ThemeToggle } from './ThemeToggle'
@@ -24,7 +24,7 @@ export function AppLayout({ user }: { user: User }) {
       <aside className="sticky top-0 flex h-screen w-56 shrink-0 flex-col border-r border-line bg-surface p-4">
         <p className="px-2 font-semibold">Expense Tracker</p>
         <nav aria-label="Main" className="mt-6 flex flex-col gap-1">
-          {screens.map((screen) => (
+          {[...screens, ...(isAdmin(user) ? [{ to: '/admin', label: 'Admin' }] : [])].map((screen) => (
             <NavLink
               key={screen.to}
               to={screen.to}

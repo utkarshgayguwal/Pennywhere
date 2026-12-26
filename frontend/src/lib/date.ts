@@ -2,3 +2,8 @@
 export function formatDate(date: string): string {
   return date.split('-').reverse().join('/')
 }
+
+/** The day of a moment such as "2026-12-26T18:40:00Z", where the reader is: "27 Dec 2026" in India. Not for statement dates. */
+export function momentName(moment: string): string {
+  return new Date(moment).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+}

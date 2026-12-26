@@ -10,6 +10,9 @@ export type User = {
   settings: { theme?: Theme }
 }
 
+/** Only decides what the menu shows. The server checks the role on every admin request. */
+export const isAdmin = (user: User) => user.roles.includes('admin')
+
 export const userKey = ['user']
 
 /**

@@ -2,8 +2,9 @@ import { Navigate, Route, Routes } from 'react-router'
 import { AppLayout } from './components/AppLayout'
 import { Button } from './components/Button'
 import { ErrorMessage } from './components/Message'
+import { AdminPage } from './features/admin/AdminPage'
 import { AuthPage } from './features/auth/AuthPage'
-import { useUser } from './features/auth/session'
+import { isAdmin, useUser } from './features/auth/session'
 import { DashboardPage } from './features/dashboard/DashboardPage'
 import { RecurringPage } from './features/recurring/RecurringPage'
 import { ImportPage } from './features/imports/ImportPage'
@@ -50,6 +51,7 @@ export default function App() {
         <Route path="/settings/categories" element={<CategoriesPage />} />
         <Route path="/settings/rules" element={<RulesPage />} />
         <Route path="/settings/merchants" element={<MerchantsPage />} />
+        {isAdmin(user.data) && <Route path="/admin" element={<AdminPage />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
