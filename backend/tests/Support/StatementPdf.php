@@ -1,0 +1,156 @@
+<?php
+
+namespace Tests\Support;
+
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Process;
+
+/**
+ * Draws made-up statements as real PDFs, so tests never need a real one.
+ */
+class StatementPdf
+{
+    private const float FONT_SIZE = 7;
+
+    private const float CHARACTER_WIDTH = 4.2;
+
+    private const float LINE_HEIGHT = 9;
+
+    private const float ROW_GAP = 5;
+
+    private const int DETAILS_CHARACTERS = 44;
+
+    /** @var list<string> */
+    private array $pages = [];
+
+    private string $page = '';
+
+    /**
+     * An SBI statement. Each row is [value date, post date, details, debit, credit, balance].
+     *
+     * @param  list<array{string, string, string, ?string, ?string, string}>  $rows
+     */
+    public static function sbi(array $rows, string $account = '00000012345', int $rowsPerPage = 20, bool $centred = false): string
+    {
+        $pdf = new self;
+
+        foreach (array_chunk($rows, $rowsPerPage) as $index => $chunk) {
+            $y = 40.0;
+
+            if ($index === 0) {
+                $pdf->text(20, $y, 'STATEMENT OF ACCOUNT');
+                $pdf->text(20, $y + 12, "Account Number : {$account}");
+                $pdf->text(20, $y + 24, 'Clear Balance : 99,999.00CR');
+                $y += 50;
+            }
+
+            $y = $pdf->sbiHeader($y);
+
+            foreach ($chunk as $row) {
+                $y = $pdf->sbiRow($y, $row, $centred);
+            }
+
+            $pdf->text(20, 800, 'Please do not share your ATM, Debit card or PIN details with anyone. Page '.($index + 1));
+            $pdf->finishPage();
+        }
+
+        return $pdf->build();
+    }
+
+    /** Locks a PDF the way banks do. */
+    public static function lock(string $pdf, string $password): string
+    {
+        $file = UploadedFile::fake()->createWithContent('plain.pdf', $pdf);
+
+        return Process::run(['qpdf', '--encrypt', $password, 'owner', '256', '--', $file->getPathname(), '-'])->throw()->output();
+    }
+
+    private function sbiHeader(float $y): float
+    {
+        $this->text(20, $y, 'Value Date');
+        $this->text(80, $y, 'Post Date');
+        $this->text(140, $y, 'Details');
+        $this->text(335, $y, 'Ref No/Cheque');
+        $this->text(335, $y + self::LINE_HEIGHT, 'No');
+        $this->text(425, $y, 'Debit');
+        $this->text(480, $y, 'Credit');
+        $this->text(545, $y, 'Balance');
+
+        return $y + self::LINE_HEIGHT * 2 + self::ROW_GAP;
+    }
+
+    /** @param array{string, string, string, ?string, ?string, string} $row */
+    private function sbiRow(float $y, array $row, bool $centred): float
+    {
+        [$valueDate, $postDate, $details, $debit, $credit, $balance] = $row;
+        $lines = self::wrap($details, self::DETAILS_CHARACTERS);
+        $middle = $centred ? $y + (count($lines) - 1) * self::LINE_HEIGHT / 2 : $y;
+
+        $this->text(20, $middle, $valueDate);
+        $this->text(80, $middle, $postDate);
+        $this->rightText(455, $middle, $debit ?? '-');
+        $this->rightText(515, $middle, $credit ?? '-');
+        $this->rightText(580, $middle, $balance);
+
+        foreach ($lines as $index => $line) {
+            $this->text(140, $y + $index * self::LINE_HEIGHT, $line);
+        }
+
+        return $y + count($lines) * self::LINE_HEIGHT + self::ROW_GAP;
+    }
+
+    /**
+     * Wraps at spaces, and in the middle of a word that is too long for the column.
+     *
+     * @return list<string>
+     */
+    private static function wrap(string $text, int $width): array
+    {
+        return explode("\n", wordwrap($text, $width, "\n", true));
+    }
+
+    private function rightText(float $right, float $y, string $text): void
+    {
+        $this->text($right - strlen($text) * self::CHARACTER_WIDTH, $y, $text);
+    }
+
+    private function text(float $x, float $y, string $text): void
+    {
+        $escaped = addcslashes($text, '()\\');
+        $this->page .= sprintf("BT /F1 %F Tf %F %F Td (%s) Tj ET\n", self::FONT_SIZE, $x, 842 - $y, $escaped);
+    }
+
+    private function finishPage(): void
+    {
+        $this->pages[] = $this->page;
+        $this->page = '';
+    }
+
+    private function build(): string
+    {
+        $objects = [1 => '<< /Type /Catalog /Pages 2 0 R >>', 3 => '<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>'];
+        $kids = [];
+
+        foreach ($this->pages as $index => $content) {
+            $number = 4 + $index * 2;
+            $kids[] = "{$number} 0 R";
+            $objects[$number] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents '.($number + 1).' 0 R >>';
+            $objects[$number + 1] = '<< /Length '.strlen($content)." >>\nstream\n{$content}endstream";
+        }
+
+        $objects[2] = '<< /Type /Pages /Kids ['.implode(' ', $kids).'] /Count '.count($kids).' >>';
+        ksort($objects);
+
+        $pdf = "%PDF-1.4\n";
+        $offsets = '';
+
+        foreach ($objects as $number => $body) {
+            $offsets .= sprintf("%010d 00000 n \n", strlen($pdf));
+            $pdf .= "{$number} 0 obj\n{$body}\nendobj\n";
+        }
+
+        $size = count($objects) + 1;
+
+        return $pdf."xref\n0 {$size}\n0000000000 65535 f \n{$offsets}trailer\n<< /Size {$size} /Root 1 0 R >>\nstartxref\n".strlen($pdf)."\n%%EOF\n";
+    }
+}
