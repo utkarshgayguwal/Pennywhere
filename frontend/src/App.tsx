@@ -1,3 +1,32 @@
+import { Navigate, Route, Routes } from 'react-router'
+import { Button } from './components/Button'
+import { ErrorMessage } from './components/Message'
+import { AuthPage } from './features/auth/AuthPage'
+import { useUser } from './features/auth/session'
+
 export default function App() {
-  return <h1 className="p-8 text-xl font-semibold">Expense Tracker</h1>
+  const user = useUser()
+
+  if (user.isPending) return null
+
+  if (user.isError) {
+    return (
+      <main className="space-y-4 p-8">
+        <ErrorMessage error={user.error} />
+        <Button onClick={() => user.refetch()}>Try again</Button>
+      </main>
+    )
+  }
+
+  if (!user.data) {
+    return (
+      <Routes>
+        <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+        <Route path="/sign-in" element={<AuthPage key="sign-in" mode="sign-in" />} />
+        <Route path="*" element={<Navigate to="/sign-in" replace />} />
+      </Routes>
+    )
+  }
+
+  return <h1 className="p-8 text-xl font-semibold">Welcome, {user.data.name}</h1>
 }
