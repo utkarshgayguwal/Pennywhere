@@ -1,6 +1,6 @@
 # Personal Expense Tracker
 
-Turns bank statement PDFs into a real ledger. Start with [the build plan](docs/build-plan.md).
+Turns bank statement PDFs into a real ledger. To learn how each part works, read [the module guides](docs/modules/README.md). For what comes next, see [the build plan](docs/build-plan.md).
 
 ## Run it
 

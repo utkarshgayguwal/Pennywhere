@@ -8,6 +8,7 @@ Desktop-first web app that turns bank statement PDFs into a real ledger. It answ
 
 | Topic | File |
 | --- | --- |
+| How each module works today, in plain words | `docs/modules/` (start with its `README.md`) |
 | What to build next, and what is still to choose | `docs/build-plan.md` |
 | Features, screens, dashboard | `docs/product.md` |
 | Tables and data rules | `docs/database.md` |
@@ -19,6 +20,8 @@ Desktop-first web app that turns bank statement PDFs into a real ledger. It answ
 | Similar apps (background only) | `docs/market-research.md` |
 
 If a request conflicts with these files, say so and ask. When a decision changes, update the file in the same piece of work.
+
+**Module guides:** Utkarsh uses `docs/modules/` to explain the app to others after time away. When a module's behaviour, rules, files or tables change, update its guide in the same piece of work, before calling it done. A new module gets its own guide in the same layout, and a row in `docs/modules/README.md`. Keep them in plain words with an example, and check each statement against the code.
 
 ## Stack
 
