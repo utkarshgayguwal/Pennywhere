@@ -48,4 +48,30 @@ class StatementImport extends Model
     {
         return $this->hasMany(BankTransaction::class);
     }
+
+    /**
+     * Whether no statement in the ledger starts earlier, so this one sets the account's opening balance.
+     */
+    public function isEarliest(): bool
+    {
+        return ! self::where('bank_account_id', $this->bank_account_id)
+            ->whereKeyNot($this->id)
+            ->where('status', ImportStatus::Confirmed)
+            ->where('period_start', '<=', $this->period_start)
+            ->exists();
+    }
+
+    /**
+     * What the account held just before this statement, as far as the ledger knows.
+     */
+    public function previousBalance(): ?string
+    {
+        return BankTransaction::where('bank_account_id', $this->bank_account_id)
+            ->where('statement_import_id', '!=', $this->id)
+            ->where('transaction_date', '<', $this->period_start)
+            ->orderByDesc('transaction_date')
+            ->orderByDesc('id')
+            ->first()
+            ?->balance_after;
+    }
 }

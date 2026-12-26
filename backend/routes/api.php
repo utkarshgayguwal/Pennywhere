@@ -39,4 +39,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
 
     Route::get('imports', [ImportController::class, 'index']);
     Route::post('imports', [ImportController::class, 'store']);
+    Route::middleware('can:manage,import')->group(function () {
+        Route::get('imports/{import}', [ImportController::class, 'show']);
+    });
 });
