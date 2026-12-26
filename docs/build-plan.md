@@ -1,6 +1,60 @@
 # Build plan
 
-**Status on 27 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, so its step 1 is complete except for grouped matches. From its step 2, budgets, splits and tags are built. Update this file as steps are completed.
+**Status on 27 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, so its step 1 is complete except for grouped matches. From its step 2, budgets, splits, tags and net worth are built, so it is complete. Update this file as steps are completed.
+
+## To-do list
+
+Everything that is done and everything that is left, in the order to build it. Tick an item when it is done and never remove it; the sections below have the details.
+
+**Stage 1**
+
+- [x] Sign-in, roles, bank accounts and starter categories
+- [x] Statement import for SBI, Airtel Payments Bank and IndusInd Bank
+- [x] Automatic categories, keyword rules, shops and people
+- [x] Dashboard with movable blocks
+- [x] Transaction search
+- [x] Recurring payments, free to spend and the money story
+- [x] Admin screen: users, counts and import health
+- [ ] Saving your own UPI IDs (**on hold** until Utkarsh says so)
+
+**Stage 2**
+
+- [x] Month close, with the balance check against the bank
+- [x] Ledger screen
+- [x] Transfers between own accounts
+- [x] Entries added by hand, and matching one with a bank row
+- [x] Budgets
+- [x] Split payments
+- [x] Tags
+- [x] Net worth
+- [ ] **Next:** saved reports, money-flow chart and CSV export
+- [ ] On-screen layouts for more banks
+- [ ] Admin access with the user's permission, its log, and all-user totals
+- [ ] Matching several entries added by hand with one bank row
+
+**Stage 3**
+
+- [ ] Goals, loan planner and forecast
+- [ ] Alerts and question templates
+- [ ] Family sharing, more currencies and GST tagging
+
+**On hold until Utkarsh says so**
+
+- [ ] Any AI service
+
+**Small ideas, not planned yet**
+
+- [ ] Password reset and email checks
+- [ ] Marking a transfer in the import preview
+- [ ] Rules that look at the amount
+- [ ] Several dashboards, and a net worth block on the dashboard
+- [ ] Ctrl+K search, undo for a bulk change, years from April to March
+- [ ] Carrying unspent budget over to the next month
+- [ ] Loans to friends, with who owes what
+- [ ] Suspending a user from the admin screen
+- [ ] A phone layout
+
+## The stages
 
 Build in this order. Stage 1 is the first version for daily use.
 
@@ -25,7 +79,7 @@ Build in this order. Stage 1 is the first version for daily use.
    - **Done.** Budgets: a monthly or yearly limit per category, with a dashboard block.
    - **Done.** Splits: one payment divided between categories.
    - **Done.** Tags: own labels on payments, and what each cost altogether.
-   - Next: net worth.
+   - **Done.** Net worth: what you own less what you owe, month by month, with typed values for investments and loans.
 3. Saved reports, money-flow chart and CSV export.
 4. On-screen layouts for more banks.
 5. Admin access with the user's permission, its log, and all-user totals.
