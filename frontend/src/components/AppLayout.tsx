@@ -6,6 +6,7 @@ import { ThemeToggle } from './ThemeToggle'
 
 // Each screen joins this list when it is built.
 const screens = [
+  { to: '/', label: 'Dashboard' },
   { to: '/imports', label: 'Import' },
   { to: '/transactions', label: 'Transactions' },
   { to: '/settings/accounts', label: 'Bank accounts' },
