@@ -38,6 +38,19 @@ class CategoryTest extends TestCase
         $this->assertSame('Food', $this->category('Mess')->parent->name);
     }
 
+    public function test_choices_add_cash_and_cards_but_leave_out_bank_accounts_and_archived_ones(): void
+    {
+        $this->postJson("/api/categories/{$this->category('Travel')->id}/archive");
+
+        $groups = collect($this->getJson('/api/category-choices')->assertOk()->json('data'))->pluck('group', 'name');
+
+        $this->assertSame('expense', $groups['Groceries']);
+        $this->assertSame('investment', $groups['Stocks']);
+        $this->assertSame('moved', $groups['Cash']);
+        $this->assertSame('moved', $groups['Credit cards']);
+        $this->assertFalse($groups->has('Bank accounts') || $groups->has('Opening balances') || $groups->has('Travel'));
+    }
+
     public function test_adding_a_sub_category(): void
     {
         $this->postJson('/api/categories', ['kind' => 'expense', 'name' => 'Snacks', 'parent_id' => $this->category('Food')->id])

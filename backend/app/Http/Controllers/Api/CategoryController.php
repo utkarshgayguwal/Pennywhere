@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Categories\StoreCategoryRequest;
 use App\Http\Requests\Categories\UpdateCategoryRequest;
+use App\Http\Resources\Categories\CategoryChoiceResource;
 use App\Http\Resources\Categories\CategoryResource;
 use App\Models\LedgerAccount;
 use App\Services\Categories\CategoryService;
@@ -23,6 +24,12 @@ class CategoryController extends Controller
     public function index(Request $request): JsonResponse
     {
         return $this->success(CategoryResource::collection($this->categories->listFor($request->user())));
+    }
+
+    /** Everything a transaction can be filed under, including cash, cards and loans. */
+    public function choices(Request $request): JsonResponse
+    {
+        return $this->success(CategoryChoiceResource::collection($this->categories->choicesFor($request->user())));
     }
 
     public function store(StoreCategoryRequest $request): JsonResponse

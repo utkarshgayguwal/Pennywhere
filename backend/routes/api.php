@@ -30,6 +30,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     });
 
     Route::get('categories', [CategoryController::class, 'index']);
+    Route::get('category-choices', [CategoryController::class, 'choices']);
     Route::post('categories', [CategoryController::class, 'store']);
     Route::middleware('can:manage,category')->group(function () {
         Route::patch('categories/{category}', [CategoryController::class, 'update']);

@@ -17,6 +17,12 @@ class CategoryService
         return $user->ledgerAccounts()->categories()->orderBy('name')->get();
     }
 
+    /** @return Collection<int, LedgerAccount> */
+    public function choicesFor(User $user): Collection
+    {
+        return $user->ledgerAccounts()->choices()->orderBy('name')->get();
+    }
+
     /** @param array<string, mixed> $data */
     public function create(User $user, array $data): LedgerAccount
     {

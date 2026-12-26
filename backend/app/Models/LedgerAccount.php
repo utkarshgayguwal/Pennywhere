@@ -68,6 +68,19 @@ class LedgerAccount extends Model
                 ->where('subtype', AccountSubtype::Investment)));
     }
 
+    /**
+     * Accounts a transaction can be filed under: categories, plus cash, wallets, cards and loans,
+     * where money moves but is not spent.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeChoices(Builder $query): void
+    {
+        $query->whereNull('archived_at')
+            ->where('type', '!=', AccountType::Equity)
+            ->where(fn (Builder $query) => $query->whereNull('subtype')->orWhere('subtype', '!=', AccountSubtype::Bank));
+    }
+
     /** @param Builder<self> $query */
     public function scopeOfKind(Builder $query, CategoryKind $kind): void
     {
