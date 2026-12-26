@@ -57,6 +57,7 @@ class TransferService
                 $old = $match->journalEntry;
                 $this->recordChange($match, $old, $match->currentCategory()->name, $transaction->bankAccount->nickname);
                 $match->update([...$filed, 'journal_entry_id' => $entry->id]);
+                $entry->takeTagsOf($old);
                 $old->delete();
             }
 
@@ -88,7 +89,9 @@ class TransferService
                 ]);
 
                 if ($row->isNot($keeper)) {
-                    $row->journal_entry_id = $this->ownEntry($row, $category)->id;
+                    $own = $this->ownEntry($row, $category);
+                    $own->takeTagsOf($entry);
+                    $row->journal_entry_id = $own->id;
                 }
 
                 $row->fill(['category_source' => CategorySource::None])->save();

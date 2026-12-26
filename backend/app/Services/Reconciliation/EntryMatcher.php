@@ -114,6 +114,7 @@ class EntryMatcher
             $this->categories->change($row, $entry->categoryLine()->ledger_account_id, false);
             $old = $row->journalEntry;
             $row->update(['journal_entry_id' => $entry->id]);
+            $entry->takeTagsOf($old);
             $old->delete();
 
             $accounts = [$entry->own_account_id, $row->bankAccount->ledger_account_id];
@@ -124,7 +125,7 @@ class EntryMatcher
         });
     }
 
-    /** Makes them two payments again, both in the category that they have now. */
+    /** Makes them two payments again, both in the category and with the tags that they have now. */
     public function unmatch(JournalEntry $entry): void
     {
         DB::transaction(function () use ($entry): void {
@@ -149,6 +150,7 @@ class EntryMatcher
                 amount: BigDecimal::of($row->amount),
             );
 
+            $own->takeTagsOf($entry);
             $row->update(['journal_entry_id' => $own->id, 'category_source' => CategorySource::User]);
             $this->openingBalances->adjust(BankAccount::with('ledgerAccount', 'user')->findOrFail($row->bank_account_id));
             $this->record(AuditAction::EntryUnmatched, $entry, [$row->transaction_date]);

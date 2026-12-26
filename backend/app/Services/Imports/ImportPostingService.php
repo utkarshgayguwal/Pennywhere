@@ -110,6 +110,10 @@ class ImportPostingService
                 ->all());
         }
 
+        if ($refunded !== null) {
+            $entry->takeTagsOf($refunded->journalEntry);
+        }
+
         $transaction->update(['journal_entry_id' => $entry->id]);
     }
 
