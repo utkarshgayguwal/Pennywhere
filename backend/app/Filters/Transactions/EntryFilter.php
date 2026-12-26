@@ -26,6 +26,7 @@ class EntryFilter extends ListFilter
             ->when($this->value('to'), fn (Builder $query, string $date) => $query->where('entry_date', '<=', $date))
             ->when($this->value('account_id'), fn (Builder $query, mixed $id) => $query
                 ->where('own_account_id', BankAccount::whereKey($id)->select('ledger_account_id')))
+            ->when($this->value('tag_id'), fn (Builder $query, mixed $id) => $query->whereRelation('tags', 'tags.id', $id))
             ->when($this->value('direction'), fn (Builder $query, string $direction) => $query
                 ->where($direction === Direction::Out->value ? 'own.credit' : 'own.debit', '>', 0))
             ->when($this->value('min_amount'), fn (Builder $query, mixed $amount) => $query->whereRaw('own.debit + own.credit >= ?', [(string) $amount]))

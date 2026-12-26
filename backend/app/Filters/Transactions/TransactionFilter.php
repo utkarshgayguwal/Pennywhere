@@ -25,6 +25,7 @@ class TransactionFilter extends ListFilter
             ->when($this->value('to'), fn (Builder $query, string $date) => $query->where('transaction_date', '<=', $date))
             ->when($this->value('account_id'), fn (Builder $query, mixed $id) => $query->where('bank_account_id', $id))
             ->when($this->value('merchant_id'), fn (Builder $query, mixed $id) => $query->where('merchant_id', $id))
+            ->when($this->value('tag_id'), fn (Builder $query, mixed $id) => $query->whereRelation('journalEntry.tags', 'tags.id', $id))
             ->when($this->value('direction'), fn (Builder $query, string $direction) => $query->where('direction', $direction))
             ->when($this->value('min_amount'), fn (Builder $query, mixed $amount) => $query->where('amount', '>=', (string) $amount))
             ->when($this->value('max_amount'), fn (Builder $query, mixed $amount) => $query->where('amount', '<=', (string) $amount))

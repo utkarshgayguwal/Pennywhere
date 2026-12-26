@@ -21,6 +21,7 @@ class ListTransactionsRequest extends FormRequest
             'account_id' => ['nullable', 'integer'],
             'category_id' => ['nullable', 'integer'],
             'merchant_id' => ['nullable', 'integer'],
+            'tag_id' => ['nullable', 'integer'],
             'kind' => ['nullable', Rule::enum(CategoryKind::class)],
             'by_hand' => ['nullable', 'boolean'],
             'transfers' => ['nullable', 'boolean'],
