@@ -56,14 +56,14 @@ class ConfirmImportTest extends TestCase
         $account = $this->sbiAccount($this->user);
         $import = $this->import($account, $this->aprilRows());
         $this->choose($import, 0, 'Mess');
-        $this->choose($import, 2, 'Cash');
+        $this->choose($import, 2, 'Shopping');
 
         $this->confirm($import);
 
         $this->assertSame('55750.00', $this->balance($account));
         $this->assertSame('250.00', $this->balance('Mess'));
+        $this->assertSame('2000.00', $this->balance('Shopping'));
         $this->assertSame('2000.00', $this->balance('Cash'));
-        $this->assertSame('2000.00', $this->balance('Uncategorized'));
         $this->assertSame('-50000.00', $this->balance('Uncategorized income'));
         $this->assertSame('-10000.00', $this->balance('Opening balances'));
 

@@ -11,4 +11,10 @@ enum CategorySource: string
     case User = 'user';
     case Refund = 'refund';
     case Transfer = 'transfer';
+
+    /** The user's remembered category for this shop or person. */
+    case Merchant = 'merchant';
+
+    /** A keyword rule matched. */
+    case Rule = 'rule';
 }

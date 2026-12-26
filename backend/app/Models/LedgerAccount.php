@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\AccountSubtype;
 use App\Enums\AccountType;
 use App\Enums\CategoryKind;
+use App\Enums\Direction;
 use App\Enums\SystemAccount;
 use Database\Factories\LedgerAccountFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -100,6 +101,16 @@ class LedgerAccount extends Model
             $this->type === AccountType::Income => CategoryKind::Income,
             $this->subtype === AccountSubtype::Investment => CategoryKind::Investment,
             default => null,
+        };
+    }
+
+    /** Whether money moving this way can be filed here. Money coming in is never spending. */
+    public function accepts(Direction $direction): bool
+    {
+        return ! $this->isArchived() && match ($this->type) {
+            AccountType::Expense => $direction === Direction::Out,
+            AccountType::Income => $direction === Direction::In,
+            default => true,
         };
     }
 

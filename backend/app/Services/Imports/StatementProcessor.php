@@ -10,6 +10,7 @@ use App\Parsers\ParsedStatement;
 use App\Parsers\ParserRegistry;
 use App\Parsers\StatementRow;
 use App\Parsers\Word;
+use App\Services\Merchants\MerchantResolver;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -21,6 +22,7 @@ class StatementProcessor
         private readonly ParserRegistry $parsers,
         private readonly AccountNumberMasker $masker,
         private readonly CategorySuggester $categories,
+        private readonly MerchantResolver $merchants,
     ) {}
 
     /** @param list<Word> $words */
@@ -42,7 +44,10 @@ class StatementProcessor
             $known = $account->transactions()->whereIn('row_hash', array_keys($rows))->pluck('row_hash')->flip();
             $new = array_diff_key($rows, $known->all());
 
+            $rules = $account->user->categorizationRules()->where('is_active', true)->with('ledgerAccount')->orderBy('priority')->get();
+
             foreach ($new as $hash => $row) {
+                $merchant = $row->payee === null ? null : $this->merchants->resolve($import->user_id, $row->payee);
                 $import->transactions()->create([
                     'user_id' => $import->user_id,
                     'bank_account_id' => $account->id,
@@ -56,7 +61,8 @@ class StatementProcessor
                     'balance_after' => (string) $row->balance,
                     'row_hash' => $hash,
                     'source_page' => $row->page,
-                    ...$this->categories->suggest($account, $row),
+                    'merchant_id' => $merchant?->id,
+                    ...$this->categories->suggest($account, $row, $merchant, $rules),
                 ]);
             }
 
