@@ -14,6 +14,10 @@
   --accent-ink: #ffffff;
   --selected: #dfeae5;
   --danger: #b3261e;
+  --chart-earned: #2a78d6;
+  --chart-spent: #c2610c;
+  /* How much white is mixed into a category's own colour, so that dark ones stay visible at night. */
+  --chart-lift: 0%;
 }
 
 [data-theme='dark'] {
@@ -28,6 +32,9 @@
   --accent-ink: #0d1f18;
   --selected: #26352f;
   --danger: #ffb4ab;
+  --chart-earned: #3987e5;
+  --chart-spent: #d9772f;
+  --chart-lift: 35%;
 }
 
 @theme inline {

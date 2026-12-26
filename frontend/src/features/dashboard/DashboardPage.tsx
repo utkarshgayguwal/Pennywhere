@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ErrorMessage } from '../../components/Message'
 import { periodAround, today, type DateRange, type Period } from '../../lib/period'
@@ -7,6 +7,9 @@ import { TotalWidget } from '../../widgets/TotalWidget'
 import { useImports } from '../imports/data'
 import { useDashboard, useSaveDashboard, type WidgetSize, type WidgetType } from './data'
 import { PeriodBar, type Range } from './PeriodBar'
+
+// Only the blocks with a chart need the chart library, so it loads with them.
+const MonthsWidget = lazy(() => import('../../widgets/MonthsWidget').then((file) => ({ default: file.MonthsWidget })))
 
 export const widgetTitles: Record<WidgetType, string> = {
   spent: 'Spent',
@@ -73,12 +76,14 @@ export function DashboardPage() {
   )
 }
 
-function content(type: WidgetType, period: Period, _openMonth: (month: Period) => void): ReactNode {
+function content(type: WidgetType, period: Period, openMonth: (month: Period) => void): ReactNode {
   switch (type) {
     case 'spent':
     case 'earned':
     case 'invested':
       return <TotalWidget type={type} title={widgetTitles[type]} period={period} />
+    case 'months':
+      return <MonthsWidget title={widgetTitles[type]} period={period} onOpenMonth={openMonth} />
     case 'needs_review':
       return <NeedsReviewWidget period={period} />
     default:

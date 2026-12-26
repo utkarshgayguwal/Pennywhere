@@ -1,4 +1,4 @@
-import { cleanAmount, formatRupees } from './money'
+import { cleanAmount, formatRupees, shortRupees } from './money'
 
 test.each([
   ['0.00', '₹0.00'],
@@ -14,4 +14,16 @@ test.each([
 
 test('cleans a pasted amount without changing its digits', () => {
   expect(cleanAmount(' ₹1,50,000.50 ')).toBe('150000.50')
+})
+
+describe('shortRupees', () => {
+  it.each([
+    [0, '₹0'],
+    [2500, '₹2,500'],
+    [50000, '₹50K'],
+    [150000, '₹1.5L'],
+    [20000000, '₹2Cr'],
+  ])('%d becomes %s', (value, label) => {
+    expect(shortRupees(value)).toBe(label)
+  })
 })
