@@ -39,6 +39,12 @@ class User extends Authenticatable
         return $this->hasMany(LedgerAccount::class);
     }
 
+    /** @return HasMany<BankAccount, $this> */
+    public function bankAccounts(): HasMany
+    {
+        return $this->hasMany(BankAccount::class);
+    }
+
     /** @return HasMany<UserSetting, $this> */
     public function settings(): HasMany
     {
