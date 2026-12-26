@@ -2,12 +2,14 @@
 
 namespace App\Services\Imports;
 
+use App\Enums\CategorySource;
 use App\Enums\ImportStatus;
 use App\Exceptions\ConflictException;
 use App\Exceptions\StatementException;
 use App\Exceptions\WrongPdfPasswordException;
 use App\Jobs\ProcessStatementJob;
 use App\Models\BankAccount;
+use App\Models\BankTransaction;
 use App\Models\StatementImport;
 use App\Parsers\ParserRegistry;
 use Illuminate\Http\UploadedFile;
@@ -57,6 +59,20 @@ class StatementImportService
             ProcessStatementJob::dispatch($import->id, $words);
 
             return $import;
+        });
+    }
+
+    /**
+     * Records the category picked in the preview. It is used once, when the import is confirmed.
+     */
+    public function chooseCategory(StatementImport $import, BankTransaction $transaction, int $categoryId): void
+    {
+        DB::transaction(function () use ($import, $transaction, $categoryId): void {
+            if (StatementImport::lockForUpdate()->findOrFail($import->id)->status !== ImportStatus::Ready) {
+                throw new ConflictException('This statement is no longer waiting for review.');
+            }
+
+            $transaction->update(['ledger_account_id' => $categoryId, 'category_source' => CategorySource::User]);
         });
     }
 

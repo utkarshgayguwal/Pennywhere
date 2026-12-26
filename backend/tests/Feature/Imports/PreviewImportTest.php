@@ -3,6 +3,7 @@
 namespace Tests\Feature\Imports;
 
 use App\Enums\ImportStatus;
+use App\Models\LedgerAccount;
 use Tests\Support\ImportsStatements;
 use Tests\TestCase;
 
@@ -61,5 +62,36 @@ class PreviewImportTest extends TestCase
             ->assertJsonPath('data.1.category.name', 'Uncategorized income');
 
         $this->actingAs($this->registeredUser())->getJson("/api/imports/{$import->id}/transactions")->assertNotFound();
+    }
+
+    public function test_choosing_a_category_for_a_row(): void
+    {
+        $user = $this->registeredUser();
+        $import = $this->import($this->sbiAccount($user), $this->aprilRows());
+        $url = "/api/imports/{$import->id}/transactions/{$import->transactions()->first()->id}";
+        $id = fn (string $name) => $user->ledgerAccounts()->where('name', $name)->sole()->id;
+
+        $this->patchJson($url, ['category_id' => $id('Mess')])
+            ->assertOk()
+            ->assertJsonPath('data.category.name', 'Mess')
+            ->assertJsonPath('data.category_source', 'user');
+
+        foreach ([$id('Bank accounts'), $id('Opening balances'), LedgerAccount::factory()->create()->id] as $wrong) {
+            $this->patchJson($url, ['category_id' => $wrong])->assertUnprocessable();
+        }
+
+        $import->update(['status' => ImportStatus::Confirmed]);
+        $this->patchJson($url, ['category_id' => $id('Mess')])->assertConflict();
+    }
+
+    public function test_a_row_is_only_reached_through_its_own_import(): void
+    {
+        $user = $this->registeredUser();
+        $theirs = $this->import($this->sbiAccount($this->registeredUser()), $this->aprilRows());
+        $mine = $this->import($this->sbiAccount($user), $this->aprilRows());
+        $category = $user->ledgerAccounts()->where('name', 'Mess')->sole()->id;
+
+        $this->patchJson("/api/imports/{$mine->id}/transactions/{$theirs->transactions()->first()->id}", ['category_id' => $category])
+            ->assertNotFound();
     }
 }
