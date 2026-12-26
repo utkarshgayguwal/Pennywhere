@@ -1,11 +1,8 @@
-import { useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { useSignOut, type User } from '../features/auth/session'
-import { api } from '../lib/api'
-import { applyTheme, currentTheme, type Theme } from '../lib/theme'
 import { Button } from './Button'
 import { ErrorMessage } from './Message'
+import { ThemeToggle } from './ThemeToggle'
 
 // Each screen joins this list when it is built.
 const screens = [
@@ -13,25 +10,6 @@ const screens = [
   { to: '/settings/accounts', label: 'Bank accounts' },
   { to: '/settings/categories', label: 'Categories' },
 ]
-
-function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>(currentTheme)
-  const save = useMutation({ mutationFn: (next: Theme) => api('PATCH', '/settings', { theme: next }) })
-  const next: Theme = theme === 'dark' ? 'light' : 'dark'
-
-  return (
-    <Button
-      look="quiet"
-      onClick={() => {
-        applyTheme(next)
-        setTheme(next)
-        save.mutate(next)
-      }}
-    >
-      {next === 'dark' ? 'Dark mode' : 'Light mode'}
-    </Button>
-  )
-}
 
 export function AppLayout({ user }: { user: User }) {
   const signOut = useSignOut()
