@@ -11,4 +11,10 @@ enum SystemAccount: string
     case OpeningBalances = '3000';
     case UncategorizedIncome = '4999';
     case Uncategorized = '5999';
+
+    /** Where money without a category goes, so that it doesn't mix with the other direction. */
+    public static function uncategorized(Direction $direction): self
+    {
+        return $direction === Direction::Out ? self::Uncategorized : self::UncategorizedIncome;
+    }
 }

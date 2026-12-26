@@ -169,9 +169,7 @@ class ImportPostingService
 
     private function uncategorized(BankAccount $account, Direction $direction): LedgerAccount
     {
-        $system = $direction === Direction::Out ? SystemAccount::Uncategorized : SystemAccount::UncategorizedIncome;
-
-        return $account->user->ledgerAccounts()->system($system)->firstOrFail();
+        return $account->user->ledgerAccounts()->system(SystemAccount::uncategorized($direction))->firstOrFail();
     }
 
     /** @return Builder<BankTransaction> */

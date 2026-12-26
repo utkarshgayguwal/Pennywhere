@@ -88,8 +88,6 @@ class CategorySuggester
 
     private function uncategorized(int $userId, Direction $direction): int
     {
-        $system = $direction === Direction::Out ? SystemAccount::Uncategorized : SystemAccount::UncategorizedIncome;
-
-        return LedgerAccount::where('user_id', $userId)->system($system)->valueOrFail('id');
+        return LedgerAccount::where('user_id', $userId)->system(SystemAccount::uncategorized($direction))->valueOrFail('id');
     }
 }
