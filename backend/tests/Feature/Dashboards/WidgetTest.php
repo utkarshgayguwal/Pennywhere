@@ -127,4 +127,14 @@ class WidgetTest extends TestCase
         $this->widget('categories')->assertJsonPath('data.total', '6.00')->assertJsonPath('data.categories.1.amount', '-4.00')->assertJsonPath('data.categories.1.share', null);
         $this->widget('categories', '2026-05-01', '2026-05-31')->assertJsonPath('data', ['total' => '0.00', 'categories' => []]);
     }
+
+    public function test_needs_review_counts_what_has_no_category(): void
+    {
+        $import = $this->import($this->sbiAccount($this->user), $this->aprilRows());
+        $this->widget('needs_review')->assertJsonPath('data.count', 0);
+        $this->postJson("/api/imports/{$import->id}/confirm")->assertOk();
+
+        $this->widget('needs_review')->assertJsonPath('data', ['count' => 2, 'money_in' => '50000.00', 'money_out' => '250.00']);
+        $this->widget('needs_review', '2026-05-01', '2026-05-31')->assertJsonPath('data.count', 0);
+    }
 }

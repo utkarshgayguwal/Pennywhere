@@ -6,6 +6,7 @@ use App\Widgets\CategoriesWidget;
 use App\Widgets\EarnedWidget;
 use App\Widgets\InvestedWidget;
 use App\Widgets\MonthsWidget;
+use App\Widgets\NeedsReviewWidget;
 use App\Widgets\SpentWidget;
 use App\Widgets\Widget;
 
@@ -28,6 +29,7 @@ enum WidgetType: string
             self::Invested => InvestedWidget::class,
             self::Months => MonthsWidget::class,
             self::Categories => CategoriesWidget::class,
+            self::NeedsReview => NeedsReviewWidget::class,
         };
     }
 

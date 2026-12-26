@@ -33,6 +33,12 @@ class TransactionService
             ->paginate(50);
     }
 
+    /** @param array<string, mixed> $filters */
+    public function countFor(User $user, array $filters): int
+    {
+        return $this->query($user, $filters)->count();
+    }
+
     /**
      * Money in and out over all pages of a list.
      *
