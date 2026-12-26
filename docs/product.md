@@ -48,6 +48,12 @@ Money moved to another own bank account has no category. The app finds it by its
 
 When you categorize a payment to a shop, the same merchant gets that category from then on, including its other rows in the same preview. You see a preview before older transactions change. For a UPI payment to a person, the app asks first, because one friend can receive both rent and a dinner share.
 
+## Entries added by hand
+
+“Add entry” on the transactions screen records a payment that no statement shows, such as ₹200 in cash for vegetables. It is paid from cash, a wallet, a card, a loan or a bank account, and counts at once.
+
+A bank payment can be added before its statement arrives. Later the app shows the statement's row that looks the same and asks whether it is one payment. Until the user says so, both count.
+
 ## Asking questions without AI
 
 The search box understands a few fixed sentence shapes and turns each into ordinary filters:
@@ -67,12 +73,12 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 | --- | --- |
 | Dashboard | Spent, earned, invested and free to spend, for a month, quarter, 6 months, year or custom range |
 | Import | Upload, preview, balance check, duplicates skipped, layout for a new bank |
-| Transactions | Search, filter, change category, mark a transfer between own accounts, split, tag, apply to the same merchant |
+| Transactions | Bank rows and entries added by hand together. Search, filter, add an entry, change category, mark a transfer between own accounts, split, tag, apply to the same merchant |
 | Recurring | One fixed monthly total, a list by type, a calendar of what is due, price rises flagged |
 | Month close | Does each account agree with the bank, what to check first, close and reopen, later changes |
 | Reconcile | Bank lines on the left, your records on the right, difference on top |
 | Reports | Category trends, money flow, budget against actual, net worth, saved reports |
-| Ledger | Accountant view: trial balance on any day, and each account’s entries with a running balance, linked to the statement. Manual entries come next |
+| Ledger | Accountant view: trial balance on any day, and each account’s entries with a running balance, linked to the statement |
 | Settings | Accounts, categories, rules, alerts, features, periods, admin access log |
 | Admin | Users, counts, import health, access requests |
 

@@ -60,6 +60,8 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | Free to spend | Also takes off investments and loan payments | They are not spending, but that money is no longer there to spend |
 | Import failures | Logged apart from the import, without digits | An import disappears when the user retries or discards it, and the reason can hold part of an account number |
 | Transfers the app can't pair | The user picks the other account in the category list; that bank's row may come later | NEFT and IMPS share no number in both statements, and guessing by amount alone could hide real spending |
+| Where entries added by hand are shown | In the transaction list, among the bank's rows | A total on the dashboard opens this list, so both must hold the same payments |
+| Entry that looks like a bank row | Always ask, never join by itself | Two payments of ₹50 in one week are common, and joining the wrong ones would hide spending |
 
 ## Dropped or replaced
 

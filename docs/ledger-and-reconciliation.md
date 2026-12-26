@@ -42,7 +42,7 @@ Reconciling means proving your records and the bank tell the same story. It catc
 
 The screen counts the difference down to ₹0.00. At zero you can close the month, which makes it read-only.
 
-**Built so far:** the check of every account's balance at a month end (below). Matching one entry with one bank row comes with manual entries. Until then every entry is made from a bank row. Only a missing statement, or a transfer marked by hand that the other bank does not show, can cause a difference.
+**Built so far:** the check of every account's balance at a month end (below), and likely matches. An entry added by hand has no reference number, so there is nothing to make an exact match with, and the app always asks. A grouped match needs splits. A difference comes from a missing statement, or from a transfer or payment you added that the bank does not show.
 
 **How the balance check works** (`Services/Reconciliation/BankBalanceCheck.php`)
 
@@ -50,8 +50,19 @@ The screen counts the difference down to ₹0.00. At zero you can close the mont
 - When they differ, the app looks for the place where a printed balance does not follow from the one before it, and names the dates between which rows are missing.
 - Rows are followed in the order the bank printed them (Post Date where there is one). A row that counts from an earlier day than it was printed is allowed for.
 - A transfer between two own accounts has one date in the ledger. When the second bank shows it only after the month end, the app calls it “on the way” and does not count it as a difference.
-- A transfer you marked that is missing from the other account's statements is listed under that account when it does not agree.
+- A transfer you marked, or a payment you added, that is missing from the account's statements is listed under that account when it does not agree.
 - The app can't know whether an account had more payments after its newest row, so it mentions that and does not block.
+
+## Entries added by hand
+
+Example: on 9 April you write down ₹500 for petrol, paid from SBI. The statement shows ₹500 leaving on 10 April. Both are the same payment, so it must count once (`Services/Reconciliation/EntryMatcher.php`).
+
+- A row is suggested when it has the same bank account, amount and direction, at most 7 days apart. The three nearest are shown.
+- “Same payment” makes them one entry, with your words and category and the bank's date. The shop is remembered with that category, as with any category you choose.
+- “Not the same payment” makes them two again.
+- A matched entry can't be edited or deleted, because it follows the bank. Its category can still change.
+- A payment dated before the account's first statement is already in its opening balance, so the app takes it off the opening entry.
+- Adding, changing, deleting and matching are refused in a closed month, and listed when the month was closed before.
 
 ## Transfers marked by hand
 

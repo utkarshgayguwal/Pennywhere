@@ -1,6 +1,6 @@
 # Build plan
 
-**Status on 26 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view and marking transfers between own accounts are built. Update this file as steps are completed.
+**Status on 26 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, so its step 1 is complete except for grouped matches. Update this file as steps are completed.
 
 Build in this order. Stage 1 is the first version for daily use.
 
@@ -19,8 +19,9 @@ Build in this order. Stage 1 is the first version for daily use.
    - **Done.** Balance check against the bank, closing and reopening a month, and the list of later changes.
    - **Done.** Accountant view: the Ledger screen with a trial balance and the entries of each account.
    - **Done.** Marking a payment as a transfer to another own account, before or after that bank's statement is imported.
-   - Next: manual entries, such as cash notes, and matching them with bank rows.
-2. Budgets, tags, splits and net worth.
+   - **Done.** Entries added by hand, such as cash spending, and matching one entry with one bank row.
+   - Left for step 2: matching several entries with one bank row (a grouped match). It needs a bank row with several categories, which comes with splits.
+2. Next: budgets, tags, splits and net worth.
 3. Saved reports, money-flow chart and CSV export.
 4. On-screen layouts for more banks.
 5. Admin access with the user's permission, its log, and all-user totals.
