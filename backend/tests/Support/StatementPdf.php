@@ -57,6 +57,55 @@ class StatementPdf
         return $pdf->build();
     }
 
+    /**
+     * An Airtel Payments Bank statement. Each row is [date, particulars, transaction id, debit, credit, balance].
+     * The table header is only on the first page, and a footer sits close under the last row of each page.
+     *
+     * @param  list<array{string, string, string, ?string, ?string, string}>  $rows
+     */
+    public static function airtel(array $rows, string $account = '9000000001', int $rowsPerPage = 20, bool $idFirst = false): string
+    {
+        $pdf = new self;
+        [$detailsLeft, $idLeft] = $idFirst ? [190, 80] : [80, 300];
+
+        foreach (array_chunk($rows, $rowsPerPage) as $index => $chunk) {
+            $pdf->text(20, 40, 'Airtel Payments Bank');
+            $pdf->text(20, 52, 'Customer Name : ASHA SAMPLE');
+            $y = 90.0;
+
+            if ($index === 0) {
+                $pdf->text(20, 64, "Account Number : {$account}");
+                $pdf->text(20, $y, 'Date');
+                $pdf->text($detailsLeft, $y, 'Particulars');
+                $pdf->text($idLeft, $y, 'Transaction ID');
+                $pdf->text(425, $y, 'Debit');
+                $pdf->text(480, $y, 'Credit');
+                $pdf->text(545, $y, 'Balance');
+                $y += self::LINE_HEIGHT + self::ROW_GAP;
+            }
+
+            foreach ($chunk as [$date, $particulars, $id, $debit, $credit, $balance]) {
+                $pdf->text(20, $y, $date);
+                $pdf->text($idLeft, $y, $id);
+                $pdf->rightText(455, $y, $debit ?? '-');
+                $pdf->rightText(515, $y, $credit ?? '-');
+                $pdf->rightText(580, $y, $balance);
+                $lines = self::wrap($particulars, 48);
+
+                foreach ($lines as $number => $line) {
+                    $pdf->text($detailsLeft, $y + $number * self::LINE_HEIGHT, $line);
+                }
+
+                $y += count($lines) * self::LINE_HEIGHT + self::ROW_GAP;
+            }
+
+            $pdf->text(20, $y - self::ROW_GAP, 'This is a computer generated statement and needs no signature.');
+            $pdf->finishPage();
+        }
+
+        return $pdf->build();
+    }
+
     /** Locks a PDF the way banks do. */
     public static function lock(string $pdf, string $password): string
     {

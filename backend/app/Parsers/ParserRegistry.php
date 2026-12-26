@@ -12,6 +12,7 @@ class ParserRegistry
     /** @var array<string, class-string<BaseStatementParser>> */
     private const array PARSERS = [
         'sbi' => SbiParser::class,
+        'airtel' => AirtelParser::class,
     ];
 
     public function for(Bank $bank): ?BaseStatementParser
