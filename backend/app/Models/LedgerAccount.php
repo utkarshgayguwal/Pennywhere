@@ -52,6 +52,12 @@ class LedgerAccount extends Model
         return $this->hasMany(self::class, 'parent_id');
     }
 
+    /** @return HasMany<JournalLine, $this> */
+    public function journalLines(): HasMany
+    {
+        return $this->hasMany(JournalLine::class);
+    }
+
     /** @param Builder<self> $query */
     public function scopeCategories(Builder $query): void
     {
