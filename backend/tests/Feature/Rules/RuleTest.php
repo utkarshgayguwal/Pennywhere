@@ -124,4 +124,18 @@ class RuleTest extends TestCase
         $this->deleteJson("/api/rules/{$theirs->id}")->assertNotFound();
         $this->assertModelExists($theirs);
     }
+
+    public function test_previewing_what_a_keyword_matches(): void
+    {
+        $this->import($this->sbiAccount($this->registeredUser()), $this->aprilRows());
+        $this->import($this->sbiAccount($this->user), $this->aprilRows());
+
+        $this->postJson('/api/rules/preview', ['value' => 'ATM cash', 'operator' => 'contains'])
+            ->assertOk()
+            ->assertExactJsonStructure(['success', 'message', 'data' => ['count', 'examples'], 'errors'])
+            ->assertJsonPath('data.count', 2)
+            ->assertJsonPath('data.examples.0', 'ATM CASH 1234');
+        $this->postJson('/api/rules/preview', ['value' => 'ash 1', 'operator' => 'starts_word'])->assertJsonPath('data.count', 0);
+        $this->postJson('/api/rules/preview', ['value' => 'a', 'operator' => 'contains'])->assertUnprocessable();
+    }
 }

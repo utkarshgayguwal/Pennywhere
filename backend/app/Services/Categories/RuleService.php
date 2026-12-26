@@ -2,6 +2,8 @@
 
 namespace App\Services\Categories;
 
+use App\Enums\RuleOperator;
+use App\Models\BankTransaction;
 use App\Models\CategorizationRule;
 use App\Models\User;
 use App\Services\Imports\PreviewCategorizer;
@@ -17,6 +19,30 @@ class RuleService
     public function listFor(User $user): Collection
     {
         return $user->categorizationRules()->with('ledgerAccount')->orderBy('priority')->orderBy('id')->get();
+    }
+
+    /**
+     * Which of the user's transactions a keyword would match, before it becomes a rule.
+     *
+     * @return array{count: int, examples: list<string>}
+     */
+    public function preview(User $user, string $value, RuleOperator $operator): array
+    {
+        $rule = new CategorizationRule(['value' => $value, 'operator' => $operator]);
+        $count = 0;
+        $examples = [];
+
+        foreach (BankTransaction::where('user_id', $user->id)->select('id', 'narration')->lazyByIdDesc() as $transaction) {
+            if ($rule->matches($transaction->narration)) {
+                $count++;
+
+                if (count($examples) < 5) {
+                    $examples[] = $transaction->narration;
+                }
+            }
+        }
+
+        return ['count' => $count, 'examples' => $examples];
     }
 
     /**

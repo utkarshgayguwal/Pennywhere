@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\RuleOperator;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Rules\PreviewRuleRequest;
 use App\Http\Requests\Rules\SaveRuleRequest;
 use App\Http\Resources\Rules\RuleResource;
 use App\Models\CategorizationRule;
@@ -21,6 +23,13 @@ class RuleController extends Controller
     public function index(Request $request): JsonResponse
     {
         return $this->success(RuleResource::collection($this->rules->listFor($request->user())));
+    }
+
+    public function preview(PreviewRuleRequest $request): JsonResponse
+    {
+        return $this->success($this->rules->preview(
+            $request->user(), $request->validated('value'), $request->enum('operator', RuleOperator::class),
+        ));
     }
 
     public function store(SaveRuleRequest $request): JsonResponse
