@@ -35,6 +35,8 @@ Set up `backend/` (Laravel 13) and `frontend/` (React, TypeScript, Vite, Tailwin
 
 Utkarsh creates the MySQL database, named `expense_tracker`. The connection details go in the `backend/.env` that Laravel creates, which is never committed. `qpdf` must be installed before step 2.
 
+Add Laravel Boost (`laravel/boost`) to `backend/` as a development-only package during the base setup, with its MCP server registered at the project root. It is a coding tool, not part of the app. Its database and log tools can show stored data to the coding assistant, so keep only made-up data in the database it connects to.
+
 ## Still to choose while building
 
 Recommend one, with the reason, and ask Utkarsh before depending on it.
