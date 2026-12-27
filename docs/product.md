@@ -54,16 +54,9 @@ When you categorize a payment to a shop, the same merchant gets that category fr
 
 A bank payment can be added before its statement arrives. Later the app shows the statement's row that looks the same and asks whether it is one payment. Until the user says so, both count.
 
-## Asking questions without AI
+## Asking questions (on hold)
 
-The search box understands a few fixed sentence shapes and turns each into ordinary filters:
-
-- “food spending in March”
-- “how much to Swiggy this year”
-- “top 5 categories last quarter”
-- “compare travel this month and last month”
-
-If it doesn’t understand, it opens the filter panel rather than guessing. AI-based questions stay on hold.
+Asking in plain words, such as “food spending in March”, is not in the app. It waits until AI is added. Until then, the filters on the transactions screen answer the same questions.
 
 Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 

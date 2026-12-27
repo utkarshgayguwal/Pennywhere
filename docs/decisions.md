@@ -27,7 +27,7 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | What stops a month from being closed | Only a difference with the bank, or a month that is not over | Uncategorized rows don't make the totals wrong, so the app mentions them and lets the user decide |
 | Accountant view | Its own Ledger screen, not a Simple / Accountant switch for the whole app | A switch would need two versions of every screen; one screen shows the same records and is always one click away |
 | Admin access | Profile, counts and all-user totals (10 or more users) always; one user's totals or transactions only with that user's permission for 1, 7 or 30 days | Descriptions contain names and UPI IDs, and totals reveal income |
-| Questions in plain words | Fixed templates, no AI | An AI key is extra work and shares private data |
+| Questions in plain words | On hold until AI is added | Fixed patterns were built and tried, and Utkarsh did not like them. The code is kept on the branch `feature/questions` |
 | Light/dark mode | Toggle at the bottom-left corner of the side panel | Utkarsh's request |
 | Sign-in | Sanctum cookies, not API tokens | JavaScript can't read the cookie, so injected code can't steal the login |
 | Sign-up | Open to anyone as `user`; first admin made by a terminal command, and keeps the `user` role for their own books | Nobody can become an admin through the website |
