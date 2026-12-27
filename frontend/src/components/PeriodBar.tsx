@@ -17,13 +17,13 @@ type Props = { range: Range; period: Period; onRange: (range: Range) => void; on
 export function PeriodBar({ range, period, onRange, onStep, onDates }: Props) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
-      <div role="group" aria-label="Period" className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Period" className="flex flex-wrap gap-2 max-sm:w-full max-sm:gap-1">
         {ranges.map((item) => (
           <Button
             key={item.range}
             look="secondary"
             aria-pressed={range === item.range}
-            className={range === item.range ? 'bg-selected' : ''}
+            className={`max-sm:flex-auto max-sm:px-2 ${range === item.range ? 'bg-selected' : ''}`}
             onClick={() => onRange(item.range)}
           >
             {item.label}
@@ -41,11 +41,11 @@ export function PeriodBar({ range, period, onRange, onStep, onDates }: Props) {
 
 export function PeriodSteps({ period, onStep }: Pick<Props, 'period' | 'onStep'>) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 max-sm:w-full max-sm:justify-between">
       <Button look="secondary" aria-label="Earlier" onClick={() => onStep(-1)}>
         ←
       </Button>
-      <span role="status" className="min-w-44 text-center font-medium">
+      <span role="status" className="text-center sm:min-w-44 font-medium">
         {periodName(period)}
       </span>
       <Button look="secondary" aria-label="Later" disabled={period.to >= today()} onClick={() => onStep(1)}>
@@ -72,7 +72,7 @@ function CustomDates({ period, onDates }: { period: Period; onDates: (period: Pe
   }
 
   return (
-    <div className="flex gap-3">
+    <div className="grid grid-cols-2 gap-3">
       <DateField label="From" value={typed.from} onChange={(from) => change({ ...typed, from })} />
       <DateField
         label="To"
