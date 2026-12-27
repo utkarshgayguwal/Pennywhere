@@ -1,6 +1,6 @@
 # Build plan
 
-**Status on 27 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, and so are grouped matches, so its step 1 is complete. From its step 2, budgets, splits, tags and net worth are built, so it is complete. Its step 3, reports, and step 5, admin access, are built too, so stage 2 is complete. From stage 3, savings goals, the loan planner and the forecast are built, so its step 1 is complete. From its step 2, alerts are built. Money lent and borrowed, with who owes what, is built too. Question templates were tried and taken out again: asking questions waits until AI is added. More currencies are moved to future scope. What is left of stage 3 is family sharing and GST tagging. Update this file as steps are completed.
+**Status on 27 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, and so are grouped matches, so its step 1 is complete. From its step 2, budgets, splits, tags and net worth are built, so it is complete. Its step 3, reports, and step 5, admin access, are built too, so stage 2 is complete. From stage 3, savings goals, the loan planner and the forecast are built, so its step 1 is complete. From its step 2, alerts are built. Money lent and borrowed, with who owes what, is built too. Question templates were tried and taken out again: asking questions waits until AI is added. More currencies and GST tagging are moved to future scope. What is left of stage 3 is family sharing. Update this file as steps are completed.
 
 ## To-do list
 
@@ -40,13 +40,14 @@ Everything that is done and everything that is left, in the order to build it. T
 - [x] Loan planner
 - [x] Forecast
 - [x] Alerts
-- [ ] Family sharing and GST tagging
+- [ ] Family sharing
 
 **Future scope**
 
 - [ ] Asking questions in plain words, together with AI (**on hold** until AI is added)
 - [ ] More banks, including on-screen layouts: marking the columns of a new bank's statement on screen, so that it needs no code. SBI, IndusInd and Airtel are enough for now (Utkarsh, 27 December 2026)
 - [ ] More currencies: payments and accounts in another currency, with the rate saved and totals in ₹ (**on hold**, Utkarsh, 27 December 2026). A statement in ₹ already covers paying abroad with an Indian card
+- [ ] GST tagging: the tax part of a payment, typed from the bill, with a monthly report (**on hold**, Utkarsh, 27 December 2026). Mostly useful for someone registered for GST
 
 **On hold until Utkarsh says so**
 
@@ -104,8 +105,8 @@ Build in this order. Stage 1 is the first version for daily use.
 2. **Done.** Alerts.
    - **Done.** Alerts: eight kinds, each with its own limit and switch, shown in the app.
    - **Moved to future scope.** Asking questions in plain words, until AI is added. A version with fixed patterns is kept on the branch `feature/questions` and is not part of the app.
-3. Family sharing and GST tagging.
-   - **Moved to future scope.** More currencies.
+3. Family sharing.
+   - **Moved to future scope.** More currencies and GST tagging.
 
 The riskiest part is reading the PDFs, since every bank lays them out differently. That is why one real bank comes second, before any charts.
 
@@ -155,6 +156,6 @@ The frontend uses TanStack Query and React Router.
 
 ## Out of scope for now
 
-- **Future scope:** more banks and on-screen layouts for them, live bank connections, cancelling or negotiating bills, credit scores, asking questions in plain words (with AI), more currencies.
+- **Future scope:** more banks and on-screen layouts for them, live bank connections, cancelling or negotiating bills, credit scores, asking questions in plain words (with AI), more currencies, GST tagging.
 - **On hold until Utkarsh says otherwise:** any LLM or outside AI service.
 - A phone layout comes later. Desktop first.
