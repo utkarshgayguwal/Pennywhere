@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\EntryController;
 use App\Http\Controllers\Api\EntryGroupController;
 use App\Http\Controllers\Api\EntryMatchController;
+use App\Http\Controllers\Api\ForecastController;
 use App\Http\Controllers\Api\GoalController;
 use App\Http\Controllers\Api\ImportController;
 use App\Http\Controllers\Api\ImportTransactionController;
@@ -132,6 +133,13 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::patch('loans/{loan}', [LoanController::class, 'update']);
         Route::delete('loans/{loan}', [LoanController::class, 'destroy']);
         Route::post('loans/{loan}/plan', [LoanController::class, 'plan']);
+    });
+
+    Route::get('forecast', [ForecastController::class, 'show']);
+    Route::post('forecast/planned', [ForecastController::class, 'store']);
+    Route::middleware('can:manage,planned')->group(function () {
+        Route::patch('forecast/planned/{planned}', [ForecastController::class, 'update']);
+        Route::delete('forecast/planned/{planned}', [ForecastController::class, 'destroy']);
     });
 
     Route::get('reports/money-flow', [ReportController::class, 'moneyFlow']);
