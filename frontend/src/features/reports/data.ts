@@ -4,7 +4,7 @@ import { api } from '../../lib/api'
 import type { Period } from '../../lib/period'
 import type { CategoryKind } from '../settings/data'
 
-export type FlowKind = 'income' | 'refund' | 'withdrawn' | 'borrowed' | 'savings' | 'spending' | 'invested' | 'paid_back' | 'returned' | 'kept'
+export type FlowKind = 'income' | 'refund' | 'withdrawn' | 'borrowed' | 'savings' | 'spending' | 'invested' | 'paid_back' | 'returned' | 'from_people' | 'to_people' | 'kept'
 
 /** Without an id and a name for money that stays, or was there before. */
 export type Flow = { id: number | null; name: string | null; kind: FlowKind; amount: string }
@@ -41,6 +41,10 @@ export function flowName({ kind, name }: Flow): string {
       return `Paid back: ${name}`
     case 'returned':
       return `Given back: ${name}`
+    case 'from_people':
+      return 'Got back or borrowed'
+    case 'to_people':
+      return 'Lent or given back'
     case 'kept':
       return 'Left over'
     default:

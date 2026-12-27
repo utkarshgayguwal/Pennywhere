@@ -5,6 +5,7 @@ namespace App\Services\Reports;
 use App\Enums\AccountSubtype;
 use App\Enums\AccountType;
 use App\Enums\CategoryKind;
+use App\Enums\EntrySource;
 use App\Models\JournalLine;
 use App\Models\User;
 use Brick\Math\BigDecimal;
@@ -92,7 +93,7 @@ class LedgerTotals
     /**
      * Everything that added to the money in banks, cash and wallets (above zero) or took from it (below zero), by top-level account.
      *
-     * @return Collection<int, object{id: int, name: string, colour: ?string, type: string, amount: BigDecimal}>
+     * @return Collection<int, object{id: int, name: string, colour: ?string, type: string, subtype: ?string, amount: BigDecimal}>
      */
     public function flows(User $user, Period $period): Collection
     {
@@ -103,11 +104,12 @@ class LedgerTotals
             ->where('journal_lines.user_id', $user->id)
             // What an account started with came in before its records did.
             ->whereNot('ledger_accounts.type', AccountType::Equity)
+            ->whereNot('journal_entries.source', EntrySource::OpeningBalance)
             ->where(fn (EloquentBuilder $query) => $query->whereNull('ledger_accounts.subtype')
                 ->orWhereNotIn('ledger_accounts.subtype', [AccountSubtype::Bank, AccountSubtype::Cash, AccountSubtype::Wallet]))
             ->whereBetween('journal_entries.entry_date', $period->dates())
-            ->groupBy('tops.id', 'tops.name', 'tops.colour', 'tops.type')
-            ->selectRaw('tops.id, tops.name, tops.colour, tops.type, SUM(journal_lines.credit - journal_lines.debit) AS amount')
+            ->groupBy('tops.id', 'tops.name', 'tops.colour', 'tops.type', 'tops.subtype')
+            ->selectRaw('tops.id, tops.name, tops.colour, tops.type, tops.subtype, SUM(journal_lines.credit - journal_lines.debit) AS amount')
             ->toBase()
             ->get()
             ->each(fn (object $flow) => $flow->amount = BigDecimal::of($flow->amount)->toScale(2))

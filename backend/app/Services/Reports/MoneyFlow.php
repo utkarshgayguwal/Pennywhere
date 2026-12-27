@@ -2,6 +2,7 @@
 
 namespace App\Services\Reports;
 
+use App\Enums\AccountSubtype;
 use App\Enums\AccountType;
 use App\Models\User;
 use Brick\Math\BigDecimal;
@@ -27,7 +28,9 @@ class MoneyFlow
                 'id' => $flow->id,
                 'name' => $flow->name,
                 'colour' => $flow->colour,
-                'kind' => $this->kind(AccountType::from($flow->type), $isIn),
+                'kind' => $flow->subtype === AccountSubtype::Person->value
+                    ? ($isIn ? 'from_people' : 'to_people')
+                    : $this->kind(AccountType::from($flow->type), $isIn),
                 'amount' => $flow->amount->abs(),
             ];
         }
