@@ -5,7 +5,8 @@ import { ErrorMessage } from './components/Message'
 import { AuthPage } from './features/auth/AuthPage'
 import { useUser } from './features/auth/session'
 
-// A visitor doesn't wait for the app and its charts.
+// A visitor doesn't wait for the app and its charts, and someone who has signed in doesn't wait for the landing page.
+const LandingPage = lazy(() => import('./features/landing/LandingPage').then((file) => ({ default: file.LandingPage })))
 const SignedInApp = lazy(() => import('./SignedInApp').then((file) => ({ default: file.SignedInApp })))
 
 export default function App() {
@@ -25,6 +26,14 @@ export default function App() {
   if (!user.data) {
     return (
       <Routes>
+        <Route
+          path="/"
+          element={
+            <Suspense>
+              <LandingPage />
+            </Suspense>
+          }
+        />
         <Route path="/register" element={<AuthPage key="register" mode="register" />} />
         <Route path="/sign-in" element={<AuthPage key="sign-in" mode="sign-in" />} />
         <Route path="*" element={<Navigate to="/sign-in" replace />} />

@@ -21,7 +21,9 @@ export function AuthPage({ mode }: { mode: 'sign-in' | 'register' }) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-4 py-12">
       <p className="mb-8 text-lg">
-        <Logo />
+        <Link to="/" title="About Pennywhere">
+          <Logo />
+        </Link>
       </p>
       <h1 className="text-2xl font-semibold">{registering ? 'Create your account' : 'Sign in'}</h1>
       <form onSubmit={submit} className="mt-6 space-y-5">
