@@ -5,6 +5,7 @@ const groups: { group: Choice['group']; label: string }[] = [
   { group: 'income', label: 'Income' },
   { group: 'investment', label: 'Investments' },
   { group: 'moved', label: 'Moved, not spent' },
+  { group: 'person', label: 'Lent and borrowed' },
 ]
 
 /** Every category inside a <select>, grouped by what it means for the books. */
