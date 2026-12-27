@@ -61,6 +61,7 @@ Example: on 9 April you write down ₹500 for petrol, paid from SBI. The stateme
 - A row is suggested when it has the same bank account, amount and direction, at most 7 days apart. The three nearest are shown.
 - It is also suggested when the entry names another account, such as cash for what was a UPI payment, but then at most 1 day apart. “Same payment” corrects the account. A cash withdrawal is never suggested for something paid in cash.
 - “Same payment” makes them one entry, with your words and category and the bank's date. The shop is remembered with that category, as with any category you choose.
+- “Different payment” is kept in `different_payments` as a pair of one entry and one bank row, and the app no longer asks about that pair. It changes no amount, so a closed month allows it. A set of entries is not suggested again when each of them has this answer for the row.
 - “Not the same payment” makes them two again.
 - A matched entry can't be edited or deleted, because it follows the bank. Its category can still change.
 - A payment dated before the account's first statement is already in its opening balance, so the app takes it off the opening entry.

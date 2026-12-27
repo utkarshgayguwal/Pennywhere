@@ -36,7 +36,8 @@ If you write down a **bank** payment and its statement comes later, the same pay
 
 - “Same payment” joins them, with your words and category, and the bank's date and account.
 - The app always asks and never joins by itself, because two payments of ₹50 in one week are common.
-- “Not the same payment” makes them two again.
+- “Different payment” closes the question, and it stays closed. Only that bank row is meant: when a later statement has another row that fits, the app asks about that one. No amount changes. “Undo” is there until you leave the page.
+- “Not the same payment” takes a “Same payment” back and makes them two again.
 
 ## Several entries that were one payment
 
@@ -45,6 +46,7 @@ If you write down a **bank** payment and its statement comes later, the same pay
 - When entries paid from the same account add up to a bank row exactly, and there is only one way to do so, the app asks “Are these entries together one row of your statement?”.
 - When it isn't clear, choose “Paid together with others” on an entry. You pick the bank row and tick the entries, and the app shows how much is still missing. It saves only when they add up exactly.
 - “Same payment” makes them the one row of the bank, split between their categories: ₹200 Groceries, ₹300 Fuel. Two entries of one category become one part. Tags move to the payment, and your words stay visible under it and can be searched.
+- “Different payment” closes this question too, for these entries and this row together. You can still join them yourself with “Paid together with others”.
 - “Not the same payment” brings your entries back as you wrote them. The bank row keeps its categories, and the money counts twice again until you join or delete them.
 - The days have to be as close as for one entry: 7 days in the same account, 1 day in another.
 
@@ -75,8 +77,9 @@ If you write down a **bank** payment and its statement comes later, the same pay
 | Transfers | `backend/app/Services/Transactions/TransferService.php` |
 | Entries added by hand | `backend/app/Services/Transactions/ManualEntryService.php` |
 | “Same payment?” | `backend/app/Services/Reconciliation/EntryMatcher.php`, for several entries `EntryGrouper.php`. Both use `NearbyRows.php` for the days, direction and account |
+| “Different payment” | `backend/app/Services/Reconciliation/DifferentPayments.php` |
 | Screen | `frontend/src/features/transactions/` |
-| Tables | `bank_transactions`, `journal_entries`, `journal_lines`, `grouped_entries` |
+| Tables | `bank_transactions`, `journal_entries`, `journal_lines`, `grouped_entries`, `different_payments` |
 
 ## Questions you may be asked
 

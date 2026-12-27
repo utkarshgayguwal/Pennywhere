@@ -35,6 +35,7 @@ The design has 30 app tables, plus the role tables that Spatie’s package creat
 | `journal_lines` | The two or more sides of that event | journal_entry_id, ledger_account_id, debit, credit |
 | `reconciliations` | One account for one period | bank_account_id, period_start, period_end, bank_balance, ledger_balance, difference, status |
 | `grouped_entries` | Entries added by hand that were together one bank row, kept as they were written so that they can go back | bank_transaction_id, own_account_id, ledger_account_id, entry_date, description, amount |
+| `different_payments` | The answer that an entry added by hand is not a certain bank row, so that the app does not ask again; one per pair | journal_entry_id, bank_transaction_id |
 | `reconciliation_matches` | Which bank line matches which ledger line | reconciliation_id, bank_transaction_id, journal_line_id, match_type, amount, status |
 | `accounting_periods` | Months closed at least once; a month without a row was never closed | year, month, status, closed_at |
 
