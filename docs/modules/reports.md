@@ -11,6 +11,7 @@ The picture shows this as bands. Their width is the amount: on the left where mo
 - **Both sides are always equal.** If less went out than came in, the rest is called “Left over”: it is still in your bank, wallet or cash. If more went out, the difference is “Money you already had”.
 - **Moving your own money is left out**, such as a transfer to your other bank or cash from an ATM.
 - **Money can go the unusual way.** When a refund is larger than the spending in that category, it is on the left as “Refunds: Travel”. Selling a fund shows as “Taken out of Mutual funds”.
+- **Money between you and other people** shows as “Lent or given back” or “Got back or borrowed”, all people together.
 - What an account held when its records started is not counted as money that came in.
 - The picture shows at most eight bands on each side. The lists below it name everything, and lead to the payments.
 

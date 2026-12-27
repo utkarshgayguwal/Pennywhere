@@ -23,7 +23,7 @@ What you choose yourself always wins. Every answer comes from an exact match, so
 
 - The app recognises who you paid from the UPI ID. Several IDs of one phone number count as the same person.
 - IDs that payment companies give to businesses, such as a Paytm QR, count as a **shop**. Anything else counts as a **person**.
-- When you change the category of a payment to a **shop**, the app remembers it for later payments. For a **person** it asks first, because one friend can receive rent today and a dinner share tomorrow.
+- When you change the category of a payment to a **shop**, the app remembers it for later payments. For a **person** it asks first, because one friend can receive rent today and a dinner share tomorrow. It also asks when you file a shop payment under someone from [Who owes what](people.md).
 - If the same shop appears twice, merge the two.
 
 ## Keyword rules
@@ -39,7 +39,7 @@ What you choose yourself always wins. Every answer comes from an exact match, so
 - A category that is in use is archived, not deleted, so old reports still add up.
 - **Merging** moves everything from one category to another of the same kind, with its budget and rules.
 - Four kinds exist: spending, income, investments, and “moved, not spent” (cash, wallets, cards, loans).
-- **Friends** is one category for both directions. You pay ₹900 for dinner and get ₹600 back: it shows ₹300, your own share.
+- **Friends** is one category for both directions. You pay ₹900 for dinner and get ₹600 back: it shows ₹300, your own share. To follow a balance for one person instead, add them under [Who owes what](people.md); they can then be chosen like a category.
 
 ## Rules worth knowing
 

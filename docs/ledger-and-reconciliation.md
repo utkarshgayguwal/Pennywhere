@@ -8,6 +8,7 @@ In this file "you" means the person using the app.
 - Bank lines (`bank_transactions`) and ledger entries (`journal_entries`, `journal_lines`) are stored separately. The bank's own values are never edited.
 - Every entry balances: total debits equal total credits.
 - A transfer between your own accounts is one entry and never counts as spending. Buying mutual funds or stocks moves money into an asset, so it is not spending either.
+- Money lent to a person moves into an account for that person, and comes out when they give it back. It is neither spending nor income.
 - A refund cancels the original spending. It is not income.
 - A starter chart of accounts is created at sign-up and is fully editable: assets (bank, cash, wallet, investments), liabilities (credit cards, loans), equity, income (salary, allowance from family, interest, dividends) and expenses (the categories).
 

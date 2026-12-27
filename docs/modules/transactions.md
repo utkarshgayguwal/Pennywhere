@@ -30,6 +30,8 @@ If a UPI payment was refunded in the same account, the refund moves along to the
 
 *Example: you pay ₹200 in cash for vegetables. No statement will ever show that, so you use “Add entry”.*
 
+If someone else paid for you, choose that person at “Paid from”. See [Who owes what](people.md).
+
 If you write down a **bank** payment and its statement comes later, the same payment would count twice. So the app asks “Is this row of your statement the same payment?” when the amount and direction are equal and the days are close: 7 days in the same account, 1 day in another.
 
 - “Same payment” joins them, with your words and category, and the bank's date and account.

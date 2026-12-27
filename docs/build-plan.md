@@ -1,6 +1,6 @@
 # Build plan
 
-**Status on 27 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, and so are grouped matches, so its step 1 is complete. From its step 2, budgets, splits, tags and net worth are built, so it is complete. Its step 3, reports, and step 5, admin access, are built too, so stage 2 is complete. From stage 3, savings goals, the loan planner and the forecast are built, so its step 1 is complete. From its step 2, alerts are built. Question templates were tried and taken out again: asking questions waits until AI is added. What is left of stage 3 is family sharing, more currencies and GST tagging. Update this file as steps are completed.
+**Status on 27 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, and so are grouped matches, so its step 1 is complete. From its step 2, budgets, splits, tags and net worth are built, so it is complete. Its step 3, reports, and step 5, admin access, are built too, so stage 2 is complete. From stage 3, savings goals, the loan planner and the forecast are built, so its step 1 is complete. From its step 2, alerts are built. Money lent and borrowed, with who owes what, is built too. Question templates were tried and taken out again: asking questions waits until AI is added. What is left of stage 3 is family sharing, more currencies and GST tagging. Update this file as steps are completed.
 
 ## To-do list
 
@@ -60,7 +60,7 @@ Everything that is done and everything that is left, in the order to build it. T
 - [ ] Ctrl+K search, undo for a bulk change, years from April to March
 - [ ] Saving a transaction list with dates that move along, such as “this month”
 - [ ] Carrying unspent budget over to the next month
-- [ ] Loans to friends, with who owes what
+- [x] Loans to friends, with who owes what
 - [ ] Suspending a user from the admin screen
 - [ ] A phone layout
 
@@ -144,7 +144,7 @@ The frontend uses TanStack Query and React Router.
 
 - A recurring payment is recognised by its shop or person, so one without a name, such as a cash withdrawal, can't be marked.
 - Alerts by email. They are shown only in the app, because no mail service is set up.
-- Money lent to a friend as a real loan, with a balance of who owes what. “Friends” covers shared costs only.
+- **Done.** Money lent to a friend as a real loan, with a balance of who owes what. “Friends” still covers shared costs that need no balance.
 
 ## Left for later from step 6
 

@@ -8,7 +8,7 @@ Reading statement PDFs is no longer unusual in India. Six things together set th
 
 - **Two views of the same data.** Simple view says “Food” and “Spent”. Accountant view shows the same records as debits, credits and a trial balance.
 - **Every number can be traced.** Click any total to see its transactions, then the statement page each one came from.
-- **Free to spend.** Income this month, minus what you’ve spent, invested or paid on loans, minus fixed payments still due.
+- **Free to spend.** Income this month, minus what you’ve spent, invested, paid on loans or lent to people, minus fixed payments still due.
 - **A money story.** A few plain sentences explain a month or six months, such as which category grew most. Fixed rules write them, not AI.
 - **Teach it a new bank on screen.** You mark which column is the date, amount and description, and the app remembers.
 - **A guided month close.** Import, review, reconcile, lock.
@@ -75,6 +75,7 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 | Reconcile | Bank lines on the left, your records on the right, difference on top |
 | Goals | What you save for: how much you have, how much to save each month, and whether you are on track |
 | Loans | When each loan ends, what it still costs, and what paying extra saves |
+| Who owes what | Money lent and borrowed, with a balance for each person |
 | Forecast | What the bank accounts will probably hold in the coming 3, 6 or 12 months, with amounts you plan |
 | Alerts | What needs attention now: low balance, payments due, budgets, large payments and more |
 | Reports | Money flow, categories month by month, saved reports and lists, CSV files. Budget against actual is on the Budgets screen |
@@ -87,7 +88,7 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 
 ### Dashboard layout (desktop)
 
-- **Left side panel:** Dashboard, Alerts, Import, Transactions, Recurring, Budgets, Goals, Loans, Forecast, Tags, Net worth, Reconcile, Reports, Ledger, Settings. The light/dark toggle sits in its **bottom-left corner**. It remembers each user's choice and follows the computer's setting on first open.
+- **Left side panel:** Dashboard, Alerts, Import, Transactions, Recurring, Budgets, Goals, Loans, Who owes what, Forecast, Tags, Net worth, Reconcile, Reports, Ledger, Settings. The light/dark toggle sits in its **bottom-left corner**. It remembers each user's choice and follows the computer's setting on first open.
 - **Top bar:** Month | Quarter | 6 months | Year | Custom, with arrows to go earlier or later. “Edit layout” moves, resizes, adds and removes blocks.
 
 The starter dashboard has ten blocks. Each can be moved, resized or removed.
@@ -97,7 +98,7 @@ The starter dashboard has ten blocks. Each can be moved, resized or removed.
 | Spent | Total less refunds, compared with the last period |
 | Earned | All income |
 | Invested | Funds and stocks |
-| Free to spend | Income, less spent, invested and paid on loans, less recurring payments still due |
+| Free to spend | Income, less spent, invested, paid on loans and lent to people, less recurring payments still due |
 | Income and spending by month | Bar chart; click a month to open it |
 | Spending by category | Ring chart of the five largest, beside a list of all; click one for its sub-categories |
 | Fixed monthly outflow | SIPs, EMIs, recharges, subscriptions, and what is due next |
@@ -105,6 +106,7 @@ The starter dashboard has ten blocks. Each can be moved, resized or removed.
 | Budgets | The five limits closest to being used up |
 | Goals | The five goals that end soonest, as of today |
 | Loans | What is still owed today, and when each loan ends |
+| Who owes what | The five largest amounts between you and other people, as of today |
 | Forecast | What the bank accounts will probably hold in the next 3 months |
 | Alerts | The first five alerts that are not read |
 | Money story | What changed, in a few plain sentences |

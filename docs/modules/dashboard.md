@@ -14,6 +14,7 @@
 | Budgets | The five closest to their limit | From [Budgets](budgets.md) |
 | Goals | What you save for, the nearest date first, five at most | From [Goals](goals.md), always as of today |
 | Loans | What you still owe, and when each loan ends | From [Loans](loans.md), always as of today |
+| Who owes what | The five largest amounts between you and other people | From [Who owes what](people.md), always as of today |
 | Forecast | What your bank accounts will probably hold in the next 3 months | From [Forecast](forecast.md), always from today on |
 | Alerts | The first five alerts you have not read | From [Alerts](alerts.md), always about now |
 | Money story | The period in a few sentences | Fixed rules pick the facts. No AI |
@@ -29,8 +30,11 @@
 | less spent | ₹20,000 |
 | less invested | ₹5,000 |
 | less paid on loans | ₹4,000 |
+| less lent to people | ₹2,000 |
 | less recurring payments still due | ₹1,000 |
-| **Free to spend** | **₹20,000** |
+| **Free to spend** | **₹18,000** |
+
+The line for people shows only when there is something. When more came from them than went to them, it is “Got back or borrowed” and is added instead.
 
 ## How it works
 
@@ -42,7 +46,7 @@
 ## Rules worth knowing
 
 - **Comparing is fair.** On 10 April the app compares 1 to 10 April with 1 to 10 March. Ten days against a whole month would always look like a saving.
-- **Not counted as spending:** transfers between your accounts, investments, cash withdrawals and card bills. Only what you then buy counts.
+- **Not counted as spending:** transfers between your accounts, investments, cash withdrawals, card bills and money you lent. Only what you then buy counts.
 - “Today” is the day in India, whatever the clock of the server says.
 - New blocks don't appear by themselves on a layout that you already have. Add them with “Edit layout”.
 

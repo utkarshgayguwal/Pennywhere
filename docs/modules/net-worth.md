@@ -16,6 +16,7 @@ Your net worth is ₹1,00,000. A salary raises it and a dinner lowers it. An SIP
 
 - **Bank accounts:** from the statements. You can't type a value for these.
 - **Cash and wallets:** what went in, less what went out.
+- **People:** from [Who owes what](people.md). Whoever owes you is under “You own”, and whoever you owe is under “You owe”.
 - **Investments, loans and cards:** the ledger only knows your payments. It can't know that your fund grew or how much of a loan is left. So you type that yourself with “Add a value” or “Set value”.
 
 ## How a typed value works

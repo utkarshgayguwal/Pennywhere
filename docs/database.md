@@ -14,7 +14,7 @@ The design has 30 app tables, plus the role tables that Spatie’s package creat
 | `ledger_accounts` | Chart of accounts and categories together | parent_id, code, name, type, subtype, colour, icon, is_system, archived_at |
 | `upi_ids` | Your own UPI IDs, used to spot transfers | bank_account_id, upi_id (encrypted), lookup_hash |
 
-`type` is asset, liability, equity, income or expense. `subtype` covers bank, cash, wallet, credit card, loan and investment. Sub-categories such as Food > Groceries use `parent_id`.
+`type` is asset, liability, equity, income or expense. `subtype` covers bank, cash, wallet, credit card, loan, investment and person (someone you lend to or borrow from; below zero when you owe them). Sub-categories such as Food > Groceries use `parent_id`.
 
 ## Import and categories
 

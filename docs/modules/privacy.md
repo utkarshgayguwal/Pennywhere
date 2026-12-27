@@ -16,7 +16,7 @@
 | You allow | They see | They never see |
 | --- | --- | --- |
 | Only my totals | What you earned, spent and invested each month, and spending by category | Any single payment |
-| My totals and transactions | Also each payment: date, amount, category and shop | The bank's text, UPI IDs, account numbers, names of people (“Person”), your account names, tags and what you typed yourself |
+| My totals and transactions | Also each payment: date, amount, category and shop | The bank's text, UPI IDs, account numbers, names of people (“Person”, or “Lent or borrowed” for someone in [Who owes what](people.md)), your account names, tags and what you typed yourself |
 
 The names of your categories are shown. So a category that you named after a person shows that name.
 
