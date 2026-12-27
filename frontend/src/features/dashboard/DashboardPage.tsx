@@ -77,9 +77,9 @@ export function DashboardPage() {
         </p>
       )}
       {dashboard.data.widgets.length === 0 && <p className="mt-6">Your dashboard has no blocks. Choose “Edit layout” to add some.</p>}
-      <div className="mt-6 grid grid-cols-6 gap-4">
+      <div className="mt-6 grid gap-4 md:grid-cols-6">
         {dashboard.data.widgets.map((widget) => (
-          <div key={widget.type} className={widgetWidths[widget.size]}>
+          <div key={widget.type} className={`min-w-0 ${widgetWidths[widget.size]}`}>
             <Suspense fallback={<p className="text-muted">Loading…</p>}>{content(widget.type, period, (month) => show('month', month))}</Suspense>
           </div>
         ))}

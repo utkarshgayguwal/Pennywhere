@@ -19,4 +19,9 @@ export const widgetTitles: Record<WidgetType, string> = {
   needs_review: 'Needs review',
 }
 
-export const widgetWidths: Record<WidgetSize, string> = { small: 'col-span-2', medium: 'col-span-3', large: 'col-span-6' }
+/** Out of the 6 columns that the dashboard has on a tablet and wider. On a phone every block takes the whole width. */
+export const widgetWidths: Record<WidgetSize, string> = {
+  small: 'md:col-span-2',
+  medium: 'md:col-span-3',
+  large: 'md:col-span-6',
+}

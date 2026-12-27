@@ -38,7 +38,7 @@ export function LayoutEditor({ widgets, onClose }: { widgets: WidgetPlace[]; onC
         </div>
       </div>
       <ErrorMessage error={save.error} />
-      <ul className="mt-4 grid grid-cols-6 gap-4">
+      <ul className="mt-4 grid gap-4 md:grid-cols-6">
         {places.map(({ type, size }, index) => (
           <li
             key={type}
