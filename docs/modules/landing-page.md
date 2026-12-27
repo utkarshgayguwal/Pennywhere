@@ -9,7 +9,7 @@ Someone opens the main address without an account. They see a slowly turning bal
 ## How it works
 
 1. The main address (`/`) shows the landing page to a visitor, and the dashboard to someone who has signed in. Any other address still leads a visitor to the sign-in page.
-2. The page has 12 scenes, then the questions. Each scene has one short text and one shape:
+2. The page has 12 scenes. Each scene has one short text and one shape:
 
    | Scene | Shape | What it shows |
    | --- | --- | --- |
@@ -28,7 +28,10 @@ Someone opens the main address without an account. They see a slowly turning bal
 
 3. **The pieces are never swapped.** All shapes are made of the same 62 pieces, because the sample salary is ₹62,000. The page knows where each piece stands in both shapes, and scrolling moves it from one to the other. Scrolling back moves it back.
 4. One piece is copper: the penny to follow. It is the missing payment, the keyhole of the lock and the middle of the pin.
-5. Each shape also has a small movement of its own, for example the statement being read. The pause button in the corner stops these.
+5. Each shape also has a small movement of its own, for example the statement being read. The pause button in the top bar stops these.
+6. **Three things to try.** Point at a slice of the pie chart, or tap it, to see its share. Take the recharge, the fuel or the groceries out of the statement, and the gap moves there with the right amount. Move the slider to pay more on the loan, and the bars, the months and the interest change.
+7. A thin copper line under the top bar shows how far down the page you are. The top bar also marks the part you are in.
+8. After the scenes comes a short list of smaller features, then the questions.
 
 ## Rules worth knowing
 
@@ -49,11 +52,12 @@ Someone opens the main address without an account. They see a slowly turning bal
 | --- | --- |
 | The scenes, their order, and all longer texts | `frontend/src/features/landing/content.ts` |
 | The shapes | `frontend/src/features/landing/stage/shapes.ts` |
+| The choice of payment, and the loan slider | `frontend/src/features/landing/sections/TryIt.tsx` |
 | Drawing, and moving the pieces while scrolling | `frontend/src/features/landing/stage/Stage.tsx` |
 | Sample figures | `sample.ts` in the landing folder |
 | Balance check and loan sums | `statement.ts` and `loan.ts` in the same folder, tested in `landing.test.ts` |
 | Sizes, and where text and shape stand | `landing.css` in the same folder |
-| Top bar, scenes, questions and footer | `sections/` in the same folder |
+| Top bar, scenes, smaller features, questions and footer | `sections/` in the same folder |
 | Who sees which page | `frontend/src/App.tsx` |
 
 ## Questions you may be asked
