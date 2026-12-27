@@ -7,157 +7,89 @@
   line-height: 1.5;
 }
 .landing-title {
-  font-weight: 700;
-  font-stretch: 84%;
-  line-height: 0.9;
+  font-size: clamp(1.75rem, min(10vw, 6svh), 3rem);
+  font-weight: 600;
+  font-stretch: 92%;
+  line-height: 0.98;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
-.landing section {
-  scroll-margin-top: 4rem;
+
+.landing-title-first {
+  font-size: clamp(2rem, min(11.5vw, 6.4svh), 4rem);
 }
 
-/*
- * The grounds of the page. Each sets the colours of the app anew, so every part inside, buttons and logo too, fits its
- * ground by itself. They look the same in light and dark mode. Sections without one follow the mode.
- */
-.on-green {
-  --page: #0a3f2e;
-  --surface: #0f4f3a;
-  --line: #2a6a54;
-  --control: #6fa893;
-  --ink: #f4fbf7;
-  --muted: #b5d8ca;
-  --accent: #a5efcf;
-  --accent-ink: #0a2f22;
-  --selected: #17573f;
+/* The one copper piece on the stage, and the writing beside it. */
+.landing {
+  --penny: #a4451c;
 }
-.on-copper {
-  --page: #a4451c;
-  --surface: #b95226;
-  --line: #c9744d;
-  --control: #ecb08f;
-  --ink: #fff8f3;
-  --muted: #ffdcc8;
-  --accent: #fff8f3;
-  --accent-ink: #7a3012;
-  --selected: #b95226;
-}
-.on-mint {
-  --page: #bdeed8;
-  --surface: #ffffff;
-  --line: #9ad6bc;
-  --control: #4c7a69;
-  --ink: #0a2f22;
-  --muted: #2f5b4a;
-  --accent: #0a3f2e;
-  --accent-ink: #ffffff;
-  --selected: #a7e2c8;
-  --danger: #a3211a;
-}
-.on-paper {
-  --page: #fbfcfa;
-  --surface: #fbfcfa;
-  --line: #d9dfdb;
-  --control: #7b8782;
-  --ink: #17211d;
-  --muted: #55625c;
-  --accent: #17614a;
-  --accent-ink: #ffffff;
-  --selected: #dfeae5;
-  --danger: #b3261e;
-}
-.on-green,
-.on-copper,
-.on-mint,
-.on-paper {
-  background-color: var(--page);
-  color: var(--ink);
+[data-theme='dark'] .landing {
+  --penny: #ec9a6c;
 }
 
-/* The torn lower edge of a printed statement. */
-.landing-torn {
-  --tooth: 0.75rem;
-  padding-bottom: calc(var(--tooth) + 1rem);
-  mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--tooth)) var(--tooth) repeat-x,
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) + 1px) no-repeat;
+/* The picture stays in the window while the words of the scenes scroll over it. */
+.landing-stage {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100svh;
+  margin-top: calc(-4rem - env(safe-area-inset-top));
+  pointer-events: none;
+}
+.landing-scenes {
+  position: relative;
+  margin-top: -100svh;
 }
 
-/* A pile of coins. Its thickness follows the window, so the highest pile always fits below the headline. */
-.landing-piles {
-  --thick: clamp(7px, 2.3vw, 1.05rem);
+/* On an upright screen the shape is above and the words are below it. */
+.landing-scene {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 100svh;
+  padding-block: calc(46svh + 5rem) 1.5rem;
+  margin-bottom: 25svh;
 }
-@media (min-width: 64rem) {
-  .landing-piles {
-    --thick: min(1.15vw, 2svh);
+.landing-scene:last-child {
+  margin-bottom: 0;
+}
+
+/* Beside each other where there is room. Stage.tsx uses the same rule. */
+@media (min-width: 64rem), (orientation: landscape) {
+  .landing-title {
+    font-size: clamp(1.75rem, min(4.2vw, 9svh), 4.5rem);
+  }
+  .landing-title-first {
+    font-size: clamp(2rem, min(5.6vw, 11svh), 6rem);
+  }
+  .landing-scene {
+    justify-content: center;
+    padding-block: 4.25rem 0.5rem;
+  }
+  .landing-scene > div {
+    width: 44%;
+  }
+  .landing-scene[data-side='right'] > div {
+    margin-left: auto;
   }
 }
-.landing-pile {
-  position: relative;
-  width: min(calc(var(--thick) * 8), 100%);
-  height: calc(var(--thick) * (var(--count) + 1.5));
-}
-.landing-coin {
-  position: absolute;
-  bottom: calc(var(--thick) * var(--i));
-  left: 0;
-  width: 100%;
-  height: calc(var(--thick) * 2.5);
-  overflow: visible;
-}
 
-/* A bar or a number that changes glides there. Without motion it is simply there. */
+.landing-pause {
+  position: sticky;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: flex-end;
+  padding-inline: 1rem;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-pause {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   html:has(.landing) {
     scroll-behavior: smooth;
-  }
-  .landing-glide {
-    transition: 500ms cubic-bezier(0.16, 1, 0.3, 1);
-    transition-property: width, opacity, translate, scale, color, background-color, border-color;
-  }
-  /* The pile under the pointer loosens a little. */
-  .landing-loose {
-    transition: translate 450ms cubic-bezier(0.34, 1.4, 0.64, 1);
-    transition-delay: calc(var(--i) * 8ms);
-  }
-  @media (hover: hover) {
-    .landing-pile:hover .landing-loose {
-      translate: 0 calc(var(--i) * -4px);
-    }
-  }
-}
-
-/* Sliders in the colours of the app, tall enough for a thumb. */
-.landing input[type='range'] {
-  width: 100%;
-  min-height: 2.75rem;
-  accent-color: var(--accent);
-  touch-action: pan-y;
-  cursor: grab;
-}
-.landing input[type='range']:active {
-  cursor: grabbing;
-}
-
-/* Space above and below a section. On laptops it shrinks with the window, so more fits on a short one. */
-.landing-room {
-  padding-block: 5rem;
-}
-
-@media (min-width: 64rem) {
-  .landing-room {
-    padding-block: clamp(2rem, 6.5svh, 7rem);
-  }
-}
-
-/* A section that fills the window under the top bar, with its content in the middle.
-   Not on upright tablets, where it would leave large gaps. */
-@media (min-width: 64rem) and (orientation: landscape) {
-  .landing-screen {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: calc(100svh - 4rem);
   }
 }

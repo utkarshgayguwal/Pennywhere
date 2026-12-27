@@ -4,7 +4,7 @@
  */
 export type Loan = { owed: bigint; /** In hundredths of a percent, so 8.5% is 850. */ rate: bigint; monthly: bigint }
 
-export type PaidBack = { months: number; interest: bigint }
+export type PaidBack = { months: number; interest: bigint; /** What is still owed at the start, and after each full year. */ years: bigint[] }
 
 const MOST_MONTHS = 600
 
@@ -13,6 +13,7 @@ export function payBack({ owed, rate, monthly }: Loan): PaidBack | null {
   let left = owed
   let interest = 0n
   let months = 0
+  const years = [owed]
 
   while (left > 0n) {
     if (++months > MOST_MONTHS) return null
@@ -21,16 +22,9 @@ export function payBack({ owed, rate, monthly }: Loan): PaidBack | null {
     const due = left + charged
     left = due - (monthly < due ? monthly : due)
     interest += charged
+    if (months % 12 === 0 && left > 0n) years.push(left)
   }
-  return { months, interest }
-}
-
-/** The smallest payment that also lowers the loan, in whole hundreds of rupees. */
-export function leastMonthly(owed: bigint, rate: bigint): bigint {
-  const step = 100_00n
-  let monthly = ((owed * rate) / 120_000n / step + 1n) * step
-  while (payBack({ owed, rate, monthly }) === null) monthly += step
-  return monthly
+  return { months, interest, years }
 }
 
 export function durationText(months: number): string {

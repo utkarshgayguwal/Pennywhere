@@ -5,7 +5,7 @@ import { Action, wrap } from '../parts'
 
 export function TopBar() {
   return (
-    <header className="on-green sticky top-0 z-20 pt-[env(safe-area-inset-top)]">
+    <header className="sticky top-0 z-20 bg-page pt-[env(safe-area-inset-top)]">
       <div className={`${wrap} flex h-16 items-center gap-2 sm:gap-6`}>
         <a href="#top" aria-label="Pennywhere, to the top" className="py-2">
           <Logo />
