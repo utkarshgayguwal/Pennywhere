@@ -33,6 +33,7 @@ class EntryGrouper
 
     public function __construct(
         private readonly NearbyRows $nearby,
+        private readonly DifferentPayments $different,
         private readonly RecategorizeService $categories,
         private readonly LedgerService $ledger,
         private readonly OpeningBalanceService $openingBalances,
@@ -40,7 +41,8 @@ class EntryGrouper
     ) {}
 
     /**
-     * Entries that add up to a bank row of their own account, when there is only one way to do so.
+     * Entries that add up to a bank row of their own account, when there is only one way to do so. Not those that the
+     * user said are different payments.
      *
      * @param  Collection<int, JournalEntry>|null  $about  only sets with one of these. Null for all entries of the user.
      * @return list<array{row: BankTransaction, entries: Collection<int, JournalEntry>}>
@@ -48,10 +50,15 @@ class EntryGrouper
     public function suggestions(User $user, ?Collection $about = null): array
     {
         $groups = [];
+        $near = $this->near($user, $about);
+        $different = $this->different->of(new Collection(array_merge(...array_map(fn (array $choice) => $choice['entries']->all(), $near))));
 
-        foreach ($this->near($user, $about) as ['row' => $row, 'entries' => $entries]) {
+        foreach ($near as ['row' => $row, 'entries' => $entries]) {
             $own = $entries->filter(fn (JournalEntry $entry) => $this->nearby->isSameAccount($entry, $row))->values();
-            $sets = $own->count() > self::MAX_TO_SUGGEST ? [] : $this->setsOf($own, $row->amount);
+            $sets = $own->count() > self::MAX_TO_SUGGEST ? [] : array_values(array_filter(
+                $this->setsOf($own, $row->amount),
+                fn (Collection $set) => ! $set->every(fn (JournalEntry $entry) => in_array($row->id, $different[$entry->id] ?? [], true)),
+            ));
 
             if (count($sets) === 1 && ($about === null || $sets[0]->intersect($about)->isNotEmpty())) {
                 $groups[] = ['row' => $row, 'entries' => $sets[0]];

@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\BankController;
 use App\Http\Controllers\Api\BudgetController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\DifferentPaymentController;
 use App\Http\Controllers\Api\EntryController;
 use App\Http\Controllers\Api\EntryGroupController;
 use App\Http\Controllers\Api\EntryMatchController;
@@ -187,6 +188,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::put('transactions/{transaction}/split', [SplitController::class, 'update']);
         Route::post('transactions/{transaction}/entries', [EntryGroupController::class, 'store']);
         Route::delete('transactions/{transaction}/entries', [EntryGroupController::class, 'destroy']);
+        Route::post('transactions/{transaction}/different', [DifferentPaymentController::class, 'store']);
+        Route::delete('transactions/{transaction}/different', [DifferentPaymentController::class, 'destroy']);
         Route::post('transactions/{transaction}/transfer', [TransferController::class, 'store']);
         Route::delete('transactions/{transaction}/transfer', [TransferController::class, 'destroy']);
     });

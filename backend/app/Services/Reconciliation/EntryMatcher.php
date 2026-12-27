@@ -28,6 +28,7 @@ class EntryMatcher
 {
     public function __construct(
         private readonly NearbyRows $nearby,
+        private readonly DifferentPayments $different,
         private readonly LedgerService $ledger,
         private readonly RecategorizeService $categories,
         private readonly OpeningBalanceService $openingBalances,
@@ -35,12 +36,27 @@ class EntryMatcher
     ) {}
 
     /**
-     * Bank rows that can be the same payment: same amount and direction, at most a week apart, or a day in another account.
+     * Bank rows to ask the user about: those that can be the same payment, without the ones the user said are different.
      *
      * @param  Collection<int, JournalEntry>  $entries  added by hand, with their lines and bank rows
      * @return array<int, Collection<int, BankTransaction>> by the id of the entry, the nearest day first
      */
     public function lookAlikes(Collection $entries): array
+    {
+        $different = $this->different->of($entries);
+
+        return collect($this->candidates($entries))
+            ->map(fn (Collection $rows, int $entryId) => $rows->whereNotIn('id', $different[$entryId] ?? [])->values())
+            ->all();
+    }
+
+    /**
+     * Bank rows that can be the same payment: same amount and direction, at most a week apart, or a day in another account.
+     *
+     * @param  Collection<int, JournalEntry>  $entries  added by hand, with their lines and bank rows
+     * @return array<int, Collection<int, BankTransaction>> by the id of the entry, the nearest day first
+     */
+    private function candidates(Collection $entries): array
     {
         $open = $entries->filter(fn (JournalEntry $entry) => $entry->bankTransactions->isEmpty());
 
@@ -77,7 +93,7 @@ class EntryMatcher
     {
         DB::transaction(function () use ($entry, $rowId): void {
             $entry = $this->lockedEntry($entry);
-            $row = ($this->lookAlikes(new Collection([$entry]))[$entry->id] ?? new Collection)->firstWhere('id', $rowId);
+            $row = ($this->candidates(new Collection([$entry]))[$entry->id] ?? new Collection)->firstWhere('id', $rowId);
 
             if ($row === null) {
                 throw new ConflictException('This row can’t be the same payment any more. Load the page again.');
