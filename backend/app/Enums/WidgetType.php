@@ -3,6 +3,7 @@
 namespace App\Enums;
 
 use App\Widgets\AlertsWidget;
+use App\Widgets\AskWidget;
 use App\Widgets\BudgetsWidget;
 use App\Widgets\CategoriesWidget;
 use App\Widgets\EarnedWidget;
@@ -24,6 +25,7 @@ enum WidgetType: string
     case Spent = 'spent';
     case Earned = 'earned';
     case Invested = 'invested';
+    case Ask = 'ask';
     case FreeToSpend = 'free_to_spend';
     case FixedOutflow = 'fixed_outflow';
     case Budgets = 'budgets';
@@ -43,6 +45,7 @@ enum WidgetType: string
             self::Spent => SpentWidget::class,
             self::Earned => EarnedWidget::class,
             self::Invested => InvestedWidget::class,
+            self::Ask => AskWidget::class,
             self::FreeToSpend => FreeToSpendWidget::class,
             self::FixedOutflow => FixedOutflowWidget::class,
             self::Budgets => BudgetsWidget::class,
@@ -63,7 +66,7 @@ enum WidgetType: string
         return match ($this) {
             self::Spent, self::Earned, self::Invested => WidgetSize::Small,
             self::FreeToSpend, self::FixedOutflow, self::Months, self::Categories => WidgetSize::Medium,
-            self::Budgets, self::Goals, self::Loans, self::Forecast, self::Alerts, self::MoneyStory, self::NeedsReview => WidgetSize::Large,
+            self::Ask, self::Budgets, self::Goals, self::Loans, self::Forecast, self::Alerts, self::MoneyStory, self::NeedsReview => WidgetSize::Large,
         };
     }
 }
