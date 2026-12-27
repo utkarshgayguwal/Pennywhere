@@ -99,7 +99,7 @@ function History() {
   return (
     <section className="mt-12">
       <h2 className="text-lg font-semibold">Your statements</h2>
-      <table className="mt-3 w-full text-left text-sm">
+      <table className="list-table mt-3 w-full text-left text-sm">
         <thead className="text-muted">
           <tr className="border-b border-line">
             <th className="py-2 pr-4 font-medium">Account</th>
@@ -114,13 +114,13 @@ function History() {
         <tbody>
           {imports.data.items.map((item) => (
             <tr key={item.id} className="border-b border-line">
-              <td className="py-3 pr-4 break-words">{item.account.nickname}</td>
-              <td className="py-3 pr-4 whitespace-nowrap">
+              <td className="py-3 pr-4 break-words max-md:font-medium">{item.account.nickname}</td>
+              <td data-label="Period" className="py-3 pr-4 whitespace-nowrap">
                 {item.period_start && item.period_end ? `${formatDate(item.period_start)} to ${formatDate(item.period_end)}` : 'Not known'}
               </td>
-              <td className="py-3 pr-4 text-right tabular-nums">{item.new_rows}</td>
-              <td className="py-3 pr-4">{statusText[item.status]}</td>
-              <td className="py-3 text-right">
+              <td data-label="New rows" className="py-3 pr-4 text-right tabular-nums">{item.new_rows}</td>
+              <td data-label="Status" className="py-3 pr-4">{statusText[item.status]}</td>
+              <td data-place="end" className="py-3 text-right">
                 <Link to={`/imports/${item.id}`} className="font-medium text-accent underline underline-offset-4">
                   {item.status === 'ready' ? 'Review' : 'Open'}
                 </Link>

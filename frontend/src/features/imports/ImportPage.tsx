@@ -76,7 +76,7 @@ function Summary({ statement }: { statement: ImportDetail }) {
 
   return (
     <>
-      <dl className="mt-5 flex flex-wrap gap-x-10 gap-y-4">
+      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:flex sm:flex-wrap sm:gap-x-10">
         <Fact label="Period">
           {formatDate(period_start)} to {formatDate(period_end)}
         </Fact>
@@ -168,33 +168,33 @@ function Rows({ id, editable }: { id: string; editable: boolean }) {
   return (
     <section className="mt-8">
       <ErrorMessage error={choose.error} />
-      <table className="w-full table-fixed text-left text-sm">
+      <table className="list-table w-full table-fixed text-left text-sm">
         <thead className="text-muted">
           <tr className="border-b border-line">
             <th className="w-24 py-2 pr-4 font-medium">Date</th>
             <th className="py-2 pr-4 font-medium">Bank’s description</th>
             <th className="w-32 py-2 pr-4 text-right font-medium">Amount</th>
             <th className="w-32 py-2 pr-4 text-right font-medium">Balance</th>
-            <th className="w-60 py-2 font-medium">Category</th>
+            <th className="w-44 py-2 font-medium xl:w-60">Category</th>
           </tr>
         </thead>
         <tbody>
           {rows.data.items.map((row) => (
             <tr key={row.id} className="border-b border-line align-top">
-              <td className="py-3 pr-4 tabular-nums">{formatDate(row.date)}</td>
-              <td className="py-3 pr-4 break-words">
+              <td className="py-3 pr-4 tabular-nums max-md:text-muted">{formatDate(row.date)}</td>
+              <td data-place="wide" className="py-3 pr-4 break-words">
                 {row.narration}
                 <span className="block text-muted">
                   Page {row.page}
                   {note(row) && `. ${note(row)}`}
                 </span>
               </td>
-              <td className="py-3 pr-4 text-right tabular-nums">
+              <td data-place="end" className="py-3 pr-4 text-right tabular-nums max-md:font-medium">
                 {row.direction === 'in' ? '+' : '−'}
                 {formatRupees(row.amount)}
               </td>
-              <td className="py-3 pr-4 text-right text-muted tabular-nums">{formatRupees(row.balance_after)}</td>
-              <td className="py-2">
+              <td data-label="Balance" className="py-3 pr-4 text-right text-muted tabular-nums">{formatRupees(row.balance_after)}</td>
+              <td data-place="wide" className="py-2">
                 {editable ? (
                   <>
                     <CategoryPicker
