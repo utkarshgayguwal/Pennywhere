@@ -55,7 +55,7 @@ Everything that is done and everything that is left, in the order to build it. T
 
 **Small ideas, not planned yet**
 
-- [ ] Password reset and email checks
+- [x] Password reset and email checks
 - [ ] Marking a transfer in the import preview
 - [ ] Rules that look at the amount
 - [ ] Several dashboards
@@ -131,7 +131,7 @@ The frontend uses TanStack Query and React Router.
 
 ## Left for later from step 1
 
-- Password reset and email checks need a mail service. None is set up.
+- Password reset and email checks need a mail service. **Done** (28 December 2026), sent through Utkarsh's Gmail. Changing the email address in the app is not built.
 - `upi_ids` is not built. Transfers are paired by UPI number once both banks' statements are imported. Any other transfer, such as NEFT, is marked by hand on the transactions screen. It can't be marked in the import preview yet.
 
 ## Left for later from step 3
@@ -161,5 +161,5 @@ The frontend uses TanStack Query and React Router.
 - **On hold until Utkarsh says otherwise:** any LLM or outside AI service.
 - **Done.** Signing in with a passkey.
 - **Done.** A landing page for visitors, with motion and two parts to try.
-- **Before opening the app to the public:** price, hosting, privacy policy, terms, a contact address, password reset and account deletion. The preview picture for shared links needs the final address.
+- **Before opening the app to the public:** price, hosting, privacy policy, terms, a contact address and account deletion. The preview picture for shared links needs the final address.
 - **Done.** A layout for phones and tablets. An app from an app store is not planned.

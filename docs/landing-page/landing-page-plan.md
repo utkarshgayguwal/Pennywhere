@@ -130,7 +130,7 @@ Bank sync or live updates · "all Indian banks" · scanned statements · email o
 - [ ] **Price.** Nothing is decided. Don't write "free" until it is.
 - [ ] **Where it runs.** The notes name no hosting. "Create account" only makes sense once the app is online.
 - [ ] **Privacy policy, terms and a contact address.** The project docs mention none. The docs also advise legal advice before opening to the public.
-- [ ] **Password reset.** Not built, so a person who forgets the password is locked out.
+- [x] **Password reset.** Built on 28 December 2026. Before many people use the app, move from Gmail to a mail service, because Gmail limits how many emails go out in a day.
 - [ ] **Deleting your account.** Not built: `backend/routes/api.php` has no route for it. Kedil promises it on its home page. Do not promise it here until it exists.
 - [ ] **Phone layout.** It was on the unmerged branch `feature/responsive` on 27 December 2026. Merge it before saying the app works on phones.
 

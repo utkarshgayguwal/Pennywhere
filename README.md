@@ -17,7 +17,7 @@ It never asks for a bank login, and it doesn't keep the PDF. It reads statements
 | Every month | Dashboard, recurring payments, budgets, reports, CSV files |
 | Planning | Savings goals, loan planner, forecast, net worth, alerts, who owes what |
 | Records | Ledger with a trial balance, matching with the bank, closing a month |
-| Access | Password or passkey, and an admin who sees a user's money only while that user allows it |
+| Access | Password or passkey, password reset by email, and an admin who sees a user's money only while that user allows it |
 
 The [module guides](docs/modules/README.md) explain each part in plain words, with examples.
 
@@ -67,6 +67,27 @@ cd frontend && npm run dev      # the website on port 5173
 Open **http://localhost:5173**. Visitors see the landing page there, and signed-in users see their dashboard.
 
 After getting newer code, run `composer install` and `php artisan migrate` in `backend/`, and `npm install` in `frontend/`.
+
+### Send emails with Gmail
+
+The app sends two emails: a link to choose a new password, and a link to confirm an address. Until you set this up, it writes them to `backend/storage/logs/laravel.log` instead.
+
+1. Turn on 2-Step Verification in your Google account.
+2. Create an app password at https://myaccount.google.com/apppasswords. Google shows 16 letters once.
+3. Fill in `backend/.env`. Never commit this file.
+
+   ```ini
+   MAIL_MAILER=smtp
+   MAIL_HOST=smtp.gmail.com
+   MAIL_PORT=587
+   MAIL_USERNAME=you@gmail.com
+   MAIL_PASSWORD="the 16 letters"
+   MAIL_FROM_ADDRESS=you@gmail.com
+   ```
+
+4. Stop `php artisan dev` and start it again.
+
+To try it, sign in and press “Email me a link” at the top of the screen. If nothing arrives, `php artisan queue:failed` lists emails that could not be sent, and the log says why.
 
 ### Good to know
 

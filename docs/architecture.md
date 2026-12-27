@@ -16,7 +16,7 @@ backend/app/
     Reports/  Dashboards/  Alerts/  Access/
   Parsers/             one parent class; each bank's class extends it
   Widgets/             one class per kind of dashboard block
-  Jobs/                background work (ProcessStatementJob)
+  Jobs/                background work (ProcessStatementJob, SendPasswordResetJob)
   Policies/            who may see or change a record
   Enums/               fixed lists such as account type
   Models/
