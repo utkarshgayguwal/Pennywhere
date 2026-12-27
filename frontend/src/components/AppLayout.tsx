@@ -1,80 +1,84 @@
-import { NavLink, Outlet } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Outlet, useLocation, useNavigationType } from 'react-router'
 import { useGrants } from '../features/access/data'
 import { useAlerts } from '../features/alerts/data'
 import { isAdmin, useSignOut, type User } from '../features/auth/session'
+import { BottomBar } from './BottomBar'
 import { Button } from './Button'
+import type { Counts } from './CountBadge'
+import { Dialog } from './Dialog'
+import { Logo } from './Logo'
 import { ErrorMessage } from './Message'
+import { ScreenLinks } from './ScreenLinks'
 import { ThemeToggle } from './ThemeToggle'
 
-// Each screen joins this list when it is built.
-const screens = [
-  { to: '/', label: 'Dashboard' },
-  { to: '/alerts', label: 'Alerts' },
-  { to: '/imports', label: 'Import' },
-  { to: '/transactions', label: 'Transactions' },
-  { to: '/recurring', label: 'Recurring' },
-  { to: '/budgets', label: 'Budgets' },
-  { to: '/goals', label: 'Goals' },
-  { to: '/loans', label: 'Loans' },
-  { to: '/people', label: 'Who owes what' },
-  { to: '/forecast', label: 'Forecast' },
-  { to: '/tags', label: 'Tags' },
-  { to: '/net-worth', label: 'Net worth' },
-  { to: '/reports', label: 'Reports' },
-  { to: '/ledger', label: 'Ledger' },
-  { to: '/months', label: 'Month close' },
-  { to: '/settings/accounts', label: 'Bank accounts' },
-  { to: '/settings/categories', label: 'Categories' },
-  { to: '/settings/merchants', label: 'Shops and people' },
-  { to: '/settings/rules', label: 'Keyword rules' },
-  { to: '/settings/privacy', label: 'Privacy' },
-]
-
 export function AppLayout({ user }: { user: User }) {
-  const signOut = useSignOut()
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
   const alerts = useAlerts().data?.alerts ?? []
-  const counts: Record<string, { count: number; what: string }> = {
+  const counts: Counts = {
     '/alerts': { count: alerts.filter((alert) => !alert.is_read).length, what: 'not read' },
     '/settings/privacy': { count: useGrants().data?.meta.waiting ?? 0, what: 'to answer' },
   }
+  useStartAtTop()
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="sticky top-0 flex h-screen w-56 shrink-0 flex-col border-r border-line bg-surface p-4">
-        <p className="px-2 font-semibold">Pennywhere</p>
-        <nav aria-label="Main" className="mt-6 flex min-h-0 flex-col gap-1 overflow-y-auto">
-          {[...screens, ...(isAdmin(user) ? [{ to: '/admin', label: 'Admin' }] : [])].map((screen) => (
-            <NavLink
-              key={screen.to}
-              to={screen.to}
-              className={({ isActive }) => `rounded-md px-2 py-2 text-sm ${isActive ? 'bg-selected font-medium' : 'text-muted hover:text-ink'}`}
-            >
-              {screen.label}
-              {counts[screen.to]?.count > 0 && (
-                <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-ink">
-                  {counts[screen.to].count}
-                  <span className="sr-only"> {counts[screen.to].what}</span>
-                </span>
-              )}
-            </NavLink>
-          ))}
+    <div className="flex min-h-dvh">
+      <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-line bg-surface p-4 lg:flex">
+        <p className="px-2">
+          <Logo />
+        </p>
+        <nav aria-label="Main" className="mt-4 min-h-0 overflow-y-auto overscroll-contain">
+          <ScreenLinks counts={counts} withAdmin={isAdmin(user)} />
         </nav>
-        <div className="mt-auto flex shrink-0 flex-col items-start gap-1 pt-2">
-          <p className="w-full truncate px-2 text-sm" title={user.email}>
-            {user.name}
-          </p>
-          <ErrorMessage error={signOut.error} />
-          <Button look="quiet" onClick={() => signOut.mutate()} disabled={signOut.isPending}>
-            Sign out
-          </Button>
-          <ThemeToggle />
+        <div className="mt-auto flex shrink-0 flex-col items-start gap-2 border-t border-line pt-3">
+          <Account user={user} />
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-8 py-8">
-        <div className="max-w-6xl">
+      <main className="min-w-0 flex-1 pt-[max(1.5rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(6rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] sm:px-8 lg:py-8">
+        <div className="mx-auto max-w-6xl">
           <Outlet />
         </div>
       </main>
+      <BottomBar counts={counts} isMenuOpen={isMenuOpen} onMenu={() => setIsMenuOpen(true)} />
+      {isMenuOpen && (
+        <Dialog title={<Logo />} onClose={() => setIsMenuOpen(false)} isMenu>
+          <nav aria-label="All screens" className="-mx-2 -mt-2">
+            <ScreenLinks counts={counts} withAdmin={isAdmin(user)} columns onChoose={() => setIsMenuOpen(false)} />
+          </nav>
+          <div className="-mx-2 mt-4 border-t border-line pt-4">
+            <Account user={user} />
+          </div>
+        </Dialog>
+      )}
     </div>
   )
+}
+
+function Account({ user }: { user: User }) {
+  const signOut = useSignOut()
+
+  return (
+    <>
+      <p className="w-full truncate px-2 text-sm" title={user.email}>
+        {user.name}
+      </p>
+      <ErrorMessage error={signOut.error} />
+      <div className="flex w-full items-center justify-between">
+        <Button look="quiet" onClick={() => signOut.mutate()} disabled={signOut.isPending}>
+          Sign out
+        </Button>
+        <ThemeToggle />
+      </div>
+    </>
+  )
+}
+
+/** A new screen starts at its top. Going back keeps the place, which the browser remembers. */
+function useStartAtTop() {
+  const { pathname } = useLocation()
+  const type = useNavigationType()
+
+  useEffect(() => {
+    if (type !== 'POP') window.scrollTo(0, 0)
+  }, [pathname, type])
 }
