@@ -33,7 +33,8 @@ class SaveGoalRequest extends FormRequest
 
     private function holdsSavings(string $attribute, mixed $value, Closure $fail): void
     {
-        $account = LedgerAccount::where('user_id', $this->user()->id)->where('type', AccountType::Asset)->find($value);
+        $account = LedgerAccount::where('user_id', $this->user()->id)->where('type', AccountType::Asset)
+            ->where(fn ($query) => $query->whereNull('subtype')->orWhereNot('subtype', AccountSubtype::Person))->find($value);
 
         // The heading above the bank accounts holds no money itself.
         if ($account === null || ($account->subtype === AccountSubtype::Bank && BankAccount::where('ledger_account_id', $account->id)->doesntExist())) {

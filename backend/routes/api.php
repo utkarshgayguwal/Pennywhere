@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\LoanController;
 use App\Http\Controllers\Api\MerchantController;
 use App\Http\Controllers\Api\MonthController;
 use App\Http\Controllers\Api\NetWorthController;
+use App\Http\Controllers\Api\PersonController;
 use App\Http\Controllers\Api\RecurringController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\RuleController;
@@ -138,6 +139,13 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::patch('loans/{loan}', [LoanController::class, 'update']);
         Route::delete('loans/{loan}', [LoanController::class, 'destroy']);
         Route::post('loans/{loan}/plan', [LoanController::class, 'plan']);
+    });
+
+    Route::get('people', [PersonController::class, 'index']);
+    Route::post('people', [PersonController::class, 'store']);
+    Route::middleware('can:manage,person')->group(function () {
+        Route::patch('people/{person}', [PersonController::class, 'update']);
+        Route::delete('people/{person}', [PersonController::class, 'destroy']);
     });
 
     Route::get('forecast', [ForecastController::class, 'show']);

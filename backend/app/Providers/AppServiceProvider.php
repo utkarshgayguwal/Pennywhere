@@ -38,6 +38,8 @@ class AppServiceProvider extends ServiceProvider
 
         Route::bind('category', fn (string $id) => LedgerAccount::categories()->findOrFail($id));
 
+        Route::bind('person', fn (string $id) => LedgerAccount::people()->findOrFail($id));
+
         Gate::define('use-admin-screen', fn (User $user) => $user->hasRole(Role::Admin));
 
         RateLimiter::for('sign-in', fn (Request $request) => [

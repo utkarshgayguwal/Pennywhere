@@ -52,6 +52,11 @@ class SharedTransactionResource extends JsonResource
 
     private function category(LedgerAccount $account): string
     {
-        return $account->subtype === AccountSubtype::Bank ? 'Transfer between own accounts' : $account->name;
+        return match ($account->subtype) {
+            AccountSubtype::Bank => 'Transfer between own accounts',
+            // Not who it was.
+            AccountSubtype::Person => 'Lent or borrowed',
+            default => $account->name,
+        };
     }
 }
