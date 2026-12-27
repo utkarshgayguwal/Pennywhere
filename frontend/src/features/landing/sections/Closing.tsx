@@ -1,22 +1,29 @@
 import { Link } from 'react-router'
 import { Logo } from '../../../components/Logo'
 import { ThemeToggle } from '../../../components/ThemeToggle'
+import { Piles } from '../coins'
 import { last, links } from '../content'
-import { rise, useMotion } from '../motion'
+import { dropCoins, rise, useMotion } from '../motion'
 import { Action, Title, wrap } from '../parts'
 
 export function LastCall() {
-  const root = useMotion<HTMLElement>(rise)
+  const root = useMotion<HTMLElement>((section) => {
+    rise(section)
+    dropCoins(section, { scrollTrigger: { trigger: '[data-pile]', start: 'top 85%', once: true } })
+  })
 
   return (
-    <section ref={root} className="bg-(--deep) text-white">
-      <div className={`${wrap} py-24 lg:py-36`}>
-        <Title className="max-w-[15ch]! text-[clamp(2.75rem,8vw,6rem)]!">{last.title}</Title>
-        <div data-rise className="mt-10">
-          <Action to="/register" look="bright">
-            Create your account
-          </Action>
+    <section ref={root} className="on-green overflow-clip">
+      <div className={`${wrap} grid items-end gap-x-[5vw] gap-y-14 pt-24 lg:grid-cols-[1.1fr_1fr] lg:pt-36`}>
+        <div className="lg:pb-24">
+          <Title className="text-[clamp(3.25rem,7.6vw,9rem)]!">{last.title}</Title>
+          <div data-rise className="mt-10">
+            <Action to="/register" isLarge>
+              Create your account
+            </Action>
+          </div>
         </div>
+        <Piles className="pb-8 lg:[--thick:min(0.75vw,1.6svh)]" />
       </div>
     </section>
   )

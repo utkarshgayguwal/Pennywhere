@@ -1,184 +1,234 @@
 import { useState, type ReactNode } from 'react'
-import { features, type FeatureId } from '../content'
-import { rise, ScrollTrigger, useMotion } from '../motion'
-import { Line, Panel, Title, wrap } from '../parts'
-import { books, budgets, freeToSpend, month, rupees, spent } from '../sample'
+import { features } from '../content'
+import { gsap, rise, useMotion } from '../motion'
+import { Line, Title, wrap } from '../parts'
+import { budgets, everyMonth, forecast, month, rupees, spent } from '../sample'
 
-const pictures: Record<FeatureId, ReactNode> = { see: <Story />, plan: <Plan />, tidy: <Remember />, deeper: <Books /> }
+const fixed = everyMonth.reduce((sum, item) => sum + item.amount, 0)
+const atBank = month.opening + month.earned - spent - month.invested
 
-/** On a wide screen one picture stays beside the text and changes with it. On a phone each text has its own. */
+/** One wall of pieces of the app. Each draws itself when it comes into view. */
 export function Features() {
-  const [active, setActive] = useState<FeatureId>('see')
-  const root = useMotion<HTMLElement>(rise)
-  const list = useMotion<HTMLDivElement>((element) => {
-    for (const group of element.querySelectorAll<HTMLElement>('[data-group]')) {
-      ScrollTrigger.create({ trigger: group, start: 'top 55%', end: 'bottom 55%', onToggle: ({ isActive }) => isActive && setActive(group.dataset.group as FeatureId) })
+  const root = useMotion<HTMLElement>((section) => {
+    rise(section)
+    for (const tile of section.querySelectorAll('[data-tile]')) {
+      const scrollTrigger = { trigger: tile, start: 'top 80%', once: true }
+      gsap.from(tile, { y: 48, opacity: 0, duration: 0.9, ease: 'expo.out', scrollTrigger })
+      const [slices, bars, lines] = ['slice', 'bar', 'draw'].map((name) => tile.querySelectorAll(`[data-${name}]`))
+      if (slices.length) gsap.from(slices, { strokeDasharray: '0 100', duration: 1.2, ease: 'expo.out', stagger: 0.07, delay: 0.2, scrollTrigger })
+      if (bars.length) gsap.from(bars, { scaleX: 0, duration: 1.1, ease: 'expo.out', stagger: 0.1, delay: 0.25, scrollTrigger })
+      if (lines.length) gsap.from(lines, { clipPath: 'inset(0 100% 0 0)', duration: 1.6, ease: 'power2.inOut', delay: 0.2, scrollTrigger })
     }
-  }, '(min-width: 64rem)')
+  })
 
   return (
-    <section ref={root} id="features" className={`${wrap} py-16 lg:py-20`}>
+    <section ref={root} id="features" className={`${wrap} py-20 lg:py-32`}>
       <Title>{features.title}</Title>
-      <div className="mt-12 grid gap-x-16 lg:grid-cols-[1fr_1.15fr]">
-        <div ref={list} className="grid gap-16 lg:gap-0">
-          {features.groups.map((group) => (
-            <article key={group.id} data-group={group.id} className={`landing-glide flex flex-col justify-center lg:min-h-[70vh] ${active === group.id ? '' : 'lg:opacity-45'}`}>
-              <h3 className="text-3xl font-semibold">{group.title}</h3>
-              <p className="mt-3 max-w-[42ch] text-xl text-pretty">{group.text}</p>
-              <ul className="mt-5 grid gap-2">
-                {group.points.map((point) => (
-                  <li key={point} className="flex gap-3">
-                    <svg viewBox="0 0 24 24" className="mt-0.5 size-5 shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                      <path d="m5 12.5 4.5 4.5 9.5-10" />
-                    </svg>
-                    {point}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-8 lg:hidden">{pictures[group.id]}</div>
-            </article>
-          ))}
-        </div>
-        <div className="hidden lg:block" aria-hidden>
-          <div className="sticky top-16 grid h-[calc(100dvh-4rem)] items-center">
-            {features.groups.map((group) => (
-              <div key={group.id} className={`landing-glide col-start-1 row-start-1 ${active === group.id ? '' : 'pointer-events-none translate-y-6 opacity-0'}`}>
-                {pictures[group.id]}
-              </div>
-            ))}
+      <div className="mt-12 grid gap-4 lg:mt-16 lg:grid-cols-12 lg:gap-5">
+        <Tile {...features.where} className="border border-line bg-surface lg:col-span-7 lg:row-span-2">
+          <Where />
+        </Tile>
+        <Tile {...features.fixed} className="on-copper lg:col-span-5">
+          <p className="landing-title mt-8 text-[clamp(4rem,7vw,7.5rem)] tabular-nums">{rupees(fixed)}</p>
+          <p className="mt-3 text-base text-pretty text-muted">{everyMonth.map((item) => `${item.name} ${rupees(item.amount)}`).join(', ')}</p>
+        </Tile>
+        <Tile {...features.closed} className="on-green lg:col-span-5">
+          <Closed />
+        </Tile>
+        <Tile {...features.budgets} className="on-mint lg:col-span-4">
+          <Budgets />
+        </Tile>
+        <Tile {...features.forecast} className="border border-line bg-surface lg:col-span-8">
+          <Forecast />
+        </Tile>
+        <Tile {...features.remember} className="border border-line bg-surface lg:col-span-5">
+          <Remember />
+        </Tile>
+        <Tile {...features.goals} className="on-copper lg:col-span-4">
+          <Goal />
+        </Tile>
+        <Tile {...features.owes} className="on-mint lg:col-span-3">
+          <div className="mt-auto pt-6 text-lg">
+            <Line name="Kabir owes you" value={rupees(600)} />
+            <Line name="You owe Meera" value={rupees(250)} />
           </div>
-        </div>
+        </Tile>
       </div>
+      <p data-rise className="mt-14 max-w-[34ch] text-[clamp(1.5rem,2.9vw,3rem)] leading-tight font-medium text-pretty sm:max-w-[52ch] lg:mt-20">
+        <span className="text-muted">And also: </span>
+        {features.more.join(', ').toLowerCase().replace('csv', 'CSV')}.
+      </p>
     </section>
   )
 }
 
-function Story() {
-  const top = month.spending[0]
-  const bars = [
-    { name: 'Sep', earned: 62, spent: 44 },
-    { name: 'Oct', earned: 62, spent: 41 },
-    { name: 'Nov', earned: 62, spent: 38 },
-  ]
+function Tile({ title, text, className, children }: { title: string; text: string; className: string; children: ReactNode }) {
   return (
-    <Panel label="A dashboard with the money story of November and income and spending by month">
-      <p className="text-muted">Money story</p>
-      <p className="mt-2 text-xl leading-snug">
-        You spent {rupees(spent)} in {month.name}, ₹3,000 less than the month before. Most of it, {rupees(top.amount)}, went to {top.part.name}.
-      </p>
-      <p className="mt-6 flex gap-5 border-t border-line pt-5 text-muted">
-        <span className="flex items-center gap-2">
-          <span className="size-3 rounded-sm bg-(--chart-earned)" /> Earned
-        </span>
-        <span className="flex items-center gap-2">
-          <span className="size-3 rounded-sm bg-(--chart-spent)" /> Spent
-        </span>
-      </p>
-      <div className="mt-4 grid h-44 grid-cols-3 gap-6 border-b border-line">
-        {bars.map((bar) => (
-          <div key={bar.name} className="flex items-end justify-center gap-1">
-            <span className="w-8 rounded-t bg-(--chart-earned)" style={{ height: `${(bar.earned / 62) * 100}%` }} />
-            <span className="w-8 rounded-t bg-(--chart-spent)" style={{ height: `${(bar.spent / 62) * 100}%` }} />
-          </div>
-        ))}
-      </div>
-      <div className="mt-2 grid grid-cols-3 gap-6 text-center text-muted">
-        {bars.map((bar) => (
-          <span key={bar.name}>{bar.name}</span>
-        ))}
-      </div>
-    </Panel>
+    <article data-tile className={`flex flex-col rounded-3xl p-6 sm:p-8 ${className}`}>
+      <h3 className="text-3xl leading-tight font-semibold text-balance">{title}</h3>
+      <p className="mt-2 max-w-[44ch] text-muted">{text}</p>
+      {children}
+    </article>
   )
 }
 
-function Plan() {
-  return (
-    <Panel label={`Free to spend is ${rupees(freeToSpend)}, with three budgets below it`}>
-      <p className="text-muted">Free to spend</p>
-      <p className="landing-title mt-1 text-5xl tabular-nums">{rupees(freeToSpend)}</p>
-      <div className="mt-4">
-        <Line name="Earned" value={rupees(month.earned)} />
-        <Line name="Less spent" value={rupees(spent)} />
-        <Line name="Less invested" value={rupees(month.invested)} />
-        <Line name="Less recurring payments still due" value={rupees(month.stillDue)} />
-      </div>
-      <div className="mt-4 grid gap-4 border-t border-line pt-5">
-        {budgets.map((budget) => {
-          const over = budget.spent - budget.limit
-          return (
-            <div key={budget.name}>
-              <span className="flex justify-between gap-4 tabular-nums">
-                <span>
-                  {budget.name} <span className="text-muted">of {rupees(budget.limit)}</span>
-                </span>
-                <span className={over > 0 ? 'font-semibold text-danger' : ''}>{over > 0 ? `${rupees(over)} over` : `${rupees(-over)} left`}</span>
-              </span>
-              <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-line">
-                <span className={`block h-full rounded-full ${over > 0 ? 'bg-danger' : 'bg-accent'}`} style={{ width: `${Math.min(100, (budget.spent / budget.limit) * 100)}%` }} />
-              </span>
-            </div>
-          )
-        })}
-      </div>
-    </Panel>
-  )
-}
+/** Each slice starts where the ones before it end. */
+const slices = month.spending.map(({ part, amount }, index) => ({
+  part,
+  share: (amount / spent) * 100,
+  before: (month.spending.slice(0, index).reduce((sum, item) => sum + item.amount, 0) / spent) * 100,
+}))
 
-function Remember() {
+/** Point at a category, or tap it, to see its share. */
+function Where() {
+  const [chosen, setChosen] = useState<string | null>(null)
+  const shown = slices.find(({ part }) => part.id === chosen)
+
   return (
-    <Panel label="The app asks whether Kirana Corner should always be Groceries">
-      <p className="flex justify-between gap-4 text-muted tabular-nums">
-        <span>04/11/2026</span>
-        <span className="font-semibold text-ink">−{rupees(1240)}</span>
-      </p>
-      <p className="mt-2 text-xl font-semibold">Kirana Corner</p>
-      <p className="text-muted">UPI/DR/441955/KIRANA CORNER/PAY</p>
-      <p className="mt-5 flex items-center justify-between rounded-md border border-control px-3 py-2.5">
-        Food › Groceries
-        <svg viewBox="0 0 24 24" className="size-5 text-muted" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="m7 10 5 5 5-5" />
+    <div className="my-auto flex flex-wrap items-center gap-x-[4vw] gap-y-8 pt-8">
+      <div className="relative mx-auto w-full max-w-[26rem] min-w-56 flex-1">
+        <svg viewBox="0 0 42 42" className="w-full -rotate-90" aria-hidden>
+          {slices.map(({ part, share, before }) => (
+            <circle key={part.id} data-slice className={`landing-glide ${shown && shown.part !== part ? 'opacity-25' : ''}`} cx="21" cy="21" r="15.915" fill="none" stroke={part.colour} strokeWidth="8" strokeDasharray={`${share - 0.7} ${100 - share + 0.7}`} strokeDashoffset={-before} />
+          ))}
         </svg>
-      </p>
-      <div className="mt-5 rounded-md bg-selected p-4">
-        <p>Always use Groceries for Kirana Corner?</p>
-        <p className="mt-3 flex flex-wrap gap-2">
-          <span className="rounded-md bg-accent px-4 py-2 font-semibold text-accent-ink">Always</span>
-          <span className="rounded-md border border-control px-4 py-2 font-semibold">Just this one</span>
+        <p className="absolute inset-0 grid place-content-center text-center">
+          <span className="landing-title text-[clamp(2rem,3.4vw,3.5rem)] tabular-nums">{shown ? `${Math.round(shown.share)}%` : rupees(spent)}</span>
+          <span className="text-muted">{shown ? `for ${shown.part.name}` : month.name}</span>
         </p>
       </div>
-    </Panel>
+      <div className="min-w-60 flex-1 text-lg" onPointerLeave={() => setChosen(null)}>
+        {month.spending.map(({ part, amount }) => (
+          <button
+            key={part.id}
+            type="button"
+            aria-pressed={chosen === part.id}
+            className={`landing-glide block w-full border-b border-line text-left last:border-0 ${shown && shown.part !== part ? 'opacity-50' : ''}`}
+            onPointerEnter={(event) => event.pointerType === 'mouse' && setChosen(part.id)}
+            onFocus={() => setChosen(part.id)}
+            onBlur={() => setChosen(null)}
+            onClick={() => setChosen(part.id)}
+          >
+            <Line name={part.name} value={rupees(amount)} dot={part.colour} />
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }
 
-function Books() {
-  const sum = (rows: { amount: number }[]) => rows.reduce((total, row) => total + row.amount, 0)
+function Closed() {
   return (
-    <Panel label={`A trial balance where debit and credit are both ${rupees(sum(books.debit))}`}>
-      <p className="text-muted">Trial balance, {month.name}</p>
-      <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-5 tabular-nums sm:gap-x-10">
-        <span className="pb-2 text-muted">Account</span>
-        <span className="pb-2 text-right text-muted">Debit</span>
-        <span className="pb-2 text-right text-muted">Credit</span>
-        {[...books.debit.map((row) => ({ ...row, isDebit: true })), ...books.credit.map((row) => ({ ...row, isDebit: false }))].map((row) => (
-          <div key={row.name} className="col-span-3 grid grid-cols-subgrid border-t border-line py-2.5">
-            <span>{row.name}</span>
-            <span className="text-right">{row.isDebit && rupees(row.amount)}</span>
-            <span className="text-right">{!row.isDebit && rupees(row.amount)}</span>
+    <div className="mt-auto pt-8">
+      <dl className="grid grid-cols-2 gap-6 tabular-nums">
+        {['Your records', 'Your bank'].map((name) => (
+          <div key={name}>
+            <dt className="text-muted">{name}</dt>
+            <dd className="landing-title mt-1 text-[clamp(2.25rem,3.6vw,4rem)]">{rupees(atBank)}</dd>
           </div>
         ))}
-        <div className="col-span-3 grid grid-cols-subgrid border-t-2 border-control pt-3 font-semibold">
-          <span>Total</span>
-          <span className="text-right">{rupees(sum(books.debit))}</span>
-          <span className="text-right">{rupees(sum(books.credit))}</span>
-        </div>
-      </div>
-      <p className="mt-6 flex items-center gap-3 rounded-md bg-selected p-4">
-        <svg viewBox="0 0 24 24" className="size-6 shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      </dl>
+      <p className="mt-6 flex items-center gap-3 border-t border-line pt-5 text-xl font-semibold text-accent">
+        <svg viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <rect x="5" y="11" width="14" height="9" rx="1.5" />
           <path d="M8 11V8a4 4 0 0 1 8 0v3" />
         </svg>
-        {month.name} is closed. Its totals can’t change until you reopen it.
+        {month.name} is closed
       </p>
-    </Panel>
+    </div>
+  )
+}
+
+function Budgets() {
+  return (
+    <div className="mt-auto grid gap-5 pt-8">
+      {budgets.map((budget) => {
+        const over = budget.spent - budget.limit
+        return (
+          <div key={budget.name}>
+            <span className="flex justify-between gap-4 text-lg tabular-nums">
+              {budget.name}
+              <span className={`font-semibold ${over > 0 ? 'text-danger' : ''}`}>{over > 0 ? `${rupees(over)} over` : `${rupees(-over)} left`}</span>
+            </span>
+            <span className="mt-1.5 block h-4 overflow-hidden rounded-full bg-surface">
+              <span data-bar className={`block h-full origin-left rounded-full ${over > 0 ? 'bg-danger' : 'bg-accent'}`} style={{ width: `${Math.min(100, (budget.spent / budget.limit) * 100)}%` }} />
+            </span>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function Forecast() {
+  const top = 70000
+  const all = [...forecast.known, ...forecast.coming.slice(1)]
+  const at = (value: number, index: number) => [70 + index * 165, 220 - (value / top) * 200]
+  const path = (values: number[], first: number) => `M${values.map((value, index) => at(value, first + index).join(' ')).join('L')}`
+
+  return (
+    <div data-draw className="mt-auto pt-6">
+      <svg viewBox="0 0 800 262" className="w-full" role="img" aria-label={`From ${rupees(24000)} in November to ${rupees(62000)} in February`}>
+        <path d={`${path(all, 0)}L730 220L70 220Z`} fill="var(--accent)" fillOpacity="0.14" />
+        <path d="M40 220H760" stroke="var(--line)" />
+        <path d={path(forecast.known, 0)} fill="none" stroke="var(--accent)" strokeWidth="5" strokeLinecap="round" />
+        <path d={path(forecast.coming, 1)} fill="none" stroke="var(--accent)" strokeWidth="5" strokeLinecap="round" strokeDasharray="2 13" />
+        {all.map((value, index) => {
+          const [x, y] = at(value, index)
+          return (
+            <g key={forecast.months[index]} fill="var(--ink)" textAnchor="middle" className="text-[34px] sm:text-[19px]">
+              <circle cx={x} cy={y} r="8" fill={index < 2 ? 'var(--accent)' : 'var(--surface)'} stroke="var(--accent)" strokeWidth="4" />
+              <text x={x} y={y - 20} fontWeight="600">
+                {rupees(value)}
+              </text>
+              <text x={x} y="250" fill="var(--muted)">
+                {forecast.months[index]}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+    </div>
+  )
+}
+
+/** The question the app asks after a correction. Both answers can be tried. */
+function Remember() {
+  const [answer, setAnswer] = useState<'always' | 'once' | null>(null)
+  const button = 'min-h-13 rounded-full border px-6 font-semibold transition-[scale,background-color] duration-150 active:scale-97 motion-reduce:transition-none'
+
+  return (
+    <div className="mt-auto pt-8">
+      <p className="text-2xl font-semibold">Always use Groceries for Kirana Corner?</p>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <button type="button" aria-pressed={answer === 'always'} className={`${button} border-accent bg-accent text-accent-ink`} onClick={() => setAnswer('always')}>
+          Always
+        </button>
+        <button type="button" aria-pressed={answer === 'once'} className={`${button} border-control hover:bg-selected`} onClick={() => setAnswer('once')}>
+          Just this one
+        </button>
+      </div>
+      <p role="status" className="mt-4 min-h-7 text-muted">
+        {answer === 'always' && 'Next month, Kirana Corner is Groceries by itself.'}
+        {answer === 'once' && 'Only this payment changes. The next one is suggested as before.'}
+      </p>
+    </div>
+  )
+}
+
+function Goal() {
+  return (
+    <div className="mt-auto pt-8 tabular-nums">
+      <p className="flex items-baseline justify-between gap-4">
+        <span className="text-2xl font-semibold">Trip to Goa</span>
+        On track
+      </p>
+      <span className="mt-3 block h-6 overflow-hidden rounded-full bg-control/40">
+        <span data-bar className="block h-full w-3/4 origin-left rounded-full bg-accent" />
+      </span>
+      <p className="mt-3 text-muted">
+        {rupees(45000)} of {rupees(60000)}
+      </p>
+    </div>
   )
 }

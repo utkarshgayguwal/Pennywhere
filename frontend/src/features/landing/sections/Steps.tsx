@@ -1,38 +1,38 @@
 import type { ReactNode } from 'react'
 import { how } from '../content'
-import { gsap, rise, useMotion } from '../motion'
+import { rise, useMotion } from '../motion'
 import { Line, Title, wrap } from '../parts'
 import { freeToSpend, month, parts, rupees, spent } from '../sample'
 
 export function Steps() {
-  const root = useMotion<HTMLElement>((section) => {
-    rise(section)
-    gsap.from('[data-path]', { scaleX: 0, scaleY: 0, ease: 'none', scrollTrigger: { trigger: '[data-steps]', start: 'top 70%', end: 'center 45%', scrub: 0.5 } })
-  })
+  const root = useMotion<HTMLElement>(rise)
   const pictures = [<AddPdf key="add" />, <CheckPreview key="check" />, <SeeMonth key="see" />]
 
   return (
-    <section ref={root} id="how" className={`${wrap} py-16 lg:py-20`}>
-      <Title>{how.title}</Title>
-      <ol data-steps className="relative mt-12 grid gap-12 lg:grid-cols-3 lg:gap-8">
-        <li aria-hidden data-path className="absolute top-5 bottom-0 left-5 w-0.5 origin-top-left bg-accent lg:right-0 lg:bottom-auto lg:left-0 lg:h-0.5 lg:w-auto" />
-        {how.steps.map((step, index) => (
-          <li key={step.title} data-rise className="relative flex flex-col pl-16 lg:pl-0">
-            <span className="absolute top-0 left-0 grid size-10 place-items-center rounded-full bg-accent text-lg font-semibold text-accent-ink ring-8 ring-page lg:static" aria-hidden>
-              {index + 1}
-            </span>
-            <h3 className="text-2xl font-semibold lg:mt-6">{step.title}</h3>
-            <p className="mt-2 max-w-[40ch] text-muted">{step.text}</p>
-            <div className="mt-auto pt-6">{pictures[index]}</div>
-          </li>
-        ))}
-      </ol>
+    <section ref={root} id="how" className="on-mint">
+      <div className={`${wrap} py-20 lg:py-28`}>
+        <Title>{how.title}</Title>
+        <ol className="mt-12 grid gap-x-10 gap-y-14 lg:mt-16 lg:grid-cols-3">
+          {how.steps.map((step, index) => (
+            <li key={step.title} data-rise className="flex flex-col">
+              <h3 className="flex items-end gap-4 text-3xl leading-none font-semibold">
+                <span className="landing-title text-[clamp(5rem,9vw,10rem)] leading-[0.75]!" aria-hidden>
+                  {index + 1}
+                </span>
+                {step.title}
+              </h3>
+              <p className="mt-6 max-w-[42ch] text-muted">{step.text}</p>
+              <div className="mt-auto pt-8">{pictures[index]}</div>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   )
 }
 
 const Picture = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div role="img" aria-label={label} className="flex min-h-56 flex-col justify-center rounded-xl border border-line bg-surface p-5 text-base">
+  <div role="img" aria-label={label} className="on-paper flex min-h-72 flex-col justify-center rounded-2xl p-6 text-lg">
     {children}
   </div>
 )

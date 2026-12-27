@@ -16,14 +16,13 @@ export const parts = {
   invested: { id: 'invested', name: 'Invested', colour: 'var(--accent)' },
 } satisfies Record<string, Part>
 
-/** The rows that sort themselves at the top of the page. */
-export const heroRows: { raw: string; name: string; part: Part; amount: number }[] = [
-  { raw: 'NEFT CR 000418 ASTER STUDIO PAYROLL', name: 'Aster Studio', part: parts.earned, amount: 62000 },
-  { raw: 'UPI/DR/441702/R MENON/RENT NOV', name: 'R Menon', part: parts.home, amount: -18000 },
-  { raw: 'UPI/DR/441955/KIRANA CORNER/PAY', name: 'Kirana Corner', part: parts.food, amount: -1240 },
-  { raw: 'ACH DR NORTHSTAR FUND SIP 7731', name: 'Northstar Fund', part: parts.invested, amount: -10000 },
-  { raw: 'UPI/DR/442208/CITY METRO/TOPUP', name: 'City Metro', part: parts.transport, amount: -150 },
-  { raw: 'UPI/DR/442319/BLUE CUP CAFE/PAY', name: 'Blue Cup Cafe', part: parts.food, amount: -250 },
+/** How five payments look on a bank statement, and what Pennywhere makes of them. */
+export const readRows: { raw: string; name: string; category: string; part: Part; amount: number }[] = [
+  { raw: 'NEFT CR 000418 ASTER STUDIO PAYROLL', name: 'Aster Studio', category: 'Salary', part: parts.earned, amount: 62000 },
+  { raw: 'UPI/DR/441702/R MENON/RENT NOV', name: 'R Menon', category: 'Rent', part: parts.home, amount: -18000 },
+  { raw: 'UPI/DR/441955/KIRANA CORNER/PAY', name: 'Kirana Corner', category: 'Groceries', part: parts.food, amount: -1240 },
+  { raw: 'ACH DR NORTHSTAR FUND SIP 7731', name: 'Northstar Fund', category: 'Mutual funds', part: parts.invested, amount: -10000 },
+  { raw: 'UPI/DR/442208/CITY METRO/TOPUP', name: 'City Metro', category: 'Transport', part: parts.transport, amount: -150 },
 ]
 
 export const month = {
@@ -34,11 +33,11 @@ export const month = {
   stillDue: 2000,
   spending: [
     { part: parts.home, amount: 18000 },
-    { part: parts.food, amount: 9450 },
-    { part: parts.shopping, amount: 5200 },
-    { part: parts.transport, amount: 3150 },
-    { part: parts.phone, amount: 1199 },
-    { part: parts.fun, amount: 1001 },
+    { part: parts.food, amount: 9000 },
+    { part: parts.shopping, amount: 5000 },
+    { part: parts.transport, amount: 4000 },
+    { part: parts.phone, amount: 1000 },
+    { part: parts.fun, amount: 1000 },
   ],
 }
 
@@ -48,16 +47,32 @@ export const freeToSpend = month.earned - spent - month.invested - month.stillDu
 export const everyMonth = [
   { name: 'Rent', amount: 18000 },
   { name: 'Northstar Fund SIP', amount: 10000 },
-  { name: 'Broadband', amount: 799 },
-  { name: 'Mobile recharge', amount: 400 },
+  { name: 'Broadband', amount: 700 },
+  { name: 'Mobile recharge', amount: 300 },
   { name: 'Music', amount: 299 },
 ]
 
 export const budgets = [
-  { name: 'Food', spent: 9450, limit: 10000 },
-  { name: 'Shopping', spent: 5200, limit: 8000 },
-  { name: 'Transport', spent: 3150, limit: 3000 },
+  { name: 'Food', spent: 9000, limit: 10000 },
+  { name: 'Shopping', spent: 5000, limit: 8000 },
+  { name: 'Transport', spent: 4000, limit: 3500 },
 ]
+
+const [home, food, shopping, ...rest] = month.spending
+
+/** The whole month in coins of ₹1,000, lowest pile first. Every rupee earned lies in one of them. */
+export const coin = 1000
+export const piles = [
+  { name: 'Shopping', amount: shopping.amount },
+  { name: 'Other', amount: rest.reduce((sum, { amount }) => sum + amount, 0) },
+  { name: 'Food', amount: food.amount },
+  { name: 'Invested', amount: month.invested },
+  { name: 'Left', amount: month.earned - spent - month.invested, isLeft: true },
+  { name: 'Home', amount: home.amount },
+]
+
+/** Bank balance at the end of the month, then the forecast. */
+export const forecast = { known: [10000, 24000], coming: [24000, 37000, 49000, 62000], months: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb'] }
 
 /** What an accountant sees of the same month. */
 export const books = {

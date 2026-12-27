@@ -7,7 +7,6 @@ gsap.registerPlugin(ScrollTrigger)
 export { gsap, ScrollTrigger }
 
 export const moves = '(prefers-reduced-motion: no-preference)'
-export const wideAndMoves = `(min-width: 64rem) and (min-height: 40rem) and ${moves}`
 
 /**
  * Runs an animation inside one part of the page and takes it back when the part leaves. The page is complete without it:
@@ -38,4 +37,16 @@ export function rise(root: HTMLElement): void {
     stagger: 0.08,
     scrollTrigger: { trigger: root, start: 'top 78%', once: true },
   })
+}
+
+/** Coins fall from above onto their piles, the lowest ones first. */
+export function dropCoins(root: HTMLElement, options: gsap.TimelineVars = {}): gsap.core.Timeline {
+  const timeline = gsap.timeline(options)
+  root.querySelectorAll('[data-pile]').forEach((pile, place) => {
+    const start = place * 0.05
+    timeline
+      .from(pile.querySelectorAll('[data-coin]'), { y: () => -window.innerHeight * 0.9, rotation: (index) => (index % 2 ? 14 : -14), duration: 0.55, ease: 'power2.in', stagger: 0.035 }, start)
+      .from(pile.querySelectorAll('p'), { opacity: 0, y: 12, duration: 0.5, ease: 'expo.out' }, start)
+  })
+  return timeline
 }

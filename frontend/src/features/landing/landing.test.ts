@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { proof } from './content'
 import { durationText, leastMonthly, payBack } from './loan'
-import { books, everyMonth, freeToSpend, heroRows, month, rupees, spent } from './sample'
+import { books, everyMonth, coin, freeToSpend, month, piles, readRows, rupees, spent } from './sample'
 import { checkRows } from './statement'
 
 const sum = (rows: { amount: number }[]) => rows.reduce((total, row) => total + row.amount, 0)
@@ -47,9 +47,13 @@ describe('the made-up month', () => {
     expect(spent).toBe(38000)
     expect(freeToSpend).toBe(12000)
     expect(sum(books.debit)).toBe(sum(books.credit))
-    expect(sum(everyMonth)).toBe(29498)
-    expect(sum(heroRows)).toBe(32360)
-    expect(month.earned).toBe(heroRows[0].amount)
+    expect(sum(everyMonth)).toBe(29299)
+    expect(month.earned).toBe(readRows[0].amount)
+  })
+
+  it('puts every rupee earned into a pile of whole coins', () => {
+    expect(sum(piles)).toBe(month.earned)
+    expect(piles.every((pile) => pile.amount % coin === 0)).toBe(true)
   })
 
   it('writes rupees the Indian way', () => {

@@ -15,16 +15,15 @@ export const page = {
 }
 
 export const hero = {
-  title: ['Know where', 'every penny went.'],
+  title: ['Know where', 'every penny', 'went.'],
   text: 'Upload your bank statement PDF. Pennywhere sorts every payment, checks every balance, and shows what is left to spend.',
   facts: 'No bank login. Your PDF is never stored. Works with SBI, IndusInd Bank and Airtel Payments Bank.',
+  coins: 'One sample month. Each coin is ₹1,000.',
 }
 
-export const asks = {
-  title: 'Three questions, answered every month',
-  where: { question: 'Where did my money go?', answer: 'Spending by category, down to each payment.' },
-  fixed: { question: 'What leaves every month anyway?', answer: 'SIPs, EMIs, recharges and subscriptions in one total.' },
-  agree: { question: 'Do my records agree with the bank?', answer: 'Each month is compared with the balance your bank printed. When they agree, you can close it.' },
+export const reads = {
+  before: 'Your bank writes this.',
+  after: 'Pennywhere reads it.',
 }
 
 export const how = {
@@ -32,7 +31,7 @@ export const how = {
   steps: [
     { title: 'Add the PDF', text: 'Choose your bank account and upload its statement. If the PDF has a password, it is used once and never saved.' },
     { title: 'Check the preview', text: 'Categories are suggested for you. Change what is wrong. Nothing is saved until you agree.' },
-    { title: 'See your month', text: 'The dashboard, recurring payments and budgets fill themselves.' },
+    { title: 'See your month', text: 'The dashboard, recurring payments and budgets fill themselves, and you see what is left to spend.' },
   ],
 }
 
@@ -54,36 +53,18 @@ export const proof = {
   limit: 'A missing first or last row can’t be found this way. For that, the app warns you when a statement doesn’t start where the one before it ended.',
 }
 
-export type FeatureId = 'see' | 'plan' | 'tidy' | 'deeper'
-
-export const features: { title: string; groups: { id: FeatureId; title: string; text: string; points: string[] }[] } = {
-  title: 'Look closer when you want to',
-  groups: [
-    {
-      id: 'see',
-      title: 'See your month',
-      text: 'A dashboard with blocks you can move, and a few plain sentences about what changed.',
-      points: ['Search every payment', 'Tags for a trip or a wedding', 'What you own, less what you owe', 'A picture of where money came from and went'],
-    },
-    {
-      id: 'plan',
-      title: 'Plan what is left',
-      text: 'Free to spend is your income, less what you spent and invested, and less what is still due.',
-      points: ['Budgets by month or year', 'Savings goals that say if you are on track', 'A forecast of the coming months', 'Alerts when you open the app'],
-    },
-    {
-      id: 'tidy',
-      title: 'Tidy up once',
-      text: 'Choose a category for a shop, and the app remembers it for next time.',
-      points: ['Moving money between your accounts is not spending', 'Split one payment between categories', 'Add cash by hand', 'Keep track of who owes you'],
-    },
-    {
-      id: 'deeper',
-      title: 'Go deeper',
-      text: 'Underneath is a real ledger: every payment has a place it left and a place it went, so both sides are always equal.',
-      points: ['Close a month, so that its totals stay the same', 'A trial balance for you or your accountant', 'Saved reports', 'Your data as CSV files'],
-    },
-  ],
+export const features = {
+  title: 'Your whole month in one place',
+  where: { title: 'Where did my money go?', text: 'Spending by category, down to each payment.' },
+  fixed: { title: 'What leaves every month anyway?', text: 'SIPs, EMIs, recharges and subscriptions in one total.' },
+  closed: { title: 'Do my records agree with the bank?', text: 'When both balances match, close the month. Its totals then stay the same.' },
+  budgets: { title: 'Budgets', text: 'By month or by year.' },
+  forecast: { title: 'Forecast', text: 'What your accounts may hold in the coming months.' },
+  remember: { title: 'Correct it once', text: 'Choose a category for a shop, and the app remembers it.' },
+  goals: { title: 'Savings goals', text: 'See if you are on track.' },
+  owes: { title: 'Who owes what', text: 'Money you lent, and money you still have to pay back.' },
+  // Read as one sentence.
+  more: ['Search every payment', 'tag a wedding or a trip', 'split one bill between categories', 'add cash by hand', 'move money between your accounts without counting it as spending', 'see what you own, less what you owe', 'open the ledger and its trial balance', 'download your transactions as CSV files'],
 }
 
 export const loan = {
