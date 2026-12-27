@@ -10,4 +10,7 @@ enum AccountSubtype: string
     case CreditCard = 'credit_card';
     case Loan = 'loan';
     case Investment = 'investment';
+
+    /** Someone money is lent to or borrowed from. An asset, although it is below zero when the user owes them. */
+    case Person = 'person';
 }

@@ -86,11 +86,25 @@ class LedgerAccount extends Model
     {
         $query->whereNull('archived_at')
             ->where('type', '!=', AccountType::Equity)
-            ->where(fn (Builder $query) => $query->whereNull('subtype')->orWhere('subtype', '!=', AccountSubtype::Bank));
+            ->where(fn (Builder $query) => $query->whereNull('subtype')->orWhere('subtype', '!=', AccountSubtype::Bank))
+            ->exceptPeopleHeading();
+    }
+
+    /** @param Builder<self> $query */
+    public function scopePeople(Builder $query): void
+    {
+        $query->where('subtype', AccountSubtype::Person)->whereNotNull('parent_id');
+    }
+
+    /** @param Builder<self> $query everything but the line that only holds the people together */
+    public function scopeExceptPeopleHeading(Builder $query): void
+    {
+        $query->where(fn (Builder $query) => $query->whereNull('code')->orWhereNot('code', SystemAccount::People));
     }
 
     /**
-     * Accounts a payment can be made from or into: the user's bank accounts, cash, wallets, cards and loans.
+     * Accounts a payment can be made from or into: the user's bank accounts, cash, wallets, cards and loans, and people,
+     * who can pay for the user.
      *
      * @param  Builder<self>  $query
      */
@@ -98,6 +112,7 @@ class LedgerAccount extends Model
     {
         $query->where(fn (Builder $query) => $query
             ->whereIn('id', BankAccount::select('ledger_account_id'))
+            ->orWhere(fn (Builder $query) => $query->people())
             ->orWhere(fn (Builder $query) => $query->whereNull('archived_at')
                 ->whereIn('subtype', [AccountSubtype::Cash, AccountSubtype::Wallet, AccountSubtype::CreditCard, AccountSubtype::Loan])));
     }

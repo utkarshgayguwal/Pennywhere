@@ -8,6 +8,9 @@ namespace App\Enums;
 enum SystemAccount: string
 {
     case BankAccounts = '1000';
+
+    /** The heading above the people money is lent to or borrowed from. */
+    case People = '1400';
     case OpeningBalances = '3000';
     case UncategorizedIncome = '4999';
     case Uncategorized = '5999';
