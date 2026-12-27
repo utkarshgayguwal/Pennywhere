@@ -178,4 +178,17 @@ class NetWorthTest extends TestCase
         $this->putJson("/api/net-worth/accounts/{$stocks}", ['amount' => '1', 'date' => '2026-06-01'])->assertNotFound();
         $this->deleteJson('/api/net-worth/values/'.AccountValuation::sole()->id)->assertNotFound();
     }
+
+    public function test_the_dashboard_block_is_always_as_of_today(): void
+    {
+        $this->move('2026-05-05', '1000', 'Salary', 'Cash');
+        $this->move('2026-06-05', '250', 'Cash', 'Groceries');
+
+        $this->getJson('/api/dashboard/widgets/net_worth?from=2026-01-01&to=2026-01-31')
+            ->assertOk()
+            ->assertJsonPath('data.net_worth', '750.00')
+            ->assertJsonPath('data.change', ['since' => '2026-05-31', 'amount' => '-250.00'])
+            ->assertJsonPath('data.months.*.month', ['2026-05', '2026-06'])
+            ->assertJsonMissingPath('data.accounts');
+    }
 }

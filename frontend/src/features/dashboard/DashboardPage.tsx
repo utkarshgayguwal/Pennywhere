@@ -6,6 +6,7 @@ import { PeriodBar } from '../../components/PeriodBar'
 import { usePeriod } from '../../components/usePeriod'
 import type { Period } from '../../lib/period'
 import { AlertsWidget } from '../../widgets/AlertsWidget'
+import { NetWorthWidget } from '../../widgets/NetWorthWidget'
 import { PeopleWidget } from '../../widgets/PeopleWidget'
 import { BudgetsWidget } from '../../widgets/BudgetsWidget'
 import { FixedOutflowWidget } from '../../widgets/FixedOutflowWidget'
@@ -101,6 +102,8 @@ function content(type: WidgetType, period: Period, openMonth: (month: Period) =>
       return <BudgetsWidget title={widgetTitles[type]} period={period} />
     case 'goals':
       return <GoalsWidget title={widgetTitles[type]} period={period} />
+    case 'net_worth':
+      return <NetWorthWidget title={widgetTitles[type]} period={period} />
     case 'loans':
       return <LoansWidget title={widgetTitles[type]} period={period} />
     case 'people':

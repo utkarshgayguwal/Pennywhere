@@ -8,6 +8,7 @@ export const widgetTitles: Record<WidgetType, string> = {
   fixed_outflow: 'Fixed monthly outflow',
   budgets: 'Budgets',
   goals: 'Goals',
+  net_worth: 'Net worth',
   loans: 'Loans',
   people: 'Who owes what',
   forecast: 'Forecast',
