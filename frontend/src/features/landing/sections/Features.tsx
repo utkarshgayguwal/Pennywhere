@@ -22,14 +22,14 @@ export function Features() {
   })
 
   return (
-    <section ref={root} id="features" className={`${wrap} py-20 lg:py-32`}>
+    <section ref={root} id="features" className={`${wrap} landing-room`}>
       <Title>{features.title}</Title>
-      <div className="mt-12 grid gap-4 lg:mt-16 lg:grid-cols-12 lg:gap-5">
+      <div className="mt-12 grid gap-4 lg:mt-[clamp(1.5rem,5svh,4rem)] lg:grid-cols-12 lg:gap-5">
         <Tile {...features.where} className="border border-line bg-surface lg:col-span-7 lg:row-span-2">
           <Where />
         </Tile>
         <Tile {...features.fixed} className="on-copper lg:col-span-5">
-          <p className="landing-title mt-8 text-[clamp(4rem,7vw,7.5rem)] tabular-nums">{rupees(fixed)}</p>
+          <p className="landing-title mt-8 text-[clamp(4rem,7vw,7.5rem)] lg:mt-5 lg:text-[clamp(4rem,min(7vw,11svh),7.5rem)] tabular-nums">{rupees(fixed)}</p>
           <p className="mt-3 text-base text-pretty text-muted">{everyMonth.map((item) => `${item.name} ${rupees(item.amount)}`).join(', ')}</p>
         </Tile>
         <Tile {...features.closed} className="on-green lg:col-span-5">
@@ -64,7 +64,7 @@ export function Features() {
 
 function Tile({ title, text, className, children }: { title: string; text: string; className: string; children: ReactNode }) {
   return (
-    <article data-tile className={`flex flex-col rounded-3xl p-6 sm:p-8 ${className}`}>
+    <article data-tile className={`flex flex-col rounded-3xl p-6 sm:p-8 lg:py-[clamp(1.25rem,2.8svh,2rem)] ${className}`}>
       <h3 className="text-3xl leading-tight font-semibold text-balance">{title}</h3>
       <p className="mt-2 max-w-[44ch] text-muted">{text}</p>
       {children}
@@ -85,8 +85,8 @@ function Where() {
   const shown = slices.find(({ part }) => part.id === chosen)
 
   return (
-    <div className="my-auto flex flex-wrap items-center gap-x-[4vw] gap-y-8 pt-8">
-      <div className="relative mx-auto w-full max-w-[26rem] min-w-56 flex-1">
+    <div className="my-auto flex flex-wrap items-center gap-x-[4vw] gap-y-8 pt-8 lg:pt-5">
+      <div className="relative mx-auto w-full max-w-[26rem] lg:max-w-[clamp(14rem,42svh,26rem)] min-w-56 flex-1">
         <svg viewBox="0 0 42 42" className="w-full -rotate-90" aria-hidden>
           {slices.map(({ part, share, before }) => (
             <circle key={part.id} data-slice className={`landing-glide ${shown && shown.part !== part ? 'opacity-25' : ''}`} cx="21" cy="21" r="15.915" fill="none" stroke={part.colour} strokeWidth="8" strokeDasharray={`${share - 0.7} ${100 - share + 0.7}`} strokeDashoffset={-before} />
@@ -119,7 +119,7 @@ function Where() {
 
 function Closed() {
   return (
-    <div className="mt-auto pt-8">
+    <div className="mt-auto pt-8 lg:pt-5">
       <dl className="grid grid-cols-2 gap-6 tabular-nums">
         {['Your records', 'Your bank'].map((name) => (
           <div key={name}>
@@ -128,7 +128,7 @@ function Closed() {
           </div>
         ))}
       </dl>
-      <p className="mt-6 flex items-center gap-3 border-t border-line pt-5 text-xl font-semibold text-accent">
+      <p className="mt-6 flex items-center gap-3 border-t border-line pt-5 lg:mt-4 lg:pt-4 text-xl font-semibold text-accent">
         <svg viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <rect x="5" y="11" width="14" height="9" rx="1.5" />
           <path d="M8 11V8a4 4 0 0 1 8 0v3" />

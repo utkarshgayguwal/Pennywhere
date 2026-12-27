@@ -139,3 +139,25 @@
 .landing input[type='range']:active {
   cursor: grabbing;
 }
+
+/* Space above and below a section. On laptops it shrinks with the window, so more fits on a short one. */
+.landing-room {
+  padding-block: 5rem;
+}
+
+@media (min-width: 64rem) {
+  .landing-room {
+    padding-block: clamp(2rem, 6.5svh, 7rem);
+  }
+}
+
+/* A section that fills the window under the top bar, with its content in the middle.
+   Not on upright tablets, where it would leave large gaps. */
+@media (min-width: 64rem) and (orientation: landscape) {
+  .landing-screen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100svh - 4rem);
+  }
+}

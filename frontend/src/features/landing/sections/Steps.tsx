@@ -9,20 +9,20 @@ export function Steps() {
   const pictures = [<AddPdf key="add" />, <CheckPreview key="check" />, <SeeMonth key="see" />]
 
   return (
-    <section ref={root} id="how" className="on-mint">
-      <div className={`${wrap} py-20 lg:py-28`}>
+    <section ref={root} id="how" className="landing-screen on-mint">
+      <div className={`${wrap} landing-room`}>
         <Title>{how.title}</Title>
-        <ol className="mt-12 grid gap-x-10 gap-y-14 lg:mt-16 lg:grid-cols-3">
+        <ol className="mt-12 grid gap-x-10 gap-y-14 lg:mt-[clamp(1.5rem,5svh,4rem)] lg:grid-cols-3">
           {how.steps.map((step, index) => (
-            <li key={step.title} data-rise className="flex flex-col">
+            <li key={step.title} data-rise className="flex flex-col lg:row-span-3 lg:grid lg:grid-rows-subgrid lg:gap-y-0">
               <h3 className="flex items-end gap-4 text-3xl leading-none font-semibold">
-                <span className="landing-title text-[clamp(5rem,9vw,10rem)] leading-[0.75]!" aria-hidden>
+                <span className="landing-title text-[clamp(5rem,9vw,10rem)] leading-[0.75]! lg:text-[clamp(4.5rem,min(9vw,16svh),10rem)]" aria-hidden>
                   {index + 1}
                 </span>
                 {step.title}
               </h3>
-              <p className="mt-6 max-w-[42ch] text-muted">{step.text}</p>
-              <div className="mt-auto pt-8">{pictures[index]}</div>
+              <p className="mt-6 max-w-[42ch] text-muted lg:mt-[clamp(1rem,2.4svh,1.5rem)]">{step.text}</p>
+              <div className="mt-auto pt-8 lg:mt-0 lg:pt-[clamp(1rem,3.2svh,2rem)]">{pictures[index]}</div>
             </li>
           ))}
         </ol>
@@ -32,7 +32,7 @@ export function Steps() {
 }
 
 const Picture = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div role="img" aria-label={label} className="on-paper flex min-h-72 flex-col justify-center rounded-2xl p-6 text-lg">
+  <div role="img" aria-label={label} className="on-paper flex h-full min-h-72 flex-col justify-center rounded-2xl p-6 lg:min-h-60 lg:py-[clamp(0.75rem,2.4svh,1.5rem)] text-lg">
     {children}
   </div>
 )
