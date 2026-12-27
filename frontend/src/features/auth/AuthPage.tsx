@@ -20,7 +20,7 @@ export function AuthPage({ mode }: { mode: 'sign-in' | 'register' }) {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center px-4 py-12">
       <h1 className="text-2xl font-semibold">{registering ? 'Create your account' : 'Sign in'}</h1>
-      <p className="mt-1 text-muted">Expense Tracker</p>
+      <p className="mt-1 text-muted">Pennywhere</p>
 
       <form onSubmit={submit} className="mt-8 space-y-5">
         {registering && <TextField label="Name" name="name" autoComplete="name" required error={fieldError(error, 'name')} />}
