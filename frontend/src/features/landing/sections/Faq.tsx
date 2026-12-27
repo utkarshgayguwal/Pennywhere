@@ -6,9 +6,9 @@ export function Faq() {
     <section id="questions" className={`${wrap} grid gap-x-16 gap-y-8 py-20 lg:grid-cols-[1fr_1.4fr] lg:py-32`}>
       <Title>{questions.title}</Title>
       <div className="border-t border-line">
-        {questions.items.map((item) => (
+        {questions.items.map((item, index) => (
           // One name lets only one answer be open at a time.
-          <details key={item.question} name="questions" className="group border-b border-line">
+          <details key={item.question} name="questions" open={index === 0} className="group border-b border-line">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-2xl font-medium hover:text-accent [&::-webkit-details-marker]:hidden">
               {item.question}
               <svg viewBox="0 0 24 24" className="size-6 shrink-0 text-accent transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
