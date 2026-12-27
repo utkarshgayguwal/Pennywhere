@@ -191,6 +191,16 @@ class PeopleTest extends TestCase
         $this->assertSame(['Asha' => '100.00'], $this->balances());
     }
 
+    public function test_the_dashboard_block_leaves_out_settled_people(): void
+    {
+        $this->person('Asha Sample', '100');
+        $this->person('Ravi Sample', '-300');
+        $this->person('Settled Sample');
+        $data = $this->widget('people');
+
+        $this->assertSame(['100.00', '300.00', 2, ['Ravi Sample', 'Asha Sample']], [$data['owed_to_you'], $data['you_owe'], $data['count'], array_column($data['items'], 'name')]);
+    }
+
     public function test_others_can_not_see_or_use_a_person(): void
     {
         $asha = $this->person('Asha Sample', '100');
