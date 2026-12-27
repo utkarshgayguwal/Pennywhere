@@ -27,6 +27,12 @@ final readonly class Period
         return new self($first, $first->endOfMonth()->startOfDay());
     }
 
+    /** All records, for a question that names no period. */
+    public static function always(): self
+    {
+        return self::between('1900-01-01', '2999-12-31');
+    }
+
     public static function until(string $from): self
     {
         return new self(CarbonImmutable::parse($from), self::today());

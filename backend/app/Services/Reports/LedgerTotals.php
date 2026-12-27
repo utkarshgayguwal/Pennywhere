@@ -20,11 +20,7 @@ class LedgerTotals
 {
     public function total(User $user, Period $period, CategoryKind $kind): BigDecimal
     {
-        $sums = $this->lines($user, $period, $kind)
-            ->selectRaw('SUM(journal_lines.debit) AS debit, SUM(journal_lines.credit) AS credit')
-            ->first();
-
-        return $this->net($kind, $sums->debit, $sums->credit);
+        return $this->sum($kind, $this->lines($user, $period, $kind));
     }
 
     /** Money paid back on loans. Money borrowed is not taken off, because it is no payment. */
@@ -47,6 +43,34 @@ class LedgerTotals
             ->groupBy('month')
             ->get()
             ->mapWithKeys(fn (object $row) => [$row->month => $this->net($kind, $row->debit, $row->credit)])
+            ->all();
+    }
+
+    /** One category with its sub-categories. */
+    public function forCategory(User $user, Period $period, CategoryKind $kind, int $id): BigDecimal
+    {
+        return $this->sum($kind, $this->lines($user, $period, $kind)
+            ->where(fn (Builder $query) => $query->where('ledger_accounts.id', $id)->orWhere('ledger_accounts.parent_id', $id)));
+    }
+
+    /** Spending with one tag. */
+    public function forTag(User $user, Period $period, int $tagId): BigDecimal
+    {
+        return $this->sum(CategoryKind::Expense, $this->lines($user, $period, CategoryKind::Expense)
+            ->join('journal_entry_tag', 'journal_entry_tag.journal_entry_id', '=', 'journal_entries.id')
+            ->where('journal_entry_tag.tag_id', $tagId));
+    }
+
+    /** @return array<int, BigDecimal> shop or person id => spending there */
+    public function byMerchant(User $user, Period $period): array
+    {
+        return $this->lines($user, $period, CategoryKind::Expense)
+            ->join('bank_transactions', 'bank_transactions.journal_entry_id', '=', 'journal_entries.id')
+            ->whereNotNull('bank_transactions.merchant_id')
+            ->selectRaw('bank_transactions.merchant_id AS id, SUM(journal_lines.debit) AS debit, SUM(journal_lines.credit) AS credit')
+            ->groupBy('bank_transactions.merchant_id')
+            ->get()
+            ->mapWithKeys(fn (object $row) => [$row->id => $this->net(CategoryKind::Expense, $row->debit, $row->credit)])
             ->all();
     }
 
@@ -125,6 +149,13 @@ class LedgerTotals
             ->where('ledger_accounts.subtype', $kind->subtype())
             ->whereBetween('journal_entries.entry_date', $period->dates())
             ->toBase();
+    }
+
+    private function sum(CategoryKind $kind, Builder $lines): BigDecimal
+    {
+        $sums = $lines->selectRaw('SUM(journal_lines.debit) AS debit, SUM(journal_lines.credit) AS credit')->first();
+
+        return $this->net($kind, $sums->debit, $sums->credit);
     }
 
     /** Spending and investments grow on the debit side, income on the credit side. */

@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\LoanController;
 use App\Http\Controllers\Api\MerchantController;
 use App\Http\Controllers\Api\MonthController;
 use App\Http\Controllers\Api\NetWorthController;
+use App\Http\Controllers\Api\QuestionController;
 use App\Http\Controllers\Api\RecurringController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\RuleController;
@@ -168,6 +169,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::post('close', [MonthController::class, 'close']);
         Route::post('reopen', [MonthController::class, 'reopen']);
     });
+
+    Route::get('questions', [QuestionController::class, 'show']);
 
     Route::get('transactions/export', [TransactionController::class, 'export']);
     Route::get('transactions', [TransactionController::class, 'index']);
