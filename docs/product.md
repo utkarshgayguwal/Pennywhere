@@ -2,7 +2,7 @@
 
 In this file "you" means the person using the app.
 
-**Pennywhere** (*penny* + *anywhere*) is a desktop-first web app that turns bank statement PDFs into a real ledger. It answers three questions: where did my money go, what leaves every month regardless, and do my books agree with the bank.
+**Pennywhere** (*penny* + *anywhere*) is a web app for laptops, tablets and phones that turns bank statement PDFs into a real ledger. It answers three questions: where did my money go, what leaves every month regardless, and do my books agree with the bank.
 
 Reading statement PDFs is no longer unusual in India. Six things together set this app apart:
 
@@ -86,9 +86,10 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 
 ## What can be changed without code
 
-### Dashboard layout (desktop)
+### Dashboard layout
 
-- **Left side panel:** Dashboard, Alerts, Import, Transactions, Recurring, Budgets, Goals, Loans, Who owes what, Forecast, Tags, Net worth, Reconcile, Reports, Ledger, Settings. The light/dark toggle sits in its **bottom-left corner**. It remembers each user's choice and follows the computer's setting on first open.
+- **Left side panel:** Dashboard, Alerts, Import, Transactions, Recurring, Budgets, Goals, Loans, Who owes what, Forecast, Tags, Net worth, Reports, Ledger, Month close and the settings, in groups. The light/dark toggle sits at its **bottom**. It remembers each user's choice and follows the computer's setting on first open.
+- **Phones and tablets:** a bar at the bottom has Dashboard, Transactions, Import, Alerts and Menu, which opens all screens. Blocks stand below each other on a phone.
 - **Top bar:** Month | Quarter | 6 months | Year | Custom, with arrows to go earlier or later. “Edit layout” moves, resizes, adds and removes blocks.
 
 The starter dashboard has ten blocks. Each can be moved, resized or removed.
@@ -135,4 +136,4 @@ A saved layout works for statements with a clear table. A bank with an unusual P
 - Many transactions can be selected and changed at once, with undo.
 - Ctrl+K opens search from anywhere.
 
-Phones get a simpler read-only layout later.
+Phones and tablets have the same screens and can do everything. On a phone, table rows become small lists and the filters fold away.

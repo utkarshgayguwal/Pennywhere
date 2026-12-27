@@ -39,7 +39,12 @@ Each kind of code has its own folder, and inside it files are grouped by topic. 
 - **Money is never an ordinary computer number.** It is `DECIMAL(15,2)` in MySQL, `BigDecimal` in PHP, and text such as `"450.00"` on its way to the page. Only the length of a chart's bar uses a number.
 - **All or nothing.** A change that touches several rows runs as one database step. If any part fails, nothing is saved.
 - **Dates** are dd/mm/yyyy in date fields and in the lists of transactions, whatever the language of the browser. Sentences and headings write them out, such as 27 Dec 2026.
-- **Light and dark** follow your computer at first. After you use the switch at the bottom left, your account remembers it. All colours are in `frontend/src/index.css`.
+- **Light and dark** follow your computer at first. After you use the switch at the bottom of the menu, your account remembers it. All colours are in `frontend/src/index.css`.
+- **Every screen fits a phone, a tablet and a laptop.** For example, the transactions table has five columns on a laptop. On a phone each payment is a small block: date and amount on top, then the description and the category.
+  - Below 1024 pixels wide, the menu at the side becomes a bar at the bottom. Its links are in `frontend/src/components/screens.ts`.
+  - Below 768 pixels, tables with the class `list-table` turn into lists. A cell needs `data-label` with its column name, or `data-place`. The rules are in `frontend/src/index.css`.
+  - Reports with a column for each month keep their columns and scroll sideways inside the page.
+  - Buttons and fields get taller on a touch screen, whatever its size.
 - **Lists to choose from** open beside their field and never under the mouse, so that one click can't pick something by accident. This needs a recent Chrome; other browsers may show their own list.
 
 ## How it is tested

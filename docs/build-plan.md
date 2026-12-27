@@ -65,7 +65,7 @@ Everything that is done and everything that is left, in the order to build it. T
 - [ ] Carrying unspent budget over to the next month
 - [x] Loans to friends, with who owes what
 - [x] Suspending a user from the admin screen
-- [ ] A phone layout
+- [x] A layout for phones and tablets, with all screens
 
 ## The stages
 
@@ -159,4 +159,4 @@ The frontend uses TanStack Query and React Router.
 
 - **Future scope:** more banks and on-screen layouts for them, live bank connections, cancelling or negotiating bills, credit scores, asking questions in plain words (with AI), more currencies, GST tagging.
 - **On hold until Utkarsh says otherwise:** any LLM or outside AI service.
-- A phone layout comes later. Desktop first.
+- **Done.** A layout for phones and tablets. An app from an app store is not planned.

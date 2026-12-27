@@ -11,7 +11,9 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | Topic | Decision | Reason |
 | --- | --- | --- |
 | Backend | Laravel 13, PHP 8.3 or newer | Laravel 12's security fixes end on 24 February 2027; 13 is covered until 17 March 2028 |
-| Frontend | React, Vite, Tailwind; desktop first | Utkarsh's choice |
+| Frontend | React, Vite, Tailwind; made for a laptop first, and fits phones and tablets | Utkarsh's choice |
+| Menu on a phone or tablet | A bar at the bottom with the four most used screens and “Menu” | The thumb reaches it, and over 20 screens don't fit in a bar |
+| Wide tables on a phone | Each row becomes a small list; tables with a column for each month scroll sideways | Every number stays readable, and the page itself never moves sideways |
 | Database | MySQL | Utkarsh's choice |
 | Code layout | Laravel layers, grouped by topic inside each layer | Utkarsh wants validation, filters, responses and services in their own files, with no module package and no folder per module |
 | API replies | `ApiResponseTrait` with a helper per common HTTP code | One consistent shape |
