@@ -1,6 +1,6 @@
 # Build plan
 
-**Status on 27 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, and so are grouped matches, so its step 1 is complete. From its step 2, budgets, splits, tags and net worth are built, so it is complete. Its step 3, reports, and step 5, admin access, are built too, so stage 2 is complete. From stage 3, savings goals, the loan planner and the forecast are built, so its step 1 is complete. From its step 2, alerts are built. Question templates come next. Update this file as steps are completed.
+**Status on 27 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, and so are grouped matches, so its step 1 is complete. From its step 2, budgets, splits, tags and net worth are built, so it is complete. Its step 3, reports, and step 5, admin access, are built too, so stage 2 is complete. From stage 3, savings goals, the loan planner and the forecast are built, so its step 1 is complete. Alerts and question templates are built too, so its step 2 is complete. What is left of stage 3 is family sharing, more currencies and GST tagging, each only when asked for. Update this file as steps are completed.
 
 ## To-do list
 
@@ -40,7 +40,7 @@ Everything that is done and everything that is left, in the order to build it. T
 - [x] Loan planner
 - [x] Forecast
 - [x] Alerts
-- [ ] Question templates
+- [x] Question templates
 - [ ] Family sharing, more currencies and GST tagging
 
 **Future scope**
@@ -100,7 +100,7 @@ Build in this order. Stage 1 is the first version for daily use.
    - **Done.** Goals: what you save for, how far you are and whether you are on track.
    - **Done.** Loan planner: when a loan ends, what it still costs, and what paying extra saves.
    - **Done.** Forecast: what the bank accounts will probably hold, month by month, with planned amounts.
-2. Alerts and question templates.
+2. Alerts and question templates. **Done.**
    - **Done.** Alerts: eight kinds, each with its own limit and switch, shown in the app.
    - Question templates.
 3. Family sharing, more currencies and GST tagging.

@@ -6,6 +6,7 @@ It holds the rows of your bank statements together with payments you added by ha
 
 ## Finding a payment
 
+- Ask in plain words, such as “food spending in March”. See [Questions](questions.md).
 - Search by name, UPI ID or any text from the bank. Filter by date, category, account, tag, direction and amount.
 - The filters are part of the page's address, so a filtered list can be bookmarked. This is also how a number on the dashboard or a budget opens the payments behind it.
 - “Save this list” keeps your filters under a name, and “Download CSV” gives the whole list as a file. See [Reports](reports.md).

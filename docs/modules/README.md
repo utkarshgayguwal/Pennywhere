@@ -37,6 +37,7 @@ One example, all the way through: you pay ₹250 at a café from your SBI accoun
 | [Import](import.md) | How does a PDF become rows I can trust? |
 | [Categories, shops and rules](categories.md) | How does the app know what a payment was for? |
 | [Transactions](transactions.md) | How do I find and correct a payment? Also transfers, cash entries and splits |
+| [Questions](questions.md) | How do I ask in plain words, without AI? |
 | [Ledger](ledger.md) | What is the record behind all the numbers? |
 | [Dashboard](dashboard.md) | Where did my money go? |
 | [Recurring payments](recurring.md) | What leaves every month regardless? |

@@ -15,6 +15,7 @@
 | Goals | What you save for, the nearest date first, five at most | From [Goals](goals.md), always as of today |
 | Loans | What you still owe, and when each loan ends | From [Loans](loans.md), always as of today |
 | Forecast | What your bank accounts will probably hold in the next 3 months | From [Forecast](forecast.md), always from today on |
+| Ask a question | A box to type a [question](questions.md). The answer opens above the transactions | Holds no numbers of its own |
 | Alerts | The first five alerts you have not read | From [Alerts](alerts.md), always about now |
 | Money story | The period in a few sentences | Fixed rules pick the facts. No AI |
 | Income and spending by month | Bars, at least six months | Click a month to open it |

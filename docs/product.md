@@ -56,14 +56,14 @@ A bank payment can be added before its statement arrives. Later the app shows th
 
 ## Asking questions without AI
 
-The search box understands a few fixed sentence shapes and turns each into ordinary filters:
+“Ask a question” above the list of transactions, and on the dashboard, understands a few fixed sentence shapes. It gives the answer and turns the question into ordinary filters, so the list below shows the payments it is made of:
 
 - “food spending in March”
 - “how much to Swiggy this year”
 - “top 5 categories last quarter”
 - “compare travel this month and last month”
 
-If it doesn’t understand, it opens the filter panel rather than guessing. AI-based questions stay on hold.
+Every word has to be understood. If one is not, it names that word and leaves the filters to the user rather than guessing. AI-based questions stay on hold.
 
 Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 
@@ -113,6 +113,7 @@ The starter dashboard has ten blocks. Each can be moved, resized or removed.
 | Goals | The five goals that end soonest, as of today |
 | Loans | What is still owed today, and when each loan ends |
 | Forecast | What the bank accounts will probably hold in the next 3 months |
+| Ask a question | A box for a question; the answer opens above the transactions |
 | Alerts | The first five alerts that are not read |
 | Money story | What changed, in a few plain sentences |
 
