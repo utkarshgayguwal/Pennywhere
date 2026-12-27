@@ -38,14 +38,20 @@ export function useUser() {
   return useQuery({ queryKey: userKey, queryFn: fetchUser, staleTime: Infinity })
 }
 
-export function useSignIn(path: '/login' | '/register') {
+/** Opens the app for someone the server has just let in. */
+export function useStartSession() {
   const client = useQueryClient()
+  return (user: User) => {
+    if (user.settings.theme) applyTheme(user.settings.theme)
+    client.setQueryData(userKey, user)
+  }
+}
+
+export function useSignIn(path: '/login' | '/register') {
+  const start = useStartSession()
   return useMutation({
     mutationFn: (values: Record<string, unknown>) => api<User>('POST', path, values),
-    onSuccess: (user) => {
-      if (user.settings.theme) applyTheme(user.settings.theme)
-      client.setQueryData(userKey, user)
-    },
+    onSuccess: start,
   })
 }
 

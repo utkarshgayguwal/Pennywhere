@@ -1,15 +1,19 @@
-import type { FormEvent } from 'react'
+import { useRef, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { Button } from '../../components/Button'
 import { TextField } from '../../components/Field'
 import { Logo } from '../../components/Logo'
 import { ErrorMessage } from '../../components/Message'
 import { fieldError } from '../../lib/api'
+import { canUsePasskeys, passkeyProblem, usePasskeySignIn } from '../passkeys/data'
 import { useSignIn } from './session'
 
 export function AuthPage({ mode }: { mode: 'sign-in' | 'register' }) {
   const registering = mode === 'register'
   const signIn = useSignIn(registering ? '/register' : '/login')
+  const passkey = usePasskeySignIn()
+  const passkeyError = passkeyProblem(passkey.error)
+  const remember = useRef<HTMLInputElement>(null)
   const { error } = signIn
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -43,15 +47,28 @@ export function AuthPage({ mode }: { mode: 'sign-in' | 'register' }) {
           <TextField label="Password again" name="password_confirmation" type="password" autoComplete="new-password" required />
         ) : (
           <label className="flex items-center gap-2 text-sm pointer-coarse:min-h-11">
-            <input type="checkbox" name="remember" className="size-4 accent-accent" />
+            <input ref={remember} type="checkbox" name="remember" className="size-4 accent-accent" />
             Keep me signed in on this device
           </label>
         )}
         <ErrorMessage error={error} />
-        <Button type="submit" className="w-full" disabled={signIn.isPending}>
+        <Button type="submit" className="w-full" disabled={signIn.isPending || passkey.isPending}>
           {registering ? 'Create account' : 'Sign in'}
         </Button>
       </form>
+
+      {!registering && canUsePasskeys() && (
+        <div className="mt-3 space-y-3">
+          <Button look="secondary" className="w-full" disabled={signIn.isPending || passkey.isPending} onClick={() => passkey.mutate(remember.current?.checked ?? false)}>
+            {passkey.isPending ? 'Waiting for your device…' : 'Sign in with a passkey'}
+          </Button>
+          {passkeyError && (
+            <p role="alert" className="text-sm text-danger">
+              {passkeyError}
+            </p>
+          )}
+        </div>
+      )}
 
       <p className="mt-6 text-sm text-muted">
         {registering ? 'Already have an account?' : 'New here?'}{' '}
