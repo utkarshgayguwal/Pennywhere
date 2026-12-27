@@ -29,7 +29,7 @@ export function Filters({ params, onChange, onClear, accounts, choices, tags, me
     ...(value('by_hand') === '1' ? [{ name: 'by_hand' as const, text: 'Added by hand' }] : []),
     ...(value('merchant_id') ? [{ name: 'merchant_id' as const, text: merchantName ?? 'One shop or person' }] : []),
   ]
-  const isFiltered = [...params].some(([name, text]) => text && name !== 'page' && name !== 'sort')
+  const isFiltered = [...params].some(([name, text]) => text && !['page', 'sort', 'ask'].includes(name))
 
   return (
     <section aria-label="Filters" className="mt-6">

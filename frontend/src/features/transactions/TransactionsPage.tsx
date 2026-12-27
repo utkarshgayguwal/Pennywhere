@@ -10,6 +10,7 @@ import { formatRupees } from '../../lib/money'
 import { CategoryOptions, CategoryPicker } from '../imports/CategoryPicker'
 import { useCategoryChoices } from '../imports/choices'
 import { RememberPrompt } from '../imports/RememberPrompt'
+import { Ask } from '../questions/Ask'
 import { frequencyNames } from '../recurring/data'
 import { SaveView } from '../reports/SaveView'
 import { useBankAccounts } from '../settings/data'
@@ -47,6 +48,8 @@ export function TransactionsPage() {
     // Read from the address bar itself: "params" is still the old one when two filters change in quick succession.
     const next = new URLSearchParams(window.location.search)
     if (!('page' in changes)) next.delete('page')
+    // The answer above the list is about other payments once the filters change.
+    if (!('page' in changes) && !('sort' in changes)) next.delete('ask')
     for (const [name, value] of Object.entries(changes)) {
       if (value) next.set(name, value)
       else next.delete(name)
@@ -81,6 +84,7 @@ export function TransactionsPage() {
           Add entry
         </Button>
       </div>
+      <Ask onAsked={() => setSelected([])} />
       <Filters
         params={params}
         onChange={filter}
