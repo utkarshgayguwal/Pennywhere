@@ -35,8 +35,9 @@ export function FlowChart({ flow }: { flow: MoneyFlow }) {
     return (
       <g>
         <rect x={x} y={y} width={width} height={Math.max(height, 1)} rx={2} fill={band.colour} />
-        <text x={isRight ? x - 8 : x + width + 8} y={y + height / 2} dominantBaseline="central" textAnchor={isRight ? 'end' : 'start'} fontSize={13} fill="var(--ink)" stroke="var(--page)" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">
-          <tspan fontWeight={600}>{band.name}</tspan> {band.label}
+        <text x={isRight ? x - 8 : x + width + 8} y={y + height / 2} dominantBaseline="central" textAnchor={isRight ? 'end' : 'start'} fontSize={13} className={index === middle ? 'max-sm:hidden' : ''} fill="var(--ink)" stroke="var(--page)" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">
+          <tspan fontWeight={600}>{band.name}</tspan>
+          <tspan className="max-sm:hidden"> {band.label}</tspan>
         </text>
       </g>
     )

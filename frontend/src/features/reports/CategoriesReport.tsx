@@ -25,8 +25,8 @@ export function CategoriesReport() {
   return (
     <>
       <PeriodBar range={range} period={period} onRange={changeRange} onStep={step} onDates={(next) => show('custom', next)} />
-      <div className="mt-6 flex items-end justify-between gap-6">
-        <div className="w-56">
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div className="w-full sm:w-56">
           <SelectField label="Show" value={kind} onChange={(event) => setParams({ range, ...period, kind: event.target.value })}>
             {Object.entries(kindNames).map(([value, name]) => (
               <option key={value} value={value}>
@@ -35,7 +35,7 @@ export function CategoriesReport() {
             ))}
           </SelectField>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <DownloadLink href={`/api/reports/categories/export?${categoryQuery(period, kind)}`}>Download CSV</DownloadLink>
           <SaveView
             screen="categories"
@@ -68,13 +68,13 @@ function Table({ report }: { report: CategoryReport }) {
     </button>
   )
   const amount = 'py-2 pl-4 text-right tabular-nums whitespace-nowrap'
-  const first = 'sticky left-0 w-48 min-w-48 bg-page py-2 pr-4'
+  const first = 'sticky left-0 w-32 min-w-32 bg-page py-2 pr-4 sm:w-48 sm:min-w-48'
 
   return (
     <>
       <h2 className="font-semibold">{open?.name ?? 'All categories'}</h2>
       <MonthBars months={report.months} amounts={(open ?? report).amounts} />
-      <div className="mt-6 overflow-x-auto">
+      <div className="mt-6 overflow-x-auto overscroll-x-contain">
         <table className="w-full text-left text-sm">
           <thead className="text-muted">
             <tr className="border-b border-line">

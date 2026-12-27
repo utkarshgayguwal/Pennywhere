@@ -48,10 +48,12 @@ function Saved() {
           <ul className="mt-1 max-w-3xl text-sm">
             {views.data.map((view) => (
               <li key={view.id} className="flex items-center gap-4 border-b border-line py-1">
-                <Link to={addressOf(view)} className="min-w-0 flex-1 font-medium break-words text-accent underline underline-offset-4">
-                  {view.name}
-                </Link>
-                <span className="text-muted">{screenNames[view.screen]}{view.screen === 'transactions' && isMoving(view.filters.range) && `, ${movingDates[view.filters.range].toLowerCase()}`}</span>
+                <span className="min-w-0 flex-1 py-1 sm:flex sm:justify-between sm:gap-4">
+                  <Link to={addressOf(view)} className="font-medium break-words text-accent underline underline-offset-4">
+                    {view.name}
+                  </Link>
+                  <span className="text-muted max-sm:block">{screenNames[view.screen]}{view.screen === 'transactions' && isMoving(view.filters.range) && `, ${movingDates[view.filters.range].toLowerCase()}`}</span>
+                </span>
                 <Button look="quiet" aria-label={`Remove ${view.name}`} disabled={remove.isPending} onClick={() => remove.mutate(view.id)}>
                   Remove
                 </Button>

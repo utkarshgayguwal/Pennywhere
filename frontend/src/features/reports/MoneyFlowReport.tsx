@@ -15,8 +15,8 @@ export function MoneyFlowReport() {
   return (
     <>
       <PeriodBar range={range} period={period} onRange={changeRange} onStep={step} onDates={(next) => show('custom', next)} />
-      <div className="mt-6 flex items-start justify-between gap-6">
-        <p className="max-w-prose text-sm text-muted">
+      <div className="mt-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+        <p className="max-w-prose grow basis-80 text-sm text-muted">
           Where your money came from and where it went. Both sides are always equal. Moving money between your own accounts, or taking out cash, is left out.
         </p>
         <SaveView
@@ -35,7 +35,7 @@ export function MoneyFlowReport() {
           ) : (
             <>
               <FlowChart flow={flow.data} />
-              <div className="mt-8 grid grid-cols-2 items-start gap-10">
+              <div className="mt-8 grid items-start gap-10 md:grid-cols-2">
                 <Side title="Came from" total={flow.data.total} flows={flow.data.in} period={period} />
                 <Side title="Went to" total={flow.data.total} flows={flow.data.out} period={period} />
               </div>
