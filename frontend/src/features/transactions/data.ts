@@ -133,6 +133,20 @@ export function useMatch() {
   })
 }
 
+export type Different = { rowId: number; entryIds: number[] }
+
+/** Entries that are not a bank row, so that the app stops asking. No amount changes. */
+export function useDifferent() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ rowId, entryIds, undo }: Different & { undo?: boolean }) => api<unknown>(undo ? 'DELETE' : 'POST', `/transactions/${rowId}/different`, { entry_ids: entryIds }),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: ['imports'] })
+      return client.invalidateQueries({ queryKey: ['transactions'] })
+    },
+  })
+}
+
 /** The bank rows an entry can be a part of. */
 export const useGroups = (entryId: number) =>
   useQuery({ queryKey: ['entry-groups', entryId], queryFn: () => api<EntryGroup[]>('GET', `/entries/${entryId}/groups`), gcTime: 0 })

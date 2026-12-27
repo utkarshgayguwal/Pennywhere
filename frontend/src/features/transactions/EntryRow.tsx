@@ -5,7 +5,7 @@ import { ErrorMessage } from '../../components/Message'
 import { formatDate } from '../../lib/date'
 import { formatRupees } from '../../lib/money'
 import { TagLine } from '../tags/TagLine'
-import { useDeleteEntry, useGroup, useMatch, type Entry } from './data'
+import { useDeleteEntry, useDifferent, useGroup, useMatch, type Different, type Entry, type EntryGroup } from './data'
 import { GroupDialog } from './GroupDialog'
 
 const quiet = 'text-muted underline underline-offset-4 hover:text-ink'
@@ -14,8 +14,14 @@ const quiet = 'text-muted underline underline-offset-4 hover:text-ink'
 export function EntryRow({ entry, onEdit, onTag }: { entry: Entry; onEdit: () => void; onTag: () => void }) {
   const match = useMatch()
   const group = useGroup()
+  const different = useDifferent()
+  // Kept until the user leaves the page, so that a wrong click can be taken back.
+  const [answered, setAnswered] = useState<Different | null>(null)
+  const isBusy = match.isPending || group.isPending || different.isPending
   const [isDeleting, setIsDeleting] = useState(false)
   const [isGrouping, setIsGrouping] = useState(false)
+
+  const answer = (pair: Different) => different.mutate(pair, { onSuccess: () => setAnswered(pair) })
 
   return (
     <tr className="border-b border-line align-top">
@@ -41,8 +47,8 @@ export function EntryRow({ entry, onEdit, onTag }: { entry: Entry; onEdit: () =>
           <div className="mt-2 rounded-md bg-selected p-3">
             <p className="font-medium">{entry.look_alikes.length === 1 ? 'Is this row of your statement the same payment?' : 'Is one of these rows of your statement the same payment?'}</p>
             {entry.look_alikes.map((row) => (
-              <div key={row.id} className="mt-2 flex items-start justify-between gap-4">
-                <span className="min-w-0 break-words">
+              <div key={row.id} className="mt-2">
+                <span className="block break-words">
                   {formatDate(row.date)}, {row.narration}
                   {row.account !== entry.account.nickname && (
                     <span className="block text-muted">
@@ -50,12 +56,14 @@ export function EntryRow({ entry, onEdit, onTag }: { entry: Entry; onEdit: () =>
                     </span>
                   )}
                 </span>
-                <Button look="secondary" className="shrink-0" disabled={match.isPending} onClick={() => match.mutate({ entryId: entry.id, rowId: row.id })}>
-                  Same payment
-                </Button>
+                <Answers
+                  disabled={isBusy}
+                  onSame={() => match.mutate({ entryId: entry.id, rowId: row.id })}
+                  onDifferent={() => answer({ rowId: row.id, entryIds: [entry.id] })}
+                />
               </div>
             ))}
-            <p className="mt-2 text-muted">Until you say so, both count. If it is a different payment, you don’t have to do anything.</p>
+            <p className="mt-2 text-muted">Until you say that it is the same, both count.</p>
             <ErrorMessage error={match.error} />
           </div>
         )}
@@ -70,24 +78,24 @@ export function EntryRow({ entry, onEdit, onTag }: { entry: Entry; onEdit: () =>
                 </li>
               ))}
             </ul>
-            <div className="mt-2 flex items-start justify-between gap-3">
-              <span className="min-w-0 break-words">
-                {formatRupees(entry.group.amount)} on {formatDate(entry.group.date)}, {entry.group.narration}
-                <span className="block text-muted">{entry.group.account}</span>
-              </span>
-              <Button
-                look="secondary"
-                className="shrink-0"
-                disabled={group.isPending}
-                onClick={() => entry.group && group.mutate({ rowId: entry.group.id, entryIds: entry.group.entries.map((part) => part.id) })}
-              >
-                Same payment
-              </Button>
-            </div>
-            <p className="mt-2 text-muted">They add up to it exactly. Until you say so, all of them count.</p>
+            <p className="mt-2 break-words">
+              {formatRupees(entry.group.amount)} on {formatDate(entry.group.date)}, {entry.group.narration}
+              <span className="block text-muted">{entry.group.account}</span>
+            </p>
+            <Answers disabled={isBusy} onSame={() => group.mutate(groupPair(entry.group!))} onDifferent={() => answer(groupPair(entry.group!))} />
+            <p className="mt-2 text-muted">They add up to it exactly. Until you say that they are the same, all of them count.</p>
             <ErrorMessage error={group.error} />
           </div>
         )}
+        {answered && (
+          <p role="status" className="mt-2 text-muted">
+            Saved as a different payment.{' '}
+            <button type="button" className="underline underline-offset-4 hover:text-ink" disabled={isBusy} onClick={() => different.mutate({ ...answered, undo: true }, { onSuccess: () => setAnswered(null) })}>
+              Undo
+            </button>
+          </p>
+        )}
+        <ErrorMessage error={different.error} />
         {isGrouping && <GroupDialog entry={entry} onClose={() => setIsGrouping(false)} />}
         {isDeleting && <DeleteDialog entry={entry} onClose={() => setIsDeleting(false)} />}
       </td>
@@ -97,6 +105,21 @@ export function EntryRow({ entry, onEdit, onTag }: { entry: Entry; onEdit: () =>
       </td>
       <td className="py-3">{entry.category.name}</td>
     </tr>
+  )
+}
+
+const groupPair = (group: EntryGroup): Different => ({ rowId: group.id, entryIds: group.entries.map((part) => part.id) })
+
+function Answers({ disabled, onSame, onDifferent }: { disabled: boolean; onSame: () => void; onDifferent: () => void }) {
+  return (
+    <div className="mt-2 flex flex-wrap gap-2">
+      <Button look="secondary" disabled={disabled} onClick={onSame}>
+        Same payment
+      </Button>
+      <Button look="secondary" disabled={disabled} onClick={onDifferent}>
+        Different payment
+      </Button>
+    </div>
   )
 }
 
