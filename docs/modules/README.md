@@ -14,6 +14,7 @@ Statement PDF ──> Import ──> you check it ──> Ledger ──┬──
                     ▲                           ▲      ├──> Budgets
       Categories, shops and rules        Transactions  ├──> Recurring payments
       (suggest a category)               (correct it)  ├──> Tags
+                                                       ├──> Who owes what
                                                        ├──> Net worth ──> Goals
                                                        ├──> Reports
                                                        └──> Month close
@@ -43,6 +44,7 @@ One example, all the way through: you pay ₹250 at a café from your SBI accoun
 | [Budgets](budgets.md) | How much may I still spend? |
 | [Goals](goals.md) | Do I save enough for what I want? |
 | [Loans](loans.md) | When does my loan end, and what do I save by paying extra? |
+| [Who owes what](people.md) | Who still has to pay me back, and whom do I owe? |
 | [Forecast](forecast.md) | What will my bank accounts hold in the coming months? |
 | [Alerts](alerts.md) | What needs my attention now? |
 | [Tags](tags.md) | What did the whole trip cost? |
