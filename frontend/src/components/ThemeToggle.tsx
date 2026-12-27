@@ -30,8 +30,8 @@ function MoonIcon() {
   )
 }
 
-/** A switch between light (sun) and dark (moon). The knob sits behind the one in use. */
-export function ThemeToggle() {
+/** A switch between light (sun) and dark (moon). The knob sits behind the one in use. A guest has no account to save it in. */
+export function ThemeToggle({ isGuest = false }: { isGuest?: boolean }) {
   const [theme, setTheme] = useState<Theme>(currentTheme)
   const save = useMutation({ mutationFn: (next: Theme) => api('PATCH', '/settings', { theme: next }) })
   const isDark = theme === 'dark'
@@ -40,7 +40,7 @@ export function ThemeToggle() {
     const next: Theme = isDark ? 'light' : 'dark'
     applyTheme(next)
     setTheme(next)
-    save.mutate(next)
+    if (!isGuest) save.mutate(next)
   }
 
   return (
