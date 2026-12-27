@@ -51,7 +51,7 @@ export function ThemeToggle() {
       aria-label="Dark mode"
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       onClick={toggle}
-      className="relative mx-2 mt-2 flex h-8 w-15 items-center rounded-full border border-control bg-page"
+      className="relative mx-2 flex h-8 min-h-0 w-15 shrink-0 items-center rounded-full border border-control bg-page after:absolute after:-inset-2"
     >
       <span
         className={`absolute left-0.5 size-6.5 rounded-full bg-accent transition-transform duration-200 motion-reduce:transition-none ${isDark ? 'translate-x-7' : ''}`}

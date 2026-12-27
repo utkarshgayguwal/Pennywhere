@@ -51,6 +51,26 @@
 }
 
 @layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+  /* No wait for a second tap, and no text selection when a button is held down. */
+  button,
+  a,
+  summary,
+  select {
+    touch-action: manipulation;
+  }
+  button {
+    -webkit-user-select: none;
+    user-select: none;
+  }
   body {
     @apply bg-page text-ink antialiased;
   }
@@ -123,5 +143,117 @@
   }
   dialog::backdrop {
     background: rgb(0 0 0 / 0.45);
+  }
+  /* Fingers need more room than a mouse. A class on one button can still ask for less. */
+  @media (pointer: coarse) {
+    button,
+    summary {
+      min-height: 2.5rem;
+    }
+    summary {
+      align-content: center;
+    }
+    /* The page behind an open window stays where it is. */
+    html:has(dialog:modal) {
+      overflow: hidden;
+    }
+  }
+}
+
+/*
+ * A table that turns into a list on a phone, where its columns don't fit side by side. A cell with data-label becomes a
+ * line of its own, with that name in front. One with data-place="end" stands at the right of the row's first line, and
+ * one with data-place="wide" gets a whole line without a name. Column names are only for a screen reader then, unless the
+ * <thead> has data-keep.
+ */
+@utility list-table {
+  @media (width < 48rem) {
+    @apply list-table-rules;
+  }
+}
+
+/* The same for a table with so many columns that a tablet is too narrow as well. */
+@utility list-table-wide {
+  @media (width < 80rem) {
+    @apply list-table-rules;
+  }
+}
+
+@utility list-table-rules {
+  display: block;
+  & > :is(tbody, tfoot) {
+    display: block;
+  }
+  & > thead:not([data-keep]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  & > :is(tbody, tfoot) > tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+    padding-block: 0.75rem;
+  }
+  & > :is(tbody, tfoot) > tr > :is(td, th) {
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+  }
+  & > :is(tbody, tfoot) > tr > :is(td, th):empty {
+    display: none;
+  }
+  & > :is(tbody, tfoot) > tr > [data-label] {
+    display: flex;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    gap: 1rem;
+    text-align: right;
+  }
+  & > :is(tbody, tfoot) > tr > [data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--muted);
+    font-weight: 400;
+    text-align: left;
+  }
+  & > :is(tbody, tfoot) > tr > [data-place='wide'] {
+    grid-column: 1 / -1;
+  }
+  & > :is(tbody, tfoot) > tr > [data-place='end'] {
+    grid-row: 1;
+    grid-column: -2 / -1;
+    text-align: right;
+  }
+}
+
+@media (pointer: coarse) {
+  :is(input[type='checkbox'], input[type='radio']) {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+  /* An iPhone zooms in on a field with smaller text, and stays zoomed. */
+  :is(select, input:not([type='checkbox'], [type='radio'])) {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+}
+
+/* A window slides in from where it stands. It is only there while open, so it needs no way out. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog {
+    transition:
+      opacity 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      translate 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      translate: 0 1rem;
+    }
   }
 }

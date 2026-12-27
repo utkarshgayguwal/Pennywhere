@@ -7,15 +7,21 @@ export function currentTheme(): Theme {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 }
 
-export function applyTheme(theme: Theme): void {
+function show(theme: Theme): void {
   document.documentElement.dataset.theme = theme
+  const page = getComputedStyle(document.documentElement).getPropertyValue('--page').trim()
+  if (page) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', page)
+}
+
+export function applyTheme(theme: Theme): void {
+  show(theme)
   localStorage.setItem(STORAGE_KEY, theme)
 }
 
 export function applyStartingTheme(): void {
   const stored = localStorage.getItem(STORAGE_KEY)
   const system: Theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-  document.documentElement.dataset.theme = stored === 'dark' || stored === 'light' ? stored : system
+  show(stored === 'dark' || stored === 'light' ? stored : system)
 }
 
 export function forgetTheme(): void {
