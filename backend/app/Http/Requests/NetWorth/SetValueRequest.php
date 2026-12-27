@@ -25,8 +25,8 @@ class SetValueRequest extends FormRequest
         return [function (Validator $validator): void {
             $account = $this->route('account');
 
-            if (! in_array($account->type, [AccountType::Asset, AccountType::Liability], true) || $account->subtype === AccountSubtype::Bank) {
-                $validator->errors()->add('account_id', 'Only something you own or owe can get a value. A bank account follows its statements.');
+            if (! in_array($account->type, [AccountType::Asset, AccountType::Liability], true) || in_array($account->subtype, [AccountSubtype::Bank, AccountSubtype::Person], true)) {
+                $validator->errors()->add('account_id', 'Only something you own or owe can get a value. A bank account follows its statements, and a person follows your payments.');
             }
         }];
     }

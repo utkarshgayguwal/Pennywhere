@@ -87,7 +87,7 @@ function Holdings({ title, total, accounts, empty, onEdit }: HoldingsProps) {
             </div>
             <div className="mt-1 flex items-start justify-between gap-4 text-muted">
               <span className={`min-w-0 ${account.needs_value ? 'text-ink' : ''}`}>{noteOf(account)}</span>
-              {!account.is_bank && (
+              {!account.is_bank && !account.is_person && (
                 <Button look="quiet" className="-my-1 shrink-0" aria-label={`Set the value of ${account.name}`} onClick={() => onEdit(account.id)}>
                   {account.values.length > 0 ? 'Update' : 'Set value'}
                 </Button>
@@ -102,6 +102,7 @@ function Holdings({ title, total, accounts, empty, onEdit }: HoldingsProps) {
 
 function noteOf(account: Holding): string {
   if (account.is_bank) return 'From its statements'
+  if (account.is_person) return account.type === 'liability' ? 'You owe them' : 'They owe you'
   if (account.needs_value && account.type === 'liability') return 'Only your payments are known. Enter what you still owe; until then it counts as ₹0.00.'
   if (account.needs_value) return 'More was taken out than went in. Enter what is left; until then it counts as ₹0.00.'
   if (account.values.length > 0) return `Your value of ${formatDate(account.values[0].valued_on)}, with the payments since then`

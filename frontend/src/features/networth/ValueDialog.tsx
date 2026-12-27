@@ -21,7 +21,7 @@ export function ValueDialog({ accounts, accountId, onClose }: Props) {
   const holding = accounts.find((account) => account.id === chosenId)
   const options = (type: Holding['type']) =>
     accounts
-      .filter((account) => account.type === type && !account.is_bank)
+      .filter((account) => account.type === type && !account.is_bank && !account.is_person)
       .map((account) => (
         <option key={account.id} value={account.id}>
           {account.name.replace(' > ', ' › ')}

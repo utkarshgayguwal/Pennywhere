@@ -52,15 +52,19 @@ class NetWorthService
             'months' => $months,
             'accounts' => $accounts->map(function (LedgerAccount $account) use ($balances, $today): array {
                 $raw = $this->rawValue($account, $balances[$account->id] ?? [], $today);
+                $isPerson = $account->subtype === AccountSubtype::Person;
+                // Someone the user owes.
+                $isDebt = $isPerson && $raw->isNegative();
 
                 return [
                     'id' => $account->id,
                     'name' => $account->fullName(),
-                    'type' => $account->type,
+                    'type' => $isDebt ? AccountType::Liability : $account->type,
                     'is_bank' => $account->subtype === AccountSubtype::Bank,
-                    'amount' => (string) $this->counted($account, $raw),
+                    'is_person' => $isPerson,
+                    'amount' => (string) ($isDebt ? $raw->abs() : $this->counted($account, $raw)),
                     // More was taken out, or paid back, than the records say there was. So the user has to say what is left.
-                    'needs_value' => $account->subtype !== AccountSubtype::Bank && $raw->isNegative(),
+                    'needs_value' => $account->subtype !== AccountSubtype::Bank && ! $isPerson && $raw->isNegative(),
                     'values' => $account->valuations->map->only('id', 'valued_on', 'amount')
                         ->map(fn (array $value) => [...$value, 'valued_on' => $value['valued_on']->toDateString()])->reverse()->values(),
                 ];
@@ -69,14 +73,14 @@ class NetWorthService
     }
 
     /**
-     * What everything the user owns was worth at the end of some days.
+     * What everything the user owns was worth at the end of some days. Not what people owe them, because that holds no savings.
      *
      * @param  list<string>  $days
      * @return array<int, array{name: string, since: ?string, values: array<string, BigDecimal>}> by account id, with the first day that is known
      */
     public function assetsOn(User $user, array $days): array
     {
-        $accounts = $this->accountsOf($user)->where('type', AccountType::Asset);
+        $accounts = $this->accountsOf($user)->where('type', AccountType::Asset)->reject(fn (LedgerAccount $account) => $account->subtype === AccountSubtype::Person);
         $balances = $this->balances($accounts);
 
         return $accounts->mapWithKeys(function (LedgerAccount $account) use ($balances, $days): array {
@@ -119,6 +123,7 @@ class NetWorthService
             ->whereIn('type', [AccountType::Asset, AccountType::Liability])
             // Not the heading above the bank accounts.
             ->where(fn (Builder $query) => $query->whereNot('subtype', AccountSubtype::Bank)->orWhereIn('id', BankAccount::select('ledger_account_id')))
+            ->exceptPeopleHeading()
             ->with('parent', 'valuations')
             ->get();
     }
@@ -202,8 +207,14 @@ class NetWorthService
      */
     private function totals(Collection $accounts, array $balances, string $day): array
     {
-        $owned = $this->sum($accounts->where('type', AccountType::Asset), $balances, $day);
-        $owed = $this->sum($accounts->where('type', AccountType::Liability), $balances, $day);
+        [$people, $others] = $accounts->partition(fn (LedgerAccount $account) => $account->subtype === AccountSubtype::Person);
+        $owned = $this->sum($others->where('type', AccountType::Asset), $balances, $day);
+        $owed = $this->sum($others->where('type', AccountType::Liability), $balances, $day);
+
+        foreach ($people as $person) {
+            $balance = $this->rawValue($person, $balances[$person->id] ?? [], $day);
+            [$owned, $owed] = $balance->isNegative() ? [$owned, $owed->minus($balance)] : [$owned->plus($balance), $owed];
+        }
 
         return ['owned' => (string) $owned, 'owed' => (string) $owed, 'net_worth' => (string) $owned->minus($owed)];
     }

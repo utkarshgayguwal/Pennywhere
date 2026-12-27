@@ -10,6 +10,8 @@ export type Holding = {
   name: string
   type: 'asset' | 'liability'
   is_bank: boolean
+  /** Someone the user lent to or owes. */
+  is_person: boolean
   /** What it is worth, or what is still owed. */
   amount: string
   /** The payments alone can't be the whole story, so the user has to say what is left. */
