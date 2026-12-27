@@ -20,6 +20,7 @@ import { AlertsPage } from './features/alerts/AlertsPage'
 import { ForecastPage } from './features/forecast/ForecastPage'
 import { GoalsPage } from './features/goals/GoalsPage'
 import { LoansPage } from './features/loans/LoansPage'
+import { PeoplePage } from './features/people/PeoplePage'
 import { NetWorthPage } from './features/networth/NetWorthPage'
 import { CategoriesReport } from './features/reports/CategoriesReport'
 import { MoneyFlowReport } from './features/reports/MoneyFlowReport'
@@ -64,6 +65,7 @@ export default function App() {
         <Route path="/tags" element={<TagsPage />} />
         <Route path="/goals" element={<GoalsPage />} />
         <Route path="/loans" element={<LoansPage />} />
+        <Route path="/people" element={<PeoplePage />} />
         <Route path="/forecast" element={<ForecastPage />} />
         <Route path="/alerts" element={<AlertsPage />} />
         <Route path="/net-worth" element={<NetWorthPage />} />
