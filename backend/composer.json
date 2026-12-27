@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "utkarsh/expense-tracker-api",
     "type": "project",
-    "description": "REST API for the Personal Expense Tracker.",
+    "description": "REST API for Pennywhere.",
     "keywords": [],
     "license": "proprietary",
     "require": {
