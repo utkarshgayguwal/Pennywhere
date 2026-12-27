@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { Button } from './components/Button'
 import { ErrorMessage } from './components/Message'
 import { AuthPage } from './features/auth/AuthPage'
+import { ConfirmEmailPage } from './features/auth/ConfirmEmailPage'
 import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage'
 import { ResetPasswordPage } from './features/auth/ResetPasswordPage'
 import { useUser } from './features/auth/session'
@@ -17,6 +18,7 @@ export default function App() {
       {/* Links in emails are opened signed in or not, and a page must not restart when that changes. */}
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/confirm-email/:id/:hash" element={<ConfirmEmailPage />} />
       <Route path="*" element={<Site />} />
     </Routes>
   )
