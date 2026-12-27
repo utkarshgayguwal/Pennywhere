@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '../../components/Button'
 import { ErrorMessage } from '../../components/Message'
+import { PageHeader } from '../../components/PageHeader'
 import { formatDate } from '../../lib/date'
 import { formatRupees } from '../../lib/money'
 import { changeText } from './words'
@@ -15,15 +16,11 @@ export function NetWorthPage() {
 
   return (
     <>
-      <header className="flex items-start justify-between gap-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Net worth</h1>
-          <p className="mt-1 max-w-prose text-muted">Everything you own, less everything you owe.</p>
-        </div>
+      <PageHeader title="Net worth" note="Everything you own, less everything you owe.">
         <Button disabled={!netWorth.data} onClick={() => setEditing('new')}>
           Add a value
         </Button>
-      </header>
+      </PageHeader>
       <div className="mt-6">
         <ErrorMessage error={netWorth.error} />
         {netWorth.isPending && <p className="text-muted">Loading…</p>}
@@ -54,7 +51,7 @@ function Overview({ data, onEdit }: { data: NetWorth; onEdit: (id: number) => vo
       <p className="text-3xl font-semibold tabular-nums">{formatRupees(data.net_worth)}</p>
       {data.change && <p className="mt-1 text-sm text-muted">{changeText(data.change)}</p>}
       <NetWorthChart months={data.months} />
-      <div className="mt-10 grid grid-cols-2 items-start gap-10">
+      <div className="mt-10 grid items-start gap-10 md:grid-cols-2">
         <Holdings title="You own" total={data.owned} accounts={used.filter((account) => account.type === 'asset')} empty="Nothing yet." onEdit={onEdit} />
         <Holdings title="You owe" total={data.owed} accounts={used.filter((account) => account.type === 'liability')} empty="No loans or card bills are known." onEdit={onEdit} />
       </div>

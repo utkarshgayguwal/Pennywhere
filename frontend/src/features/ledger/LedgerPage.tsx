@@ -40,7 +40,7 @@ function Table({ data, query }: { data: TrialBalance; query: string }) {
 
   return (
     <>
-      <table className="mt-3 w-full max-w-4xl table-fixed text-left text-sm">
+      <table className="list-table mt-3 w-full max-w-4xl table-fixed text-left text-sm">
         <thead className="text-muted">
           <tr className="border-b border-line">
             <th className="w-20 py-2 pr-4 font-medium">Code</th>
@@ -61,14 +61,14 @@ function Table({ data, query }: { data: TrialBalance; query: string }) {
                 </tr>
                 {accounts.map((account) => (
                   <tr key={account.id} className="border-t border-line">
-                    <td className="py-2 pr-4 text-muted tabular-nums">{account.code}</td>
-                    <td className="py-2 pr-4 break-words">
+                    <td className="py-2 pr-4 text-muted tabular-nums max-md:hidden">{account.code}</td>
+                    <td data-place="wide" className="py-2 pr-4 break-words">
                       <Link to={`/ledger/${account.id}?${query}`} className="font-medium hover:underline">
                         {account.name}
                       </Link>
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums">{account.debit && formatRupees(account.debit)}</td>
-                    <td className="py-2 text-right tabular-nums">{account.credit && formatRupees(account.credit)}</td>
+                    <td data-label="Debit" className="py-2 pr-4 text-right tabular-nums">{account.debit && formatRupees(account.debit)}</td>
+                    <td data-label="Credit" className="py-2 text-right tabular-nums">{account.credit && formatRupees(account.credit)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -78,11 +78,11 @@ function Table({ data, query }: { data: TrialBalance; query: string }) {
         <tfoot>
           <tr className="border-t-2 border-control font-semibold">
             <td />
-            <th scope="row" className="py-3 pr-4 font-semibold">
+            <th scope="row" data-place="wide" className="py-3 pr-4 font-semibold">
               Total
             </th>
-            <td className="py-3 pr-4 text-right tabular-nums">{formatRupees(data.total_debit)}</td>
-            <td className="py-3 text-right tabular-nums">{formatRupees(data.total_credit)}</td>
+            <td data-label="Debit" className="py-3 pr-4 text-right tabular-nums">{formatRupees(data.total_debit)}</td>
+            <td data-label="Credit" className="py-3 text-right tabular-nums">{formatRupees(data.total_credit)}</td>
           </tr>
         </tfoot>
       </table>

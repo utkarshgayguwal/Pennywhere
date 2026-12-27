@@ -57,7 +57,7 @@ function Details({ month }: { month: Month }) {
 
       {!isClosed && <WorthChecking month={month} />}
 
-      <div className="mt-8 flex items-center gap-4">
+      <div className="mt-8 flex flex-wrap items-center gap-4">
         {isClosed ? (
           <Button look="secondary" onClick={() => setIsAsking(true)}>
             Reopen {name}
@@ -78,7 +78,7 @@ function Details({ month }: { month: Month }) {
 
 function Accounts({ accounts }: { accounts: AccountCheck[] }) {
   return (
-    <table className="mt-3 w-full table-fixed text-left text-sm">
+    <table className="mt-3 list-table w-full table-fixed text-left text-sm">
       <thead className="text-muted">
         <tr className="border-b border-line">
           <th className="py-2 pr-4 font-medium">Account</th>
@@ -90,8 +90,8 @@ function Accounts({ accounts }: { accounts: AccountCheck[] }) {
       <tbody>
         {accounts.map((account) => (
           <tr key={account.id} className="border-b border-line align-top">
-            <td className="py-3 pr-4 break-words">
-              {account.nickname}
+            <td data-place="wide" className="py-3 pr-4 break-words max-md:pb-1!">
+              <span className="max-md:font-medium">{account.nickname}</span>
               {account.on_the_way !== '0.00' && (
                 <span className="block text-muted">
                   {formatRupees(account.on_the_way)} of a transfer between your accounts reached the bank on another day, so it is not a difference.
@@ -117,9 +117,9 @@ function Accounts({ accounts }: { accounts: AccountCheck[] }) {
                 </span>
               ))}
             </td>
-            <td className="py-3 pr-4 text-right tabular-nums">{formatRupees(account.ledger_balance)}</td>
-            <td className="py-3 pr-4 text-right tabular-nums">{account.bank_balance === null ? 'No statement' : formatRupees(account.bank_balance)}</td>
-            <td className={`py-3 text-right tabular-nums ${agrees(account) ? '' : 'font-medium text-danger'}`}>
+            <td data-label="Your records" className="py-3 pr-4 text-right tabular-nums">{formatRupees(account.ledger_balance)}</td>
+            <td data-label="Bank" className="py-3 pr-4 text-right tabular-nums">{account.bank_balance === null ? 'No statement' : formatRupees(account.bank_balance)}</td>
+            <td data-label="Difference" className={`py-3 text-right tabular-nums ${agrees(account) ? '' : 'font-medium text-danger'}`}>
               {account.difference === null ? '' : formatRupees(account.difference)}
             </td>
           </tr>

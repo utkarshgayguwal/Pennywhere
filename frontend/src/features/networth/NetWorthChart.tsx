@@ -15,7 +15,7 @@ export function NetWorthChart({ months }: { months: Month[] }) {
       )}
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-muted">Show the numbers</summary>
-        <table className="mt-2 w-full max-w-3xl text-left">
+        <table className="list-table mt-2 w-full max-w-3xl text-left">
           <thead className="text-muted">
             <tr className="border-b border-line">
               <th className="py-2 font-medium">At the end of</th>
@@ -27,10 +27,10 @@ export function NetWorthChart({ months }: { months: Month[] }) {
           <tbody>
             {months.toReversed().map((month) => (
               <tr key={month.month} className="border-b border-line tabular-nums">
-                <td className="py-2">{formatDate(month.day)}</td>
-                <td className="py-2 text-right">{formatRupees(month.owned)}</td>
-                <td className="py-2 text-right">{formatRupees(month.owed)}</td>
-                <td className="py-2 text-right">{formatRupees(month.net_worth)}</td>
+                <td data-place="wide" className="py-2 max-md:font-medium">{formatDate(month.day)}</td>
+                <td data-label="You own" className="py-2 text-right">{formatRupees(month.owned)}</td>
+                <td data-label="You owe" className="py-2 text-right">{formatRupees(month.owed)}</td>
+                <td data-label="Net worth" className="py-2 text-right">{formatRupees(month.net_worth)}</td>
               </tr>
             ))}
           </tbody>

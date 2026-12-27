@@ -26,7 +26,7 @@ export function MonthsPage() {
           </p>
         )}
         {months.data && months.data.length > 0 && (
-          <table className="w-full max-w-xl text-left text-sm">
+          <table className="list-table w-full max-w-xl text-left text-sm">
             <thead className="text-muted">
               <tr className="border-b border-line">
                 <th className="py-2 pr-4 font-medium">Month</th>
@@ -42,8 +42,8 @@ export function MonthsPage() {
                       {monthName(month.month)}
                     </Link>
                   </td>
-                  <td className="py-3 pr-4">{month.has_ended ? statusNames[month.status] : 'Not over yet'}</td>
-                  <td className="py-3">{month.closed_at ? momentName(month.closed_at) : ''}</td>
+                  <td data-place="end" className="py-3 pr-4">{month.has_ended ? statusNames[month.status] : 'Not over yet'}</td>
+                  <td data-label="Closed on" className="py-3">{month.closed_at ? momentName(month.closed_at) : ''}</td>
                 </tr>
               ))}
             </tbody>

@@ -45,30 +45,30 @@ export function LedgerAccountPage() {
 
 function Entries({ data: { items, meta }, query }: { data: Page<LedgerEntry, AccountSummary>; query: string }) {
   return (
-    <table className="w-full table-fixed text-left text-sm">
+    <table className="list-table w-full table-fixed text-left text-sm">
       <thead className="text-muted">
         <tr className="border-b border-line">
           <th className="w-28 py-2 pr-4 font-medium">Date</th>
           <th className="py-2 pr-4 font-medium">Entry</th>
-          <th className="w-32 py-2 pr-4 text-right font-medium">Debit</th>
-          <th className="w-32 py-2 pr-4 text-right font-medium">Credit</th>
-          <th className="w-40 py-2 text-right font-medium">Balance</th>
+          <th className="w-28 py-2 pr-4 xl:w-32 text-right font-medium">Debit</th>
+          <th className="w-28 py-2 pr-4 xl:w-32 text-right font-medium">Credit</th>
+          <th className="w-36 py-2 text-right xl:w-40 font-medium">Balance</th>
         </tr>
       </thead>
       <tbody>
         {meta.current_page === 1 && (
           <tr className="border-b border-line font-medium">
             <td />
-            <td className="py-3 pr-4">Balance before this period</td>
+            <td data-place="wide" className="py-3 pr-4">Balance before this period</td>
             <td />
             <td />
-            <td className="py-3 text-right tabular-nums">{formatBalance(meta.opening)}</td>
+            <td data-label="Balance" className="py-3 text-right tabular-nums">{formatBalance(meta.opening)}</td>
           </tr>
         )}
         {items.map((entry) => (
           <tr key={entry.id} className="border-b border-line align-top">
-            <td className="py-3 pr-4 tabular-nums">{formatDate(entry.date)}</td>
-            <td className="py-3 pr-4 break-words">
+            <td data-place="wide" className="py-3 pr-4 tabular-nums max-md:text-muted">{formatDate(entry.date)}</td>
+            <td data-place="wide" className="py-3 pr-4 break-words">
               {entry.debit === '0.00' ? 'To ' : 'From '}
               {entry.other_accounts.map((account, index) => (
                 <span key={account.id}>
@@ -85,15 +85,15 @@ function Entries({ data: { items, meta }, query }: { data: Page<LedgerEntry, Acc
                 </Link>
               ))}
             </td>
-            <td className="py-3 pr-4 text-right tabular-nums">{amount(entry.debit)}</td>
-            <td className="py-3 pr-4 text-right tabular-nums">{amount(entry.credit)}</td>
-            <td className="py-3 text-right tabular-nums">{formatBalance(entry.balance)}</td>
+            <td data-label="Debit" className="py-3 pr-4 text-right tabular-nums">{amount(entry.debit)}</td>
+            <td data-label="Credit" className="py-3 pr-4 text-right tabular-nums">{amount(entry.credit)}</td>
+            <td data-label="Balance" className="py-3 text-right tabular-nums">{formatBalance(entry.balance)}</td>
           </tr>
         ))}
         {items.length === 0 && (
           <tr className="border-b border-line">
             <td />
-            <td colSpan={4} className="py-3 text-muted">
+            <td colSpan={4} data-place="wide" className="py-3 text-muted">
               No entries in this period.
             </td>
           </tr>
@@ -103,12 +103,12 @@ function Entries({ data: { items, meta }, query }: { data: Page<LedgerEntry, Acc
         <tfoot>
           <tr className="font-semibold">
             <td />
-            <th scope="row" className="py-3 pr-4 font-semibold">
+            <th scope="row" data-place="wide" className="py-3 pr-4 font-semibold">
               Total of this period, and balance at its end
             </th>
-            <td className="py-3 pr-4 text-right tabular-nums">{formatRupees(meta.debit)}</td>
-            <td className="py-3 pr-4 text-right tabular-nums">{formatRupees(meta.credit)}</td>
-            <td className="py-3 text-right tabular-nums">{formatBalance(meta.closing)}</td>
+            <td data-label="Debit" className="py-3 pr-4 text-right tabular-nums">{formatRupees(meta.debit)}</td>
+            <td data-label="Credit" className="py-3 pr-4 text-right tabular-nums">{formatRupees(meta.credit)}</td>
+            <td data-label="Balance" className="py-3 text-right tabular-nums">{formatBalance(meta.closing)}</td>
           </tr>
         </tfoot>
       )}
