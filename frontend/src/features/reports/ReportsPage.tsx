@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet } from 'react-router'
 import { Button } from '../../components/Button'
 import { ErrorMessage } from '../../components/Message'
 import { addressOf, useDeleteView, useSavedViews, type Screen } from './data'
+import { isMoving, movingDates } from './movingDates'
 
 const reports = [
   { to: '/reports/money-flow', label: 'Money flow' },
@@ -50,7 +51,7 @@ function Saved() {
                 <Link to={addressOf(view)} className="min-w-0 flex-1 font-medium break-words text-accent underline underline-offset-4">
                   {view.name}
                 </Link>
-                <span className="text-muted">{screenNames[view.screen]}</span>
+                <span className="text-muted">{screenNames[view.screen]}{view.screen === 'transactions' && isMoving(view.filters.range) && `, ${movingDates[view.filters.range].toLowerCase()}`}</span>
                 <Button look="quiet" aria-label={`Remove ${view.name}`} disabled={remove.isPending} onClick={() => remove.mutate(view.id)}>
                   Remove
                 </Button>

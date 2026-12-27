@@ -1,7 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Range } from '../../components/usePeriod'
 import { api } from '../../lib/api'
-import type { Period } from '../../lib/period'
+import { today, type Period } from '../../lib/period'
+import { withDates } from './movingDates'
 import type { CategoryKind } from '../settings/data'
 
 export type FlowKind = 'income' | 'refund' | 'withdrawn' | 'borrowed' | 'savings' | 'spending' | 'invested' | 'paid_back' | 'returned' | 'from_people' | 'to_people' | 'kept'
@@ -19,7 +20,9 @@ export type SavedView = { id: number; screen: Screen; name: string; filters: Rec
 
 const paths: Record<Screen, string> = { transactions: '/transactions', money_flow: '/reports/money-flow', categories: '/reports/categories' }
 
-export const addressOf = ({ screen, filters }: Pick<SavedView, 'screen' | 'filters'>) => `${paths[screen]}?${new URLSearchParams(filters)}`
+/** The reports work out their dates themselves. */
+export const addressOf = ({ screen, filters }: Pick<SavedView, 'screen' | 'filters'>, now = today()) =>
+  `${paths[screen]}?${new URLSearchParams(screen === 'transactions' ? withDates(filters, now) : filters)}`
 
 /** A month, quarter or year is saved without its dates, so that the report opens with the current one. */
 export const periodFilters = (range: Range, period: Period): Record<string, string> => (range === 'custom' ? { range, ...period } : { range })

@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
-import { TextField } from '../../components/Field'
+import { SelectField, TextField } from '../../components/Field'
 import { ErrorMessage } from '../../components/Message'
 import { fieldError } from '../../lib/api'
+import { dayName, periodName, today } from '../../lib/period'
 import { useSaveView, type Screen } from './data'
+import { datesOf, isMoving, movingDates, withoutDates, type MovingDates } from './movingDates'
 
 type Props = { screen: Screen; filters: Record<string, string>; label: string; note: string }
 
@@ -44,10 +46,24 @@ export function SaveView({ screen, filters, label, note }: Props) {
               className="space-y-5"
               onSubmit={(event) => {
                 event.preventDefault()
-                save.mutate({ screen, filters, name: String(new FormData(event.currentTarget).get('name')) })
+                const form = new FormData(event.currentTarget)
+                const dates = String(form.get('dates') ?? '')
+                save.mutate({ screen, filters: isMoving(dates) ? withoutDates(filters, dates) : filters, name: String(form.get('name')) })
               }}
             >
               <TextField label="Name" name="name" required maxLength={60} autoComplete="off" hint={note} error={nameError} />
+              {screen === 'transactions' && (
+                <SelectField label="Which dates?" name="dates" hint="Dates that move along are worked out again each time you open the list.">
+                  <option value="">{fixedDates(filters)}</option>
+                  <optgroup label="Move along">
+                    {(Object.keys(movingDates) as MovingDates[]).map((range) => (
+                      <option key={range} value={range}>
+                        {movingDates[range]} (now {periodName(datesOf(range, today()))})
+                      </option>
+                    ))}
+                  </optgroup>
+                </SelectField>
+              )}
               {!nameError && <ErrorMessage error={save.error} />}
               <div className="flex justify-end gap-2">
                 <Button look="secondary" onClick={close}>
@@ -63,4 +79,12 @@ export function SaveView({ screen, filters, label, note }: Props) {
       )}
     </>
   )
+}
+
+/** The dates in the filters, which stay as they are. */
+function fixedDates({ from, to }: Record<string, string | undefined>): string {
+  if (from && to) return `Always ${periodName({ from, to })}`
+  if (from) return `Always from ${dayName(from)}`
+  if (to) return `Always until ${dayName(to)}`
+  return 'All dates'
 }
