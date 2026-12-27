@@ -34,7 +34,7 @@ Adding a bank means one new class that extends the parent, or a saved layout whe
 
 ## Sign-in
 
-- Sanctum's cookie sign-in for the web app: an `HttpOnly` session cookie plus CSRF protection. No token is kept in browser storage.
+- Sanctum's cookie sign-in for the web app: an `HttpOnly` session cookie plus CSRF protection. No token is kept in browser storage. A password or a passkey starts the same session.
 - Anyone can register, always with the `user` role. The first admin is created by a terminal command, never through the website.
 - If a mobile app or outside client comes later, Sanctum can issue API tokens for it beside the cookie sign-in.
 

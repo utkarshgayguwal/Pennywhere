@@ -159,6 +159,7 @@ The frontend uses TanStack Query and React Router.
 
 - **Future scope:** more banks and on-screen layouts for them, live bank connections, cancelling or negotiating bills, credit scores, asking questions in plain words (with AI), more currencies, GST tagging, family sharing.
 - **On hold until Utkarsh says otherwise:** any LLM or outside AI service.
+- **Done.** Signing in with a passkey.
 - **Done.** A landing page for visitors, with motion and two parts to try.
 - **Before opening the app to the public:** price, hosting, privacy policy, terms, a contact address, password reset and account deletion. The preview picture for shared links needs the final address.
 - **Done.** A layout for phones and tablets. An app from an app store is not planned.
