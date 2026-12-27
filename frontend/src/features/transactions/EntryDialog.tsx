@@ -11,16 +11,24 @@ import type { Choice } from '../imports/choices'
 import type { BankAccount } from '../settings/data'
 import { useSaveEntry, type Entry } from './data'
 
-type Props = { entry: Entry | null; accounts: BankAccount[]; choices: Choice[]; onClose: () => void }
+type Props = { entry: Entry | null; /** The category a new entry starts with. */ categoryId?: number; accounts: BankAccount[]; choices: Choice[]; onClose: () => void }
 
-export function EntryDialog({ entry, accounts, choices, onClose }: Props) {
+export function EntryDialog({ entry, categoryId, accounts, choices, onClose }: Props) {
   const save = useSaveEntry()
   // Money can be held in these, so a payment can be made from them.
   const holders = choices.filter((choice) => choice.group === 'moved').sort((a, b) => a.name.localeCompare(b.name))
+  // Someone else can pay for the user, who then owes them.
+  const people = choices.filter((choice) => choice.group === 'person').sort((a, b) => a.name.localeCompare(b.name))
   const [direction, setDirection] = useState<'in' | 'out'>(entry?.direction ?? 'out')
   const [date, setDate] = useState(entry?.date ?? today())
   const [accountId, setAccountId] = useState(entry?.account.id)
   const isOut = direction === 'out'
+  const isPaidByPerson = people.some((person) => person.id === accountId)
+
+  function changeDirection(next: 'in' | 'out') {
+    setDirection(next)
+    if (next === 'in' && isPaidByPerson) setAccountId(undefined)
+  }
 
   return (
     <Dialog title={entry ? 'Edit entry' : 'Add entry'} onClose={onClose}>
@@ -46,7 +54,7 @@ export function EntryDialog({ entry, accounts, choices, onClose }: Props) {
         }}
       >
         <div className="grid grid-cols-2 gap-4">
-          <SelectField label="What happened?" value={direction} onChange={(event) => setDirection(event.target.value === 'in' ? 'in' : 'out')}>
+          <SelectField label="What happened?" value={direction} onChange={(event) => changeDirection(event.target.value === 'in' ? 'in' : 'out')}>
             <option value="out">I paid</option>
             <option value="in">I received</option>
           </SelectField>
@@ -70,7 +78,9 @@ export function EntryDialog({ entry, accounts, choices, onClose }: Props) {
           hint={
             accounts.some((account) => account.ledger_account_id === accountId)
               ? 'When this payment is in a statement of that bank, the app asks whether it is the same one, so that it doesn’t count twice.'
-              : undefined
+              : isPaidByPerson
+                ? 'They paid for you, so you owe them this amount.'
+                : undefined
           }
           error={fieldError(save.error, 'account_id')}
         >
@@ -89,8 +99,17 @@ export function EntryDialog({ entry, accounts, choices, onClose }: Props) {
               </option>
             ))}
           </optgroup>
+          {isOut && people.length > 0 && (
+            <optgroup label="Someone who paid for me">
+              {people.map((person) => (
+                <option key={person.id} value={person.id}>
+                  {person.name}
+                </option>
+              ))}
+            </optgroup>
+          )}
         </SelectField>
-        <SelectField label="Category" name="category_id" required defaultValue={entry?.category.id ?? ''} error={fieldError(save.error, 'category_id')}>
+        <SelectField label="Category" name="category_id" required defaultValue={entry?.category.id ?? categoryId ?? ''} error={fieldError(save.error, 'category_id')}>
           <option value="" disabled>
             Choose a category
           </option>
