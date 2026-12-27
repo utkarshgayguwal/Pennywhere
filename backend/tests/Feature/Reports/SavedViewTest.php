@@ -14,6 +14,10 @@ class SavedViewTest extends TestCase
             ->assertCreated()->assertJsonPath('data.filters.search', 'swiggy');
         $this->postJson('/api/saved-views', ['screen' => 'money_flow', 'name' => 'Each month', 'filters' => ['range' => 'month']])->assertCreated();
 
+        $this->postJson('/api/saved-views', ['screen' => 'transactions', 'name' => 'Food', 'filters' => ['search' => 'food', 'range' => 'last_month']])
+            ->assertCreated()->assertJsonPath('data.filters.range', 'last_month')->assertJsonMissingPath('data.filters.from');
+        $this->deleteJson('/api/saved-views/'.SavedView::where('name', 'Food')->sole()->id)->assertNoContent();
+
         $this->getJson('/api/saved-views')->assertJsonCount(2, 'data')->assertJsonPath('data.0.name', 'Each month')->assertJsonPath('data.1.screen', 'transactions');
         $this->deleteJson('/api/saved-views/'.SavedView::where('name', 'Swiggy')->sole()->id)->assertNoContent();
         $this->getJson('/api/saved-views')->assertJsonCount(1, 'data');

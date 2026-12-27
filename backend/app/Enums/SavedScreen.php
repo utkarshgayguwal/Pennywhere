@@ -14,6 +14,8 @@ enum SavedScreen: string
     {
         return match ($this) {
             self::Transactions => [
+                // Dates that move along, such as this month, instead of "from" and "to".
+                'range',
                 'search', 'from', 'to', 'account_id', 'category_id', 'merchant_id', 'tag_id', 'kind', 'by_hand', 'transfers', 'needs_review',
                 'direction', 'min_amount', 'max_amount', 'sort',
             ],
