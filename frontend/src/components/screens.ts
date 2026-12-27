@@ -39,6 +39,7 @@ export const screenGroups: { name: string | null; screens: Screen[] }[] = [
       { to: '/settings/categories', label: 'Categories' },
       { to: '/settings/merchants', label: 'Shops and people' },
       { to: '/settings/rules', label: 'Keyword rules' },
+      { to: '/settings/passkeys', label: 'Passkeys' },
       { to: '/settings/privacy', label: 'Privacy' },
     ],
   },

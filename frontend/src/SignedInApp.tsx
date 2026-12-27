@@ -16,6 +16,7 @@ import { AlertsPage } from './features/alerts/AlertsPage'
 import { ForecastPage } from './features/forecast/ForecastPage'
 import { GoalsPage } from './features/goals/GoalsPage'
 import { LoansPage } from './features/loans/LoansPage'
+import { PasskeysPage } from './features/passkeys/PasskeysPage'
 import { PeoplePage } from './features/people/PeoplePage'
 import { NetWorthPage } from './features/networth/NetWorthPage'
 import { CategoriesReport } from './features/reports/CategoriesReport'
@@ -61,6 +62,7 @@ export function SignedInApp({ user }: { user: User }) {
         <Route path="/settings/categories" element={<CategoriesPage />} />
         <Route path="/settings/rules" element={<RulesPage />} />
         <Route path="/settings/merchants" element={<MerchantsPage />} />
+        <Route path="/settings/passkeys" element={<PasskeysPage />} />
         <Route path="/settings/privacy" element={<PrivacyPage />} />
         {isAdmin(user) && (
           <>
