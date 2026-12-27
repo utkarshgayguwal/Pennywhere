@@ -26,13 +26,13 @@ export function EntryRow({ entry, onEdit, onTag }: { entry: Entry; onEdit: () =>
   return (
     <tr className="border-b border-line align-top">
       <td />
-      <td className="py-3 pr-4 tabular-nums">{formatDate(entry.date)}</td>
-      <td className="py-3 pr-4 break-words">
+      <td className="py-3 pr-4 tabular-nums max-md:text-muted">{formatDate(entry.date)}</td>
+      <td data-place="wide" className="py-3 pr-4 break-words">
         <span className="block font-medium">{entry.narration}</span>
         <span className="block text-muted">{entry.account.nickname}, added by hand</span>
         {entry.is_bank_payment && entry.look_alikes.length === 0 && !entry.group && <span className="block text-muted">Not in that account’s statements yet</span>}
         <TagLine item={entry} onEdit={onTag} />
-        <span className="mt-1 flex gap-4">
+        <span className="mt-1 flex flex-wrap gap-x-4">
           <button type="button" className={quiet} onClick={onEdit}>
             Edit
           </button>
@@ -99,11 +99,11 @@ export function EntryRow({ entry, onEdit, onTag }: { entry: Entry; onEdit: () =>
         {isGrouping && <GroupDialog entry={entry} onClose={() => setIsGrouping(false)} />}
         {isDeleting && <DeleteDialog entry={entry} onClose={() => setIsDeleting(false)} />}
       </td>
-      <td className="py-3 pr-4 text-right tabular-nums">
+      <td data-place="end" className="py-3 pr-4 text-right tabular-nums max-md:font-medium">
         {entry.direction === 'in' ? '+' : '−'}
         {formatRupees(entry.amount)}
       </td>
-      <td className="py-3">{entry.category.name}</td>
+      <td data-label="Category" className="py-3">{entry.category.name}</td>
     </tr>
   )
 }

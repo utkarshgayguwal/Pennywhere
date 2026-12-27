@@ -4,6 +4,7 @@ import { Button } from '../../components/Button'
 import { DownloadLink } from '../../components/DownloadLink'
 import { SelectField } from '../../components/Field'
 import { ErrorMessage } from '../../components/Message'
+import { PageHeader } from '../../components/PageHeader'
 import { Pager } from '../../components/Pager'
 import { formatDate } from '../../lib/date'
 import { formatRupees } from '../../lib/money'
@@ -75,12 +76,11 @@ export function TransactionsPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Transactions</h1>
+      <PageHeader title="Transactions">
         <Button disabled={!choices.data || !accounts.data} onClick={() => setEntering('new')}>
           Add entry
         </Button>
-      </div>
+      </PageHeader>
       <Filters
         params={params}
         onChange={filter}
@@ -114,12 +114,12 @@ export function TransactionsPage() {
         )}
         {transactions.data && choices.data && items.length > 0 && (
           <>
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
               <p className="text-sm tabular-nums" role="status">
                 {transactions.data.meta.total} {transactions.data.meta.total === 1 ? 'transaction' : 'transactions'}. In{' '}
                 {formatRupees(transactions.data.meta.money_in)}, out {formatRupees(transactions.data.meta.money_out)}.
               </p>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 {filters.size > 0 && <SaveView screen="transactions" filters={Object.fromEntries(filters)} label="Save this list" note="It keeps the filters, and shows new transactions that match them." />}
                 <DownloadLink href={`/api/transactions/export?${filters}`}>Download CSV</DownloadLink>
               </div>
@@ -127,14 +127,14 @@ export function TransactionsPage() {
 
             {selected.length > 0 && (
               <form
-                className="mt-4 flex items-end gap-3 rounded-md bg-selected p-4"
+                className="mt-4 flex flex-wrap items-end gap-3 rounded-md bg-selected p-4"
                 onSubmit={(event) => {
                   event.preventDefault()
                   const categoryId = Number(new FormData(event.currentTarget).get('category_id'))
                   change.mutate({ ids: selected, categoryId }, { onSuccess: () => setSelected([]) })
                 }}
               >
-                <div className="w-72">
+                <div className="w-full sm:w-72">
                   <SelectField label={`Category for ${selected.length} selected`} name="category_id" required defaultValue="">
                     <option value="" disabled>
                       Choose a category
@@ -154,10 +154,11 @@ export function TransactionsPage() {
               </form>
             )}
 
-            <table className="mt-4 w-full table-fixed text-left text-sm">
-              <thead className="text-muted">
-                <tr className="border-b border-line">
-                  <th className="w-9 py-2">
+            <table className="mt-4 list-table w-full table-fixed text-left text-sm">
+              {/* On a phone this stays in sight as one line, to choose all rows and to sort. */}
+              <thead data-keep className="text-muted max-md:block">
+                <tr className="border-b border-line max-md:flex max-md:items-center max-md:gap-4">
+                  <th className="w-9 py-2 max-md:w-auto">
                     <input
                       type="checkbox"
                       aria-label="Select all on this page"
@@ -166,14 +167,14 @@ export function TransactionsPage() {
                       onChange={() => setSelected(allSelected ? [] : selectable.map((item) => item.id))}
                     />
                   </th>
-                  <th className="w-28 py-2 pr-4 font-medium" aria-sort={direction('date')}>
+                  <th className="w-28 py-2 pr-4 font-medium max-md:w-auto max-md:pr-0" aria-sort={direction('date')}>
                     {sortButton('date', 'Date')}
                   </th>
-                  <th className="py-2 pr-4 font-medium">Description</th>
-                  <th className="w-36 py-2 pr-4 text-right font-medium" aria-sort={direction('amount')}>
+                  <th className="py-2 pr-4 font-medium max-md:hidden">Description</th>
+                  <th className="w-36 py-2 pr-4 text-right font-medium max-md:w-auto max-md:pr-0" aria-sort={direction('amount')}>
                     {sortButton('amount', 'Amount')}
                   </th>
-                  <th className="w-60 py-2 font-medium">Category</th>
+                  <th className="w-44 py-2 font-medium max-md:hidden xl:w-60">Category</th>
                 </tr>
               </thead>
               <tbody>
@@ -181,8 +182,8 @@ export function TransactionsPage() {
                   item.by_hand ? (
                     <EntryRow key={`entry-${item.id}`} entry={item} onEdit={() => setEntering(item)} onTag={() => setTagging(item)} />
                   ) : (
-                    <tr key={item.id} className="border-b border-line align-top">
-                      <td className="py-3">
+                    <tr key={item.id} className="border-b border-line align-top max-md:grid-cols-[auto_minmax(0,1fr)_auto]!">
+                      <td className="py-3 max-md:self-center">
                         {canSelect(item) && (
                           <input
                             type="checkbox"
@@ -193,7 +194,7 @@ export function TransactionsPage() {
                           />
                         )}
                       </td>
-                      <td className="py-3 pr-4 tabular-nums">{formatDate(item.date)}</td>
+                      <td className="py-3 pr-4 tabular-nums max-md:text-muted">{formatDate(item.date)}</td>
                       <Description
                         item={item}
                         onRepeat={() => setRepeating(item)}
@@ -201,11 +202,11 @@ export function TransactionsPage() {
                         onUnmatch={(entryId) => undoMatch.mutate({ entryId })}
                         onUngroup={() => undoGroup.mutate({ rowId: item.id })}
                       />
-                      <td className="py-3 pr-4 text-right tabular-nums">
+                      <td data-place="end" className="py-3 pr-4 text-right tabular-nums max-md:font-medium">
                         {item.direction === 'in' ? '+' : '−'}
                         {formatRupees(item.amount)}
                       </td>
-                      <td className="py-2">
+                      <td data-place="wide" className="py-2">
                         {item.is_transfer ? (
                           <div className="py-1">
                             <span className="block text-muted">Transfer: {item.category.name}</span>
@@ -287,7 +288,7 @@ type DescriptionProps = { item: Transaction; onRepeat: () => void; onTag: () => 
 
 function Description({ item, onRepeat, onTag, onUnmatch, onUngroup }: DescriptionProps) {
   return (
-    <td className="py-3 pr-4 break-words">
+    <td data-place="wide" className="py-3 pr-4 break-words">
       {item.merchant && (
         <Link to={`/transactions?merchant_id=${item.merchant.id}`} className="font-medium hover:underline" title="See all payments">
           {item.merchant.name}

@@ -18,6 +18,8 @@ type Props = {
   merchantName?: string
 }
 
+const foldedFilters: FilterName[] = ['from', 'to', 'category_id', 'transfers', 'account_id', 'direction', 'min_amount', 'max_amount', 'tag_id']
+
 const kindNames: Record<string, string> = { expense: 'Spending', income: 'Income', investment: 'Investments' }
 
 export function Filters({ params, onChange, onClear, accounts, choices, tags, merchantName }: Props) {
@@ -31,52 +33,61 @@ export function Filters({ params, onChange, onClear, accounts, choices, tags, me
   ]
   const isFiltered = [...params].some(([name, text]) => text && name !== 'page' && name !== 'sort')
 
+  // A phone shows only the search at first.
+  const [isOpen, setIsOpen] = useState(false)
+  const inUse = foldedFilters.filter((name) => value(name)).length
+
   return (
     <section aria-label="Filters" className="mt-6">
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-4 md:gap-4">
         <div className="col-span-2">
           <Typed label="Search" type="search" value={value('search')} onSettled={(search) => onChange({ search })} hint="A name, UPI ID or any text from the bank." />
         </div>
-        <DateField label="From" value={value('from')} max={value('to') || undefined} onChange={(from) => onChange({ from })} />
-        <DateField label="To" value={value('to')} min={value('from') || undefined} onChange={(to) => onChange({ to })} />
-        <SelectField
-          label="Category"
-          value={value('transfers') === '1' ? 'transfers' : value('category_id')}
-          onChange={({ target: { value: chosen } }) => onChange(chosen === 'transfers' ? { transfers: '1', category_id: '' } : { transfers: '', category_id: chosen })}
-        >
-          <option value="">All</option>
-          <CategoryOptions choices={choices} />
-          <optgroup label="Between your accounts">
-            <option value="transfers">Transfers</option>
-          </optgroup>
-        </SelectField>
-        <SelectField label="Account" value={value('account_id')} onChange={(event) => onChange({ account_id: event.target.value })}>
-          <option value="">All</option>
-          {accounts.map((account) => (
-            <option key={account.id} value={account.id}>
-              {account.nickname}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField label="Money" value={value('direction')} onChange={(event) => onChange({ direction: event.target.value })}>
-          <option value="">In and out</option>
-          <option value="out">Out</option>
-          <option value="in">In</option>
-        </SelectField>
-        <div className="grid grid-cols-2 gap-2">
-          <Typed label="Least ₹" inputMode="decimal" value={value('min_amount')} onSettled={(text) => onChange({ min_amount: amountOrNothing(text) })} />
-          <Typed label="Most ₹" inputMode="decimal" value={value('max_amount')} onSettled={(text) => onChange({ max_amount: amountOrNothing(text) })} />
-        </div>
-        {tags.length > 0 && (
-          <SelectField label="Tag" value={value('tag_id')} onChange={(event) => onChange({ tag_id: event.target.value })}>
+        <Button look="secondary" className="col-span-2 md:hidden" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
+          {isOpen ? 'Fewer filters' : `More filters${inUse > 0 ? ` (${inUse} in use)` : ''}`}
+        </Button>
+        <div className={`contents ${isOpen ? '' : 'max-md:hidden'}`}>
+          <DateField label="From" value={value('from')} max={value('to') || undefined} onChange={(from) => onChange({ from })} />
+          <DateField label="To" value={value('to')} min={value('from') || undefined} onChange={(to) => onChange({ to })} />
+          <SelectField
+            label="Category"
+            value={value('transfers') === '1' ? 'transfers' : value('category_id')}
+            onChange={({ target: { value: chosen } }) => onChange(chosen === 'transfers' ? { transfers: '1', category_id: '' } : { transfers: '', category_id: chosen })}
+          >
             <option value="">All</option>
-            {tags.map((tag) => (
-              <option key={tag.id} value={tag.id}>
-                {tag.name}
+            <CategoryOptions choices={choices} />
+            <optgroup label="Between your accounts">
+              <option value="transfers">Transfers</option>
+            </optgroup>
+          </SelectField>
+          <SelectField label="Account" value={value('account_id')} onChange={(event) => onChange({ account_id: event.target.value })}>
+            <option value="">All</option>
+            {accounts.map((account) => (
+              <option key={account.id} value={account.id}>
+                {account.nickname}
               </option>
             ))}
           </SelectField>
-        )}
+          <SelectField label="Money" value={value('direction')} onChange={(event) => onChange({ direction: event.target.value })}>
+            <option value="">In and out</option>
+            <option value="out">Out</option>
+            <option value="in">In</option>
+          </SelectField>
+          <div className="grid grid-cols-2 gap-2">
+            <Typed label="Least ₹" inputMode="decimal" value={value('min_amount')} onSettled={(text) => onChange({ min_amount: amountOrNothing(text) })} />
+            <Typed label="Most ₹" inputMode="decimal" value={value('max_amount')} onSettled={(text) => onChange({ max_amount: amountOrNothing(text) })} />
+          </div>
+          {tags.length > 0 && (
+            <SelectField label="Tag" value={value('tag_id')} onChange={(event) => onChange({ tag_id: event.target.value })}>
+              <option value="">All</option>
+              {tags.map((tag) => (
+                <option key={tag.id} value={tag.id}>
+                  {tag.name}
+                </option>
+              ))}
+            </SelectField>
+          )}
+        </div>
       </div>
       {isFiltered && (
         <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">

@@ -49,7 +49,7 @@ export function SplitDialog({ item, choices, onClose }: { item: Transaction; cho
             const isLast = index === parts.length - 1
             const used = parts.filter((other) => other !== part).map((other) => other.categoryId)
             return (
-              <li key={part.key} className="grid grid-cols-[1fr_8rem_2rem] items-start gap-3">
+              <li key={part.key} className="grid grid-cols-[minmax(0,1fr)_7rem_2.25rem] items-start gap-2 sm:gap-3">
                 <SelectField
                   label={`Category ${index + 1}`}
                   required
@@ -79,7 +79,7 @@ export function SplitDialog({ item, choices, onClose }: { item: Transaction; cho
                   />
                 )}
                 {parts.length > 1 && (
-                  <Button look="quiet" className="mt-7" aria-label={`Remove category ${index + 1}`} onClick={() => setParts((old) => old.filter((other) => other !== part))}>
+                  <Button look="quiet" className="mt-7 px-0!" aria-label={`Remove category ${index + 1}`} onClick={() => setParts((old) => old.filter((other) => other !== part))}>
                     ×
                   </Button>
                 )}
