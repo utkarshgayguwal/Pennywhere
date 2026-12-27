@@ -164,6 +164,15 @@ class AlertTest extends TestCase
         $this->assertSame([$old['key'], $new['key']], array_column($this->alerts('large_payment'), 'key'));
     }
 
+    public function test_the_dashboard_shows_five_unread_alerts(): void
+    {
+        $this->pay($this->account, 'Phones', 'Shopping', '15000.00', array_map(fn (int $day) => "2026-06-0{$day}", range(1, 7)));
+        $this->postJson('/api/alerts/read', ['keys' => [$this->alerts('large_payment')[0]['key']]])->assertOk();
+
+        $data = $this->getJson('/api/dashboard/widgets/alerts?from=2025-01-01&to=2025-01-31')->assertOk()->json('data');
+        $this->assertSame([6, 5, '2026-06-06'], [$data['count'], count($data['items']), $data['items'][0]['facts']['date']]);
+    }
+
     public function test_wrong_input_is_refused(): void
     {
         foreach ([['budget', '0'], ['budget', '101'], ['budget', null], ['payment_due', '32'], ['old_statement', '6'], ['large_payment', '0'], ['low_balance', '-1'], ['price_rise', '5']] as [$type, $limit]) {

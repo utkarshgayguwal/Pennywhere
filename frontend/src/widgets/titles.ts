@@ -10,6 +10,7 @@ export const widgetTitles: Record<WidgetType, string> = {
   goals: 'Goals',
   loans: 'Loans',
   forecast: 'Forecast',
+  alerts: 'Alerts',
   money_story: 'Money story',
   months: 'Income and spending by month',
   categories: 'Spending by category',
