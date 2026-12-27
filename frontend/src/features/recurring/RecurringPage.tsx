@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { ErrorMessage } from '../../components/Message'
+import { PageHeader } from '../../components/PageHeader'
 import { formatRupees } from '../../lib/money'
 import { dayName } from '../../lib/period'
 import { useChange } from '../settings/data'
@@ -22,15 +23,11 @@ export function RecurringPage() {
 
   return (
     <>
-      <div className="flex items-start justify-between gap-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Recurring payments</h1>
-          <p className="mt-1 max-w-prose text-muted">What leaves your accounts again and again, such as SIPs, EMIs, recharges and subscriptions.</p>
-        </div>
+      <PageHeader title="Recurring payments" note="What leaves your accounts again and again, such as SIPs, EMIs, recharges and subscriptions.">
         <Button look="secondary" disabled={change.isPending} onClick={() => change.mutate({ method: 'POST', path: '/refresh' })}>
           Look for more
         </Button>
-      </div>
+      </PageHeader>
 
       <div className="mt-6">
         <ErrorMessage error={recurring.error ?? change.error} />
@@ -48,7 +45,7 @@ export function RecurringPage() {
       </div>
 
       {suggested.length > 0 && (
-        <section className="rounded-lg bg-selected p-5">
+        <section className="rounded-lg bg-selected p-4 sm:p-5">
           <h2 className="font-semibold">Do these repeat?</h2>
           <p className="mt-1 text-sm">They count only after you say yes.</p>
           <ul className="mt-3 text-sm">
@@ -83,13 +80,13 @@ export function RecurringPage() {
           <p className="text-3xl font-semibold">{formatRupees(recurring.data?.meta.monthly_total ?? '0.00')}</p>
           <p className="mt-1 text-sm text-muted">A yearly payment counts as one twelfth. Investments are included, because that money leaves too.</p>
 
-          <table className="mt-6 w-full table-fixed text-left text-sm">
+          <table className="mt-6 list-table w-full table-fixed text-left text-sm">
             <thead className="text-muted">
               <tr className="border-b border-line">
                 <th className="py-2 pr-4 font-medium">Paid to</th>
-                <th className="w-36 py-2 pr-4 font-medium">How often</th>
-                <th className="w-48 py-2 pr-4 font-medium">Next</th>
-                <th className="w-44 py-2 pr-4 text-right font-medium">Amount</th>
+                <th className="w-28 py-2 pr-4 font-medium">How often</th>
+                <th className="w-40 py-2 pr-4 xl:w-48 font-medium">Next</th>
+                <th className="w-32 py-2 pr-4 xl:w-44 text-right font-medium">Amount</th>
                 <th className="w-36 py-2">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -110,16 +107,18 @@ export function RecurringPage() {
                         <td className="py-3 pr-4 break-words">
                           <PaymentsLink item={item} />
                         </td>
-                        <td className="py-3 pr-4">{frequencyNames[item.frequency]}</td>
-                        <td className="py-3 pr-4">
-                          {dayName(item.next_date)}
-                          {item.missed_date && <span className="block text-muted">Not seen on {dayName(item.missed_date)}. Has it stopped?</span>}
+                        <td data-label="How often" className="py-3 pr-4">{frequencyNames[item.frequency]}</td>
+                        <td data-label="Next" className="py-3 pr-4">
+                          <span>
+                            {dayName(item.next_date)}
+                            {item.missed_date && <span className="block text-muted">Not seen on {dayName(item.missed_date)}. Has it stopped?</span>}
+                          </span>
                         </td>
-                        <td className="py-3 pr-4 text-right tabular-nums">
+                        <td data-place="end" className="py-3 pr-4 text-right tabular-nums">
                           {formatRupees(item.amount)}
                           {item.price_rise && <span className="block text-danger">Up {formatRupees(item.price_rise)}</span>}
                         </td>
-                        <td className="py-2 text-right">
+                        <td data-place="wide" className="py-2 text-right max-md:-ml-2">
                           <Button look="quiet" aria-label={`Change ${item.merchant.name}`} onClick={() => setEditing(item)}>
                             Change
                           </Button>
@@ -143,7 +142,7 @@ export function RecurringPage() {
           <summary className="cursor-pointer text-muted">Stopped or not repeating ({past.length})</summary>
           <ul className="mt-2">
             {past.map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-4 border-b border-line py-2">
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-x-4 border-b border-line py-2">
                 <span className="min-w-0 break-words">
                   <PaymentsLink item={item} /> {formatRupees(item.amount)}, last on {dayName(item.last_date)}
                 </span>

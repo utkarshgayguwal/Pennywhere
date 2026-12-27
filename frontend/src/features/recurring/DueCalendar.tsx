@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Button } from '../../components/Button'
 import { ErrorMessage } from '../../components/Message'
 import { formatRupees } from '../../lib/money'
-import { periodAround, periodName, shiftPeriod, today, weeksOf } from '../../lib/period'
-import { useCalendar } from './data'
+import { dayName, periodAround, periodName, shiftPeriod, today, weeksOf } from '../../lib/period'
+import { useCalendar, type CalendarEntry } from './data'
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
@@ -13,7 +13,7 @@ export function DueCalendar() {
 
   return (
     <section className="mt-10">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 className="text-lg font-semibold">Calendar</h2>
         <div className="flex items-center gap-2">
           <Button look="secondary" aria-label="Month before" onClick={() => setMonth((shown) => shiftPeriod('month', shown, -1))}>
@@ -28,7 +28,8 @@ export function DueCalendar() {
         </div>
       </div>
       <ErrorMessage error={calendar.error} />
-      <table className="mt-4 w-full table-fixed border-collapse text-left text-sm" aria-busy={calendar.isPending}>
+      <DueList entries={calendar.data ?? []} />
+      <table className="mt-4 hidden w-full table-fixed border-collapse text-left text-sm md:table" aria-busy={calendar.isPending}>
         <thead className="text-muted">
           <tr>
             {weekdays.map((day) => (
@@ -62,5 +63,29 @@ export function DueCalendar() {
         </tbody>
       </table>
     </section>
+  )
+}
+
+/** The days of a phone's calendar would be too small for a name and an amount, so there it is a list of the days with a payment. */
+function DueList({ entries }: { entries: CalendarEntry[] }) {
+  if (entries.length === 0) return <p className="mt-3 text-sm text-muted md:hidden">Nothing is due in this month.</p>
+
+  return (
+    <ul className="mt-2 text-sm md:hidden">
+      {entries
+        .toSorted((a, b) => a.date.localeCompare(b.date))
+        .map((entry, index) => (
+          <li key={index} className={`flex justify-between gap-4 border-b border-line py-3 ${entry.date === today() ? 'bg-selected' : ''}`}>
+            <span className="min-w-0 break-words">
+              <span className="font-medium">{entry.name}</span>
+              <span className="block text-muted">{dayName(entry.date)}</span>
+            </span>
+            <span className="shrink-0 text-right tabular-nums">
+              {formatRupees(entry.amount)}
+              <span className="block text-muted">{entry.is_paid ? 'Paid' : 'Due'}</span>
+            </span>
+          </li>
+        ))}
+    </ul>
   )
 }
