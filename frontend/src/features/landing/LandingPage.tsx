@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { page } from './content'
 import './landing.css'
 import { Faq } from './sections/Faq'
@@ -8,6 +8,8 @@ import { TopBar } from './sections/TopBar'
 
 /** The scenes and their order are in content.ts. The shapes they show are in stage/shapes.ts. */
 export function LandingPage() {
+  const [isPaused, setPaused] = useState(false)
+
   useEffect(() => {
     const before = document.title
     document.title = page.title
@@ -18,9 +20,9 @@ export function LandingPage() {
 
   return (
     <div className="landing">
-      <TopBar />
+      <TopBar isPaused={isPaused} onPause={setPaused} />
       <main>
-        <Scenes />
+        <Scenes isPaused={isPaused} />
         <Faq />
       </main>
       <Footer />

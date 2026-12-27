@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import { parts } from '../sample'
-import { count, shapes, type Colour, type Label, type Piece, type Shape, type ShapeName } from './shapes'
+import { atFirst, count, shapes, type Colour, type Label, type Piece, type Shape, type ShapeName, type Touch } from './shapes'
 
 export type Stop = { id: string; shape: ShapeName; side: 'left' | 'right' }
 
@@ -11,7 +11,7 @@ type Rgb = [number, number, number]
 /** Where a shape stands on the stage, in pixels. `half` is half the width of its square. */
 type Place = { x: number; y: number; half: number }
 
-const names: Colour[] = ['ink', 'muted', 'line', 'control', 'surface', 'selected', 'accent', 'penny', ...Object.keys(parts)]
+const names: Colour[] = ['page', 'ink', 'muted', 'line', 'control', 'surface', 'rest', 'accent', 'penny', ...Object.keys(parts)]
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value))
 const mix = (from: number, to: number, part: number) => from + (to - from) * part
@@ -52,15 +52,17 @@ function paintShine(): HTMLCanvasElement {
  * The picture behind the words. The same pieces stay on it all the way down the page, and scrolling moves them from one
  * shape to the next. It is only a picture: everything it shows is also said in the words of the scenes.
  */
-export function Stage({ stops, scenes, isPaused }: { stops: Stop[]; scenes: RefObject<HTMLElement | null>; isPaused: boolean }) {
+export function Stage({ stops, scenes, choice, isPaused }: { stops: Stop[]; scenes: RefObject<HTMLElement | null>; choice: Omit<Touch, 'point'>; isPaused: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const paused = useRef(isPaused)
+  const chosen = useRef(choice)
   const wake = useRef(() => {})
 
   useEffect(() => {
     paused.current = isPaused
+    chosen.current = choice
     wake.current()
-  }, [isPaused])
+  }, [isPaused, choice])
 
   useEffect(() => {
     const element = canvas.current
@@ -70,7 +72,7 @@ export function Stage({ stops, scenes, isPaused }: { stops: Stop[]; scenes: RefO
 
     const less = window.matchMedia('(prefers-reduced-motion: reduce)')
     const shine = paintShine()
-    const pointer = { x: -999, y: -999 }
+    const pointer = { x: -9999, y: -9999 }
     let colours = readColours(element.parentElement!)
     let [width, height, scale] = [0, 0, 1]
     let middles: number[] = []
@@ -80,6 +82,10 @@ export function Stage({ stops, scenes, isPaused }: { stops: Stop[]; scenes: RefO
     let before = 0
     let time = 0
     let at = -1
+    // The balls come out of the penny when the page opens.
+    let opened = less.matches ? 1 : 0
+    const shown = { gap: atFirst.gap, extra: atFirst.extra }
+    const faded: string[] = []
 
     const measure = () => {
       ;[width, height] = [element.clientWidth, element.clientHeight]
@@ -94,7 +100,7 @@ export function Stage({ stops, scenes, isPaused }: { stops: Stop[]; scenes: RefO
       places = stops.map(({ side }) => {
         if (!isBeside) return { x: width / 2, y: 64 + height * 0.25, half: Math.min(width / 2 - 22, height * 0.215) }
         const away = Math.min(width, 1760) * 0.235
-        return { x: width / 2 + (side === 'left' ? away : -away), y: 32 + height / 2, half: Math.min(width * 0.215, height / 2 - 72, 430) }
+        return { x: width / 2 + (side === 'left' ? away : -away), y: 32 + height / 2, half: Math.min(width * 0.215, height / 2 - 72, 460) }
       })
       start()
     }
@@ -117,7 +123,16 @@ export function Stage({ stops, scenes, isPaused }: { stops: Stop[]; scenes: RefO
       paint.setTransform(scale, 0, 0, scale, x * scale, y * scale)
       if (one.turn) paint.rotate(one.turn)
       paint.beginPath()
-      paint.roundRect(-wide / 2, -high / 2, wide, high, (one.round * Math.min(wide, high)) / 2)
+      const corner = (one.round * Math.min(wide, high)) / 2
+      if (one.taper > 0.01) {
+        const [left, right] = [(high * (1 - one.taper)) / 2, high / 2]
+        paint.moveTo(0, -(left + right) / 2)
+        paint.arcTo(wide / 2, -right, wide / 2, right, corner)
+        paint.arcTo(wide / 2, right, -wide / 2, left, corner)
+        paint.arcTo(-wide / 2, left, -wide / 2, -left, corner)
+        paint.arcTo(-wide / 2, -left, wide / 2, -right, corner)
+        paint.closePath()
+      } else paint.roundRect(-wide / 2, -high / 2, wide, high, corner)
       if (isOutline) {
         paint.strokeStyle = colour
         paint.lineWidth = 1.5
@@ -127,15 +142,15 @@ export function Stage({ stops, scenes, isPaused }: { stops: Stop[]; scenes: RefO
       paint.fillStyle = colour
       paint.fill()
       if (one.ball > 0.05) {
-        paint.globalAlpha = solid * one.ball
+        paint.globalAlpha = solid * one.ball * (1 - one.haze * 0.8)
         paint.drawImage(shine, -wide / 2, -high / 2, wide, high)
       }
     }
 
     const drawLabel = (label: Label, place: Place, shown: number) => {
-      const size = Math.min(21, Math.max(Math.min(13, place.half * 0.09), place.half * 0.085)) * (label.isBig ? 2.2 : 1)
+      const size = Math.min(25, Math.max(Math.min(13, place.half * 0.09), place.half * 0.06)) * (label.isBig ? 2.4 : 1)
       paint.setTransform(scale, 0, 0, scale, 0, 0)
-      paint.globalAlpha = shown
+      paint.globalAlpha = shown * (label.solid ?? 1)
       paint.font = `${label.isBig ? 600 : 500} ${size}px 'Anek Latin Variable', system-ui, sans-serif`
       paint.textAlign = label.align ?? 'left'
       paint.textBaseline = 'middle'
@@ -157,8 +172,9 @@ export function Stage({ stops, scenes, isPaused }: { stops: Stop[]; scenes: RefO
       const from = Math.min(stops.length - 1, Math.floor(at))
       const to = Math.min(stops.length - 1, from + 1)
       const way = from === to ? 0 : onTheWay(at - from)
-      const [first, second] = [shapes[stops[from].shape](time), shapes[stops[to].shape](time)]
       const [here, there] = [places[from], places[to]]
+      const see = (index: number, { x, y, half }: Place) => shapes[stops[index].shape](time, { ...shown, point: { x: (pointer.x - x) / half, y: (pointer.y - y) / half } })
+      const [first, second] = [see(from, here), see(to, there)]
       const [firstShown, secondShown] = [clamp(1 - way * 5), clamp(way * 5 - 4)]
 
       drawRest(first, here, firstShown, true)
@@ -179,24 +195,35 @@ export function Stage({ stops, scenes, isPaused }: { stops: Stop[]; scenes: RefO
         // Pieces step aside for the pointer.
         const [awayX, awayY] = [x - pointer.x, y - pointer.y]
         const distance = Math.hypot(awayX, awayY)
-        if (!less.matches && !paused.current && distance < 110 && distance > 0 && one.width < 0.4 && next.width < 0.4) {
+        if (!less.matches && !paused.current && distance < 110 && distance > 0 && one.taper + next.taper === 0 && one.width < 0.4 && next.width < 0.4) {
           const push = ((1 - distance / 110) ** 2 * 26) / distance
           x += awayX * push
           y += awayY * push
         }
+        // The penny is there first, and the others come out of it one by one.
+        const out = opened >= 1 ? 1 : index === count - 1 ? 1 : 1 - (1 - clamp(opened * 1.8 - late * 0.8)) ** 4
+        if (out < 1) {
+          const source = first.pieces[count - 1]
+          x = mix(here.x + source.x * here.half, x, out)
+          y = mix(here.y + source.y * here.half, y, out)
+        }
+        const haze = mix(one.haze, next.haze, part)
         const [colour, other] = [colours[one.colour], colours[next.colour]]
+        const tone = (channel: 0 | 1 | 2) => mix(mix(colour[channel], other[channel], part), colours.page[channel], haze)
         return {
           x,
           y,
           half,
-          colour: fill([mix(colour[0], other[0], part), mix(colour[1], other[1], part), mix(colour[2], other[2], part)]),
+          colour: fill([tone(0), tone(1), tone(2)]),
           piece: {
             ...one,
-            width: mix(mix(one.width, next.width, part), 0.075, flight),
-            height: mix(mix(one.height, next.height, part), 0.075, flight),
+            width: mix(mix(one.width, next.width, part), 0.075, flight) * out,
+            height: mix(mix(one.height, next.height, part), 0.075, flight) * out,
             round: mix(one.round, next.round, part),
             turn: mix(one.turn, next.turn, part),
             ball: mix(one.ball, next.ball, part),
+            haze,
+            taper: mix(one.taper, next.taper, part),
             depth: mix(one.depth, next.depth, part),
           },
           solid: mix(one.solid, next.solid, part) * (less.matches ? Math.abs(way * 2 - 1) : 1),
@@ -211,10 +238,15 @@ export function Stage({ stops, scenes, isPaused }: { stops: Stop[]; scenes: RefO
     }
 
     /** The words fade while the pieces cross behind them. */
-    const fadeWords = () => {
+    const fadeWords = (goal: number) => {
       ;[...words.children].forEach((scene, index) => {
         const text = scene.firstElementChild as HTMLElement
-        text.style.opacity = String(clamp(1 - (Math.abs(target() - index) - 0.22) / 0.2))
+        const opacity = clamp(1 - (Math.abs(goal - index) - 0.22) / 0.2).toFixed(2)
+        if (faded[index] === opacity) return
+        faded[index] = opacity
+        text.style.opacity = opacity
+        // Words that can't be seen can't be pressed by accident. Keys still reach them, and that scrolls them into view.
+        text.style.pointerEvents = opacity === '0.00' ? 'none' : ''
       })
     }
 
@@ -227,9 +259,17 @@ export function Stage({ stops, scenes, isPaused }: { stops: Stop[]; scenes: RefO
       const goal = target()
       // The picture follows the scrolling softly.
       at = at < 0 || less.matches || Math.abs(goal - at) < 0.0005 ? goal : at + (goal - at) * (1 - Math.exp(-passed * 9))
-      fadeWords()
+      opened = isStill ? 1 : Math.min(1, opened + passed / 1.5)
+      let isGliding = false
+      for (const name of ['gap', 'extra'] as const) {
+        const rest = chosen.current[name] - shown[name]
+        const isThere = isStill || Math.abs(rest) < (name === 'gap' ? 0.004 : 10)
+        shown[name] = isThere ? chosen.current[name] : shown[name] + rest * (1 - Math.exp(-passed * 10))
+        isGliding ||= !isThere
+      }
+      fadeWords(goal)
       draw()
-      if (isSeen && (!isStill || at !== goal)) frame = requestAnimationFrame(tick)
+      if (isSeen && (!isStill || at !== goal || isGliding)) frame = requestAnimationFrame(tick)
     }
 
     const start = () => {
@@ -244,7 +284,13 @@ export function Stage({ stops, scenes, isPaused }: { stops: Stop[]; scenes: RefO
       start()
     }
     const follow = (event: PointerEvent) => {
-      if (event.pointerType === 'mouse') [pointer.x, pointer.y] = [event.clientX, event.clientY - element.getBoundingClientRect().top]
+      ;[pointer.x, pointer.y] = [event.clientX, event.clientY - element.getBoundingClientRect().top]
+      if (paused.current || less.matches) start()
+    }
+    // A finger points where it taps, until the page is scrolled.
+    const scrolled = () => {
+      if (!window.matchMedia('(hover: hover)').matches) [pointer.x, pointer.y] = [-9999, -9999]
+      start()
     }
 
     const size = new ResizeObserver(measure)
@@ -258,7 +304,8 @@ export function Stage({ stops, scenes, isPaused }: { stops: Stop[]; scenes: RefO
     const theme = new MutationObserver(recolour)
     theme.observe(document.documentElement, { attributeFilter: ['data-theme'] })
     less.addEventListener('change', start)
-    window.addEventListener('scroll', start, { passive: true })
+    window.addEventListener('scroll', scrolled, { passive: true })
+    window.addEventListener('pointerdown', follow, { passive: true })
     window.addEventListener('pointermove', follow, { passive: true })
     void document.fonts?.ready.then(start)
 
@@ -269,7 +316,8 @@ export function Stage({ stops, scenes, isPaused }: { stops: Stop[]; scenes: RefO
       sight.disconnect()
       theme.disconnect()
       less.removeEventListener('change', start)
-      window.removeEventListener('scroll', start)
+      window.removeEventListener('scroll', scrolled)
+      window.removeEventListener('pointerdown', follow)
       window.removeEventListener('pointermove', follow)
     }
   }, [stops, scenes])

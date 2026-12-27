@@ -55,19 +55,24 @@ export const forecast = { known: 2, balances: [10000, 24000, 37000, 49000, 62000
 /** What both the records and the bank say at the end of the month. */
 export const atBank = forecast.balances[0] + left
 
-/** The example of docs/modules/loans.md: ₹20,00,000 at 8.5%, then with a part paid now and more each month. */
 const owed = 20_00_000_00n
-export const loan = {
-  now: payBack({ owed, rate: 850n, monthly: 25_000_00n })!,
-  extra: payBack({ owed: owed - 1_00_000_00n, rate: 850n, monthly: 30_000_00n })!,
-}
+const usual = 25_000_00n
 
-/** Five rows of a statement. The recharge is the one that goes missing. */
-const payments: Payment[] = [
+/** The loan of the page: ₹20,00,000 at 8.5% with ₹25,000 a month, and what `extra` whole rupees more each month change. */
+export const loanWith = (extra: number) => payBack({ owed, rate: 850n, monthly: usual + BigInt(Math.round(extra)) * 100n })!
+export const loan = loanWith(0)
+export const mostExtra = 25000
+
+/** Five rows of a statement. The first and the last can't be proven by the balances around them, so only the others go missing. */
+const start = 10000n
+export const payments: Payment[] = [
   { id: 'cafe', name: 'Café', amount: -250n },
   { id: 'recharge', name: 'Recharge', amount: -100n },
   { id: 'fuel', name: 'Fuel', amount: -500n },
   { id: 'groceries', name: 'Groceries', amount: -1240n },
   { id: 'refund', name: 'Refund', amount: 300n },
 ]
-export const checked = checkRows(10000n, payments, 'recharge')
+export const printed = checkRows(start, payments, null).map((row) => row.printed)
+
+/** What the check finds when the payment in this place is taken out: the row after the gap, and how much is missing. */
+export const gapAt = (place: number) => checkRows(start, payments, payments[place].id).find((row) => row.missing !== 0n)!

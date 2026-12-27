@@ -1,5 +1,4 @@
-import { durationText } from './loan'
-import { everyMonth, loan, rupees } from './sample'
+import { everyMonth, rupees } from './sample'
 import type { ShapeName } from './stage/shapes'
 
 /** The words of the landing page. Promise only what is built: docs/landing-page/landing-page-plan.md lists what not to claim. */
@@ -16,10 +15,8 @@ export const page = {
 }
 
 /** One scene for each shape on the stage, in the order of the page. `side` is where the words stand on a wide screen. */
-export type Scene = { id: string; shape: ShapeName; side: 'left' | 'right'; title: string; text: string; points?: string[]; hasAction?: boolean }
+export type Scene = { id: string; shape: ShapeName; side: 'left' | 'right'; title: string; text: string; tryIt?: 'gap' | 'loan'; points?: string[]; hasAction?: boolean }
 
-const saved = rupees((loan.now.interest - loan.extra.interest + 50n) / 100n)
-const sooner = durationText(loan.now.months - loan.extra.months)
 const fixed = rupees(everyMonth.reduce((sum, { amount }) => sum + amount, 0))
 
 export const scenes: Scene[] = [
@@ -28,7 +25,7 @@ export const scenes: Scene[] = [
     shape: 'sphere',
     side: 'left',
     title: 'Know where every penny went.',
-    text: 'This is one month of money. Each ball is ₹1,000. Scroll to see where it goes.',
+    text: 'Pennywhere turns your bank statement into a clear month. Here, each ball is ₹1,000. Scroll to follow them.',
     hasAction: true,
   },
   {
@@ -50,14 +47,15 @@ export const scenes: Scene[] = [
     shape: 'pie',
     side: 'right',
     title: 'See where it went.',
-    text: 'Your spending by category, down to each payment.',
+    text: 'Your spending by category, down to each payment. Point at a slice, or tap it, to see its share.',
   },
   {
     id: 'proof',
     shape: 'cards',
     side: 'left',
     title: 'Notice what is missing.',
-    text: 'Your bank prints a balance beside each payment. If one doesn’t follow from the last, the app shows you where.',
+    text: 'Your bank prints a balance beside each payment. If one doesn’t follow from the last, the app shows you where. Take one out:',
+    tryIt: 'gap',
   },
   {
     id: 'every-month',
@@ -85,7 +83,8 @@ export const scenes: Scene[] = [
     shape: 'steps',
     side: 'left',
     title: 'Finish a loan sooner.',
-    text: `On ₹20,00,000 at 8.5%, pay ₹1,00,000 now and ₹30,000 a month instead of ₹25,000. You finish ${sooner} sooner and pay ${saved} less interest. An estimate, not advice.`,
+    text: 'Take ₹20,00,000 at 8.5%, with ₹25,000 paid each month. Now pay a little more.',
+    tryIt: 'loan',
   },
   {
     id: 'agree',

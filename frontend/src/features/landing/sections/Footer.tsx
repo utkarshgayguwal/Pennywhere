@@ -6,8 +6,8 @@ import { wrap } from '../parts'
 
 export function Footer() {
   return (
-    <footer className={`${wrap} border-t border-line pt-12 pb-[max(3rem,env(safe-area-inset-bottom))] text-base`}>
-      <div className="flex flex-wrap items-center justify-between gap-6">
+    <footer className={`${wrap} pb-[max(3rem,env(safe-area-inset-bottom))] text-base`}>
+      <div className="flex border-t border-line pt-12 flex-wrap items-center justify-between gap-6">
         <Logo />
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
           {links.map((link) => (
