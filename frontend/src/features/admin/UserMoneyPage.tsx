@@ -87,7 +87,7 @@ function Transactions({ userId, period }: { userId: number; period: Period }) {
       {items.length === 0 ? (
         <p className="mt-6">There are no transactions in this period.</p>
       ) : (
-        <table className="mt-6 w-full table-fixed text-left text-sm">
+        <table className="mt-6 list-table w-full table-fixed text-left text-sm">
           <thead className="text-muted">
             <tr className="border-b border-line">
               <th className="w-28 py-2 pr-4 font-medium">Date</th>
@@ -111,18 +111,22 @@ function Transactions({ userId, period }: { userId: number; period: Period }) {
 function Payment({ item }: { item: SharedTransaction }) {
   return (
     <tr className="border-b border-line align-top">
-      <td className="py-2 pr-4 tabular-nums">{formatDate(item.date)}</td>
-      <td className="py-2 pr-4 break-words">{item.payee ?? <span className="text-muted">{item.by_hand ? 'Added by hand' : 'Not known'}</span>}</td>
-      <td className="py-2 pr-4 break-words">
-        {item.parts.length === 1
-          ? item.parts[0].category
-          : item.parts.map((part, index) => (
+      <td className="py-2 pr-4 tabular-nums max-md:text-muted">{formatDate(item.date)}</td>
+      <td data-place="wide" className="py-2 pr-4 break-words">{item.payee ?? <span className="text-muted">{item.by_hand ? 'Added by hand' : 'Not known'}</span>}</td>
+      <td data-label="Category" className="py-2 pr-4 break-words">
+        {item.parts.length === 1 ? (
+          item.parts[0].category
+        ) : (
+          <span>
+            {item.parts.map((part, index) => (
               <span key={index} className="block">
                 {part.category} {formatRupees(part.amount)}
               </span>
             ))}
+          </span>
+        )}
       </td>
-      <td className="py-2 text-right tabular-nums">
+      <td data-place="end" className="py-2 text-right tabular-nums max-md:font-medium">
         {item.direction === 'in' ? '+' : '−'}
         {formatRupees(item.amount)}
       </td>

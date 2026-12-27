@@ -42,9 +42,9 @@ function Overview({ health: { recent_days, users, imports, banks, failures } }: 
           {imports.stuck} {imports.stuck === 1 ? 'statement has' : 'statements have'} been waiting to be read for over 5 minutes. Check that the queue worker is running.
         </p>
       )}
-      <dl className="grid grid-cols-4 gap-4">
+      <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {figures.map((figure) => (
-          <div key={figure.label} className="rounded-lg border border-line bg-surface p-5">
+          <div key={figure.label} className="rounded-lg border border-line bg-surface p-4 sm:p-5">
             <dt className="text-sm font-medium text-muted">{figure.label}</dt>
             <dd>
               <span className="mt-2 block text-2xl font-semibold tabular-nums">{figure.value}</span>
@@ -124,7 +124,7 @@ function Users({ me }: { me: number }) {
         {users.data?.items.length === 0 && <p>Nobody matches your search.</p>}
         {users.data && users.data.items.length > 0 && (
           <>
-            <table className="w-full table-fixed text-left text-sm">
+            <table className="list-table-wide w-full table-fixed text-left text-sm">
               <thead className="text-muted">
                 <tr className="border-b border-line">
                   <th className="py-2 pr-4 font-medium">Name</th>
@@ -140,7 +140,7 @@ function Users({ me }: { me: number }) {
               <tbody>
                 {users.data.items.map((user) => (
                   <tr key={user.id} className="border-b border-line align-top">
-                    <td className="py-3 pr-4 break-words">
+                    <td data-place="wide" className="py-3 pr-4 break-words">
                       {user.name}
                       {user.is_admin && <span className="text-muted"> (admin)</span>}
                       {user.status === 'suspended' && <span className="text-danger"> (suspended)</span>}
@@ -156,13 +156,13 @@ function Users({ me }: { me: number }) {
                         </button>
                       )}
                     </td>
-                    <td className="py-3 pr-4">{momentName(user.joined_at)}</td>
-                    <td className="py-3 pr-4">{user.last_login_at ? momentName(user.last_login_at) : 'Never'}</td>
-                    <td className="py-3 pr-4 text-right tabular-nums">{user.accounts_count}</td>
-                    <td className="py-3 pr-4 text-right tabular-nums">{user.imports_count}</td>
-                    <td className="py-3 pr-4">{user.last_import_at ? momentName(user.last_import_at) : 'None'}</td>
-                    <td className="py-3 pr-4 text-right tabular-nums">{user.failures_count}</td>
-                    <td className="py-3">{user.id === me ? <span className="text-muted">You</span> : <Access user={user} onAsk={() => setAsking(user)} />}</td>
+                    <td data-label="Joined" className="py-3 pr-4">{momentName(user.joined_at)}</td>
+                    <td data-label="Last sign-in" className="py-3 pr-4">{user.last_login_at ? momentName(user.last_login_at) : 'Never'}</td>
+                    <td data-label="Accounts" className="py-3 pr-4 text-right tabular-nums">{user.accounts_count}</td>
+                    <td data-label="Statements" className="py-3 pr-4 text-right tabular-nums">{user.imports_count}</td>
+                    <td data-label="Last one" className="py-3 pr-4">{user.last_import_at ? momentName(user.last_import_at) : 'None'}</td>
+                    <td data-label="Problems" className="py-3 pr-4 text-right tabular-nums">{user.failures_count}</td>
+                    <td data-label="Money" className="py-3">{user.id === me ? <span className="text-muted">You</span> : <Access user={user} onAsk={() => setAsking(user)} />}</td>
                   </tr>
                 ))}
               </tbody>
