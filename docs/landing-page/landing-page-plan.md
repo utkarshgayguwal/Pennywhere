@@ -1,6 +1,6 @@
 # Landing page plan for Pennywhere
 
-Written 27 December 2026, before any page was built. The evidence is in `landing-page-research.md`.
+Written 27 December 2026, before any page was built. The page now exists: see `docs/modules/landing-page.md`. The evidence is in `landing-page-research.md`.
 **Rule for this file:** only promise what is built. The list at the end says what not to claim.
 
 ## The idea in one line

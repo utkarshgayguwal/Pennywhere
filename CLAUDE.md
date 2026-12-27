@@ -2,7 +2,7 @@
 
 Pennywhere is a web app for laptops, tablets and phones that turns bank statement PDFs into a real ledger. It answers: where did my money go, what leaves every month regardless, and do my books agree with the bank.
 
-**Status (27 December 2026):** stage 1, step 1, SBI, Airtel and IndusInd statement import, automatic categories, the screens for rules, shops and people, transaction search, the dashboard, recurring payments, the admin screen, month close, the ledger screen, transfers between own accounts, entries added by hand, budgets, split payments, tags, net worth, reports, CSV files, several entries matched with one bank row, and admin access with the user's permission are built, so stage 2 is complete. From stage 3, savings goals, the loan planner, the forecast, alerts and who owes what are built. Every screen fits phones, tablets and laptops. See `docs/build-plan.md` for what comes next and `README.md` to run it.
+**Status (27 December 2026):** stage 1, step 1, SBI, Airtel and IndusInd statement import, automatic categories, the screens for rules, shops and people, transaction search, the dashboard, recurring payments, the admin screen, month close, the ledger screen, transfers between own accounts, entries added by hand, budgets, split payments, tags, net worth, reports, CSV files, several entries matched with one bank row, and admin access with the user's permission are built, so stage 2 is complete. From stage 3, savings goals, the loan planner, the forecast, alerts and who owes what are built. Every screen fits phones, tablets and laptops. Visitors see a landing page. See `docs/build-plan.md` for what comes next and `README.md` to run it.
 
 ## Read before working on
 
@@ -17,6 +17,7 @@ Pennywhere is a web app for laptops, tablets and phones that turns bank statemen
 | Ledger entries, matching, closing a month | `docs/ledger-and-reconciliation.md` |
 | Admin access, encryption, privacy | `docs/access-and-privacy.md` |
 | What was decided, why, and what was dropped | `docs/decisions.md` |
+| Landing page: research, plan, and what not to claim | `docs/landing-page/` |
 | Similar apps (background only) | `docs/market-research.md` |
 
 If a request conflicts with these files, say so and ask. When a decision changes, update the file in the same piece of work.

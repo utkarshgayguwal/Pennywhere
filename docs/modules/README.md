@@ -33,6 +33,7 @@ One example, all the way through: you pay ₹250 at a café from your SBI accoun
 
 | Module | Question it answers |
 | --- | --- |
+| [Landing page](landing-page.md) | What does a visitor see before signing in? |
 | [Sign-in](sign-in.md) | Who are you, and who may see what? |
 | [Bank accounts](bank-accounts.md) | Which accounts do I have, and what did they start with? |
 | [Import](import.md) | How does a PDF become rows I can trust? |
