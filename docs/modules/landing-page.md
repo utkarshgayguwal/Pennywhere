@@ -18,6 +18,8 @@ Someone opens the main address without an account. A sample month falls into pla
 
 - The coins are the real figures of the sample month. A test checks that they add up to everything earned.
 - Green, copper, mint and paper sections look the same in light and dark mode. The sections between them follow the mode.
+- On a laptop, How it works, Privacy and Questions fill the window below the top bar, with the content in the middle. On a short window the spacing and large figures shrink first; what still doesn't fit is scrolled.
+- The first question is open from the start. Opening another one closes it.
 - **Only promise what is built.** The [plan](../landing-page/landing-page-plan.md) ends with a list of what not to claim, such as live bank connections, alerts by email, or made-up reviews.
 - When a feature is added or changes, check the words on this page too. When a bank is added, change the opening line and the first answer.
 - Every figure on the page is made up, and the footer says so. Nothing a visitor does there is sent to the server or saved, except the light or dark choice, which stays in their browser.
@@ -35,6 +37,7 @@ Someone opens the main address without an account. A sample month falls into pla
 | Balance check and loan sums | `statement.ts` and `loan.ts` in the same folder, tested in `landing.test.ts` |
 | The coins | `coins.tsx` in the same folder |
 | Colours of the sections | `landing.css` in the same folder (`on-green`, `on-copper`, `on-mint`, `on-paper`) |
+| Sections that fill the window, and the space around them | `landing.css` in the same folder (`landing-screen`, `landing-room`) |
 | Movement | `motion.ts` in the same folder |
 | Each section | `sections/` in the same folder |
 | Who sees which page | `frontend/src/App.tsx` |
