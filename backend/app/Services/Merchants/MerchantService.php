@@ -5,6 +5,7 @@ namespace App\Services\Merchants;
 use App\Enums\Direction;
 use App\Enums\MerchantKind;
 use App\Models\BankTransaction;
+use App\Models\LedgerAccount;
 use App\Models\Merchant;
 use App\Models\RecurringItem;
 use App\Models\User;
@@ -52,14 +53,17 @@ class MerchantService
 
     /**
      * Remembers the category the user chose for a payment. A payment to a shop is enough. For anyone else
-     * the user has to ask for it, because one friend can receive rent and a dinner share.
+     * the user has to ask for it, because one friend can receive rent and a dinner share. So too when the shop was paid
+     * for a friend, because the next bill there is the user's own.
      */
     public function learn(BankTransaction $transaction, int $categoryId, bool $remember): void
     {
         $merchant = $transaction->merchant;
         $isShopPayment = $merchant?->kind === MerchantKind::Shop && $transaction->direction === Direction::Out;
 
-        if ($merchant !== null && ($remember || $isShopPayment)) {
+        $isForPerson = LedgerAccount::whereKey($categoryId)->people()->exists();
+
+        if ($merchant !== null && ($remember || ($isShopPayment && ! $isForPerson))) {
             $merchant->update(['default_ledger_account_id' => $categoryId]);
             $this->previews->refresh($merchant->user_id);
         }

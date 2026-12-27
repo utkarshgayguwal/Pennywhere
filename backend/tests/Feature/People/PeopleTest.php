@@ -111,6 +111,19 @@ class PeopleTest extends TestCase
         $this->assertSame('350.00', $this->balances()['Ravi Sample']);
     }
 
+    public function test_a_shop_paid_for_someone_is_only_remembered_when_asked(): void
+    {
+        $asha = $this->person();
+        $shop = $this->pay($this->account, 'Sample Cafe', 'Eating out', '900.00', ['2026-06-05']);
+        $url = '/api/transactions/'.BankTransaction::sole()->id;
+
+        $this->patchJson($url, ['category_id' => $asha])->assertOk();
+        $this->assertNull($shop->fresh()->default_ledger_account_id);
+
+        $this->patchJson($url, ['category_id' => $asha, 'remember' => true])->assertOk();
+        $this->assertSame($asha, $shop->fresh()->default_ledger_account_id);
+    }
+
     public function test_what_was_owed_before_the_records(): void
     {
         $asha = $this->person('Asha Sample', '1000');
