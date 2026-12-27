@@ -40,6 +40,21 @@ class LedgerTotals
             ->sum('journal_lines.debit'))->toScale(2);
     }
 
+    /** Lent to people, less what they gave back or lent. Below zero when more came from them. */
+    public function lent(User $user, Period $period): BigDecimal
+    {
+        return BigDecimal::of(JournalLine::query()
+            ->join('journal_entries', 'journal_entries.id', '=', 'journal_lines.journal_entry_id')
+            ->join('ledger_accounts', 'ledger_accounts.id', '=', 'journal_lines.ledger_account_id')
+            ->where('journal_lines.user_id', $user->id)
+            ->where('ledger_accounts.subtype', AccountSubtype::Person)
+            ->whereNot('journal_entries.source', EntrySource::OpeningBalance)
+            ->whereBetween('journal_entries.entry_date', $period->dates())
+            ->toBase()
+            ->selectRaw('SUM(journal_lines.debit - journal_lines.credit) AS total')
+            ->value('total') ?? '0')->toScale(2);
+    }
+
     /** @return array<string, BigDecimal> month, such as "2026-04", => total. Months without entries are left out. */
     public function byMonth(User $user, Period $period, CategoryKind $kind): array
     {

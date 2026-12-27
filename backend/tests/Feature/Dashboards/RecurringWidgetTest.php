@@ -56,6 +56,7 @@ class RecurringWidgetTest extends TestCase
             'spent' => '700.00',
             'invested' => '5000.00',
             'loans' => '3000.00',
+            'lent' => '0.00',
             'still_due' => '200.00',
         ]);
     }

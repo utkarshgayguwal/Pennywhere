@@ -3,7 +3,7 @@ import { formatRupees } from '../lib/money'
 import type { Period } from '../lib/period'
 import { Block } from './Block'
 
-type Free = { amount: string; earned: string; spent: string; invested: string; loans: string; still_due: string }
+type Free = { amount: string; earned: string; spent: string; invested: string; loans: string; lent: string; still_due: string }
 
 export function FreeToSpendWidget({ title, period }: { title: string; period: Period }) {
   const free = useWidget<Free>('free_to_spend', period)
@@ -18,6 +18,8 @@ export function FreeToSpendWidget({ title, period }: { title: string; period: Pe
             <Row label="Less spent" amount={data.spent} />
             <Row label="Less invested" amount={data.invested} />
             {data.loans !== '0.00' && <Row label="Less paid on loans" amount={data.loans} />}
+            {data.lent.startsWith('-') && <Row label="Got back or borrowed" amount={data.lent.slice(1)} />}
+            {data.lent !== '0.00' && !data.lent.startsWith('-') && <Row label="Less lent or given back" amount={data.lent} />}
             <Row label="Less recurring payments still due" amount={data.still_due} />
           </dl>
         </>
