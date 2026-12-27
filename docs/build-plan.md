@@ -58,12 +58,13 @@ Everything that is done and everything that is left, in the order to build it. T
 - [ ] Password reset and email checks
 - [ ] Marking a transfer in the import preview
 - [ ] Rules that look at the amount
-- [ ] Several dashboards, and a net worth block on the dashboard
+- [ ] Several dashboards
+- [x] A net worth block on the dashboard
 - [ ] Ctrl+K search, undo for a bulk change, years from April to March
 - [x] Saving a transaction list with dates that move along, such as “this month”
 - [ ] Carrying unspent budget over to the next month
 - [x] Loans to friends, with who owes what
-- [ ] Suspending a user from the admin screen
+- [x] Suspending a user from the admin screen
 - [ ] A phone layout
 
 ## The stages
@@ -151,7 +152,7 @@ The frontend uses TanStack Query and React Router.
 
 ## Left for later from step 6
 
-- Suspending a user from the admin screen. The app already refuses a suspended user, but nothing on screen sets it.
+- **Done.** Suspending a user from the admin screen.
 - Totals over all users come with permission-based access in stage 2.
 
 ## Out of scope for now

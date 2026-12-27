@@ -32,9 +32,17 @@ The user decides what to show and for how long, and sees every look. That part h
 
 ## Rules worth knowing
 
-- An admin can't sign in as someone else, can't change anyone's data, and can't close or reopen anyone's month.
+- An admin can suspend a user, but can't sign in as someone else, can't change anyone's data, and can't close or reopen anyone's month.
 - Account numbers, UPI IDs, the bank's text and passwords are never sent to an admin.
-- Not built yet: suspending a user from this screen.
+
+## Suspending a user
+
+*Example: someone's laptop was stolen, and they ask you to lock their account. You press “Suspend” below their name, and “Let in again” when it is sorted out.*
+
+- They are stopped on their next click and can't sign in. Their data stays exactly as it is.
+- Whatever they allowed an admin to see ends at once, and open requests are taken back, because they can't sign in to stop it themselves. It doesn't come back when they are let in again.
+- An admin can't be suspended. So nobody can lock out themselves, or the last person who could undo it.
+- Who did it, and when, is kept in `audit_logs`.
 
 ## Where it is in the code
 
@@ -42,6 +50,7 @@ The user decides what to show and for how long, and sees every look. That part h
 | --- | --- |
 | Counts and problems | `backend/app/Services/Admin/AppHealth.php` |
 | List of users | `backend/app/Services/Admin/UserDirectory.php` |
+| Suspending | `backend/app/Services/Admin/UserStatusService.php` |
 | Spending of all users | `backend/app/Services/Admin/AllUserTotals.php` |
 | One user's money | `backend/app/Services/Access/`, see [Privacy](privacy.md) |
 | Who may open it | the `use-admin-screen` gate in `backend/app/Providers/AppServiceProvider.php` |

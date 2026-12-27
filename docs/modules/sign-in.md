@@ -21,7 +21,7 @@
 
 - Five tries a minute for one email from one place, and 30 a minute from one place in total. After that you have to wait.
 - “Keep me signed in on this computer” keeps you signed in after the session ends. Without it, the session ends after two hours without use, unless `SESSION_LIFETIME` says otherwise.
-- A suspended user is stopped on their next click, even when signed in. No screen sets this yet.
+- A suspended user is stopped on their next click, even when signed in, and reads at the next sign-in that the account is suspended. An [admin](admin.md) sets this.
 - Password reset by email is not built, because no mail service is set up.
 
 ## Where it is in the code

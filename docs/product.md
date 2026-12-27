@@ -105,6 +105,7 @@ The starter dashboard has ten blocks. Each can be moved, resized or removed.
 | Needs review | Uncategorized total and suggested matches |
 | Budgets | The five limits closest to being used up |
 | Goals | The five goals that end soonest, as of today |
+| Net worth | What you own less what you owe today, and the last 12 months as a line |
 | Loans | What is still owed today, and when each loan ends |
 | Who owes what | The five largest amounts between you and other people, as of today |
 | Forecast | What the bank accounts will probably hold in the next 3 months |

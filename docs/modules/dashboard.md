@@ -13,6 +13,7 @@
 | Fixed monthly outflow | What leaves every month | From [Recurring payments](recurring.md) |
 | Budgets | The five closest to their limit | From [Budgets](budgets.md) |
 | Goals | What you save for, the nearest date first, five at most | From [Goals](goals.md), always as of today |
+| Net worth | What you own less what you owe, with a line of the last 12 months | From [Net worth](net-worth.md), always as of today |
 | Loans | What you still owe, and when each loan ends | From [Loans](loans.md), always as of today |
 | Who owes what | The five largest amounts between you and other people | From [Who owes what](people.md), always as of today |
 | Forecast | What your bank accounts will probably hold in the next 3 months | From [Forecast](forecast.md), always from today on |

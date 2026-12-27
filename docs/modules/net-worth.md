@@ -52,6 +52,7 @@ Type a new value now and then, such as once a month from your fund's app. Older 
 | Part | File |
 | --- | --- |
 | Adding up, values, looking back | `backend/app/Services/NetWorth/NetWorthService.php` |
+| Dashboard block | `backend/app/Widgets/NetWorthWidget.php` and `frontend/src/widgets/NetWorthWidget.tsx` |
 | Screen, chart and dialog | `frontend/src/features/networth/` |
 | Table | `account_valuations` (account, day, amount). Everything else comes from the ledger |
 
