@@ -214,7 +214,7 @@ const graph: Draw = (time) => {
   const at = (step: number) => {
     const from = Math.min(last - 1, Math.floor(step))
     const value = balances[from] + (balances[from + 1] - balances[from]) * (step - from)
-    return { x: -0.8 + (step / last) * 1.6, y: 0.62 - (value / 62000) * 1.2 }
+    return { x: -0.8 + (step / last) * 1.6, y: 0.62 - (value / 50000) * 1.2 }
   }
   const pulse = ((time * 0.35) % 1.4) * last
   // A bigger piece marks the end of each month.
@@ -230,7 +230,8 @@ const graph: Draw = (time) => {
       return ball(size, { ...place, ball: mark >= 0 ? 1 : 0, depth: mark >= 0 ? 1 : 0, solid: mark >= 0 || isKnown ? 1 : 0.5, colour: isKnown ? 'accent' : 'transport' })
     }),
     labels: balances.flatMap((value, step) => [
-      { x: at(step).x, y: at(step).y - 0.14, text: rupees(value), align: 'center' as const },
+      // Below a low point, because the line goes up from there.
+      { x: at(step).x, y: at(step).y + (value < (balances[step - 1] ?? Infinity) ? 0.14 : -0.14), text: rupees(value), align: 'center' as const },
       { x: at(step).x, y: 0.8, text: months[step], align: 'center' as const, colour: 'muted' as const },
     ]),
   }

@@ -50,7 +50,7 @@ export const shares: { part: Part; amount: number }[] = [...month.spending, { pa
 export const goal = { name: 'Trip to Goa', saved: 45000, target: 60000 }
 
 /** Bank balance at the end of each month. The first two are known, the others expected. */
-export const forecast = { known: 2, balances: [10000, 24000, 37000, 49000, 62000], months: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb'] }
+export const forecast = { known: 2, balances: [10000, 24000, 18000, 36000, 30000, 46000], months: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'] }
 
 /** What both the records and the bank say at the end of the month. */
 export const atBank = forecast.balances[0] + left
