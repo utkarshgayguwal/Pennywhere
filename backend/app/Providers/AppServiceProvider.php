@@ -8,6 +8,7 @@ use App\Models\BankAccount;
 use App\Models\BankTransaction;
 use App\Models\JournalEntry;
 use App\Models\LedgerAccount;
+use App\Models\Passkey;
 use App\Models\StatementImport;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -19,9 +20,17 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Laravel\Passkeys\Passkeys;
 
 class AppServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        // The app has its own addresses for them in routes/api.php, with its own replies and limits.
+        Passkeys::ignoreRoutes();
+        Passkeys::usePasskeyModel(Passkey::class);
+    }
+
     public function boot(): void
     {
         Model::shouldBeStrict(! $this->app->isProduction());
@@ -46,5 +55,11 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by('email:'.Str::lower((string) $request->string('email')).'|'.$request->ip()),
             Limit::perMinute(30)->by('ip:'.$request->ip()),
         ]);
+
+        // A passkey can't be guessed, so this only keeps the server from being flooded.
+        RateLimiter::for('passkey-sign-in', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+
+        // The first step of adding one checks the password.
+        RateLimiter::for('add-passkey', fn (Request $request) => Limit::perMinute(5)->by($request->user()->id));
     }
 }

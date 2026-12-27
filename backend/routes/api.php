@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\LoanController;
 use App\Http\Controllers\Api\MerchantController;
 use App\Http\Controllers\Api\MonthController;
 use App\Http\Controllers\Api\NetWorthController;
+use App\Http\Controllers\Api\PasskeyController;
 use App\Http\Controllers\Api\PersonController;
 use App\Http\Controllers\Api\RecurringController;
 use App\Http\Controllers\Api\ReportController;
@@ -41,10 +42,23 @@ Route::middleware('throttle:sign-in')->group(function () {
     Route::post('login', [AuthController::class, 'login']);
 });
 
+Route::middleware('throttle:passkey-sign-in')->group(function () {
+    Route::post('login/passkey/options', [PasskeyController::class, 'startSignIn']);
+    Route::post('login/passkey', [PasskeyController::class, 'signIn']);
+});
+
 Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function () {
     Route::get('user', [AuthController::class, 'user']);
     Route::post('logout', [AuthController::class, 'logout']);
     Route::patch('settings', [SettingController::class, 'update']);
+
+    Route::get('passkeys', [PasskeyController::class, 'index']);
+    Route::post('passkeys/options', [PasskeyController::class, 'start'])->middleware('throttle:add-passkey');
+    Route::post('passkeys', [PasskeyController::class, 'store']);
+    Route::middleware('can:manage,passkey')->group(function () {
+        Route::patch('passkeys/{passkey}', [PasskeyController::class, 'update']);
+        Route::delete('passkeys/{passkey}', [PasskeyController::class, 'destroy']);
+    });
 
     Route::get('dashboard', [DashboardController::class, 'show']);
     Route::patch('dashboard', [DashboardController::class, 'update']);

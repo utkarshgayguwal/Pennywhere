@@ -21,12 +21,17 @@ class SessionService
         /** @var User $user */
         $user = $guard->getLastAttempted();
 
-        if (! $user->isActive()) {
-            // Said only to someone who knows the password.
-            throw ValidationException::withMessages(['email' => 'This account is suspended. Ask an admin of the app to let you in again.']);
-        }
+        $this->ensureActive($user, 'email');
 
         return $this->start($request, $user, $remember);
+    }
+
+    /** Call it only for someone who has proved who they are, because it tells them about the account. */
+    public function ensureActive(User $user, string $field): void
+    {
+        if (! $user->isActive()) {
+            throw ValidationException::withMessages([$field => 'This account is suspended. Ask an admin of the app to let you in again.']);
+        }
     }
 
     public function start(Request $request, User $user, bool $remember = false): User
