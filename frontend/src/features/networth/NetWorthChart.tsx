@@ -9,25 +9,7 @@ export function NetWorthChart({ months }: { months: Month[] }) {
     <section className="mt-8">
       <h2 className="text-lg font-semibold">Month by month</h2>
       {months.length > 1 ? (
-        <div className="mt-3 h-64" aria-hidden>
-          <ResponsiveContainer>
-            <LineChart data={months.map((month) => ({ ...month, point: chartPoint(month.net_worth) }))} margin={{ top: 8, right: 12, bottom: 0, left: 0 }} accessibilityLayer={false}>
-              <CartesianGrid vertical={false} stroke="var(--line)" />
-              <XAxis dataKey="month" tickFormatter={monthName} tickLine={false} axisLine={{ stroke: 'var(--line)' }} tick={{ fill: 'var(--muted)', fontSize: 12 }} minTickGap={24} />
-              <YAxis width={60} domain={domainOf(months)} tickFormatter={shortRupees} tickLine={false} axisLine={false} tick={{ fill: 'var(--muted)', fontSize: 12 }} />
-              <ReferenceLine y={0} stroke="var(--control)" />
-              <Tooltip cursor={{ stroke: 'var(--control)' }} content={({ active, payload }) => (active && payload?.[0] ? <Details month={payload[0].payload as Month} /> : null)} />
-              <Line
-                dataKey="point"
-                stroke="var(--accent)"
-                strokeWidth={2}
-                dot={{ r: 4, fill: 'var(--accent)', stroke: 'var(--page)', strokeWidth: 2 }}
-                activeDot={{ r: 5, fill: 'var(--accent)', stroke: 'var(--page)', strokeWidth: 2 }}
-                isAnimationActive={false}
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+        <NetWorthLine months={months} />
       ) : (
         <p className="mt-2 text-sm">Your records start this month. A line appears here once there is a second month to compare with.</p>
       )}
@@ -55,6 +37,31 @@ export function NetWorthChart({ months }: { months: Month[] }) {
         </table>
       </details>
     </section>
+  )
+}
+
+/** For readers of the screen only, so show the numbers beside it as text. */
+export function NetWorthLine({ months }: { months: Month[] }) {
+  return (
+    <div className="mt-3 h-64" aria-hidden>
+      <ResponsiveContainer>
+        <LineChart data={months.map((month) => ({ ...month, point: chartPoint(month.net_worth) }))} margin={{ top: 8, right: 12, bottom: 0, left: 0 }} accessibilityLayer={false}>
+          <CartesianGrid vertical={false} stroke="var(--line)" />
+          <XAxis dataKey="month" tickFormatter={monthName} tickLine={false} axisLine={{ stroke: 'var(--line)' }} tick={{ fill: 'var(--muted)', fontSize: 12 }} minTickGap={24} />
+          <YAxis width={60} domain={domainOf(months)} tickFormatter={shortRupees} tickLine={false} axisLine={false} tick={{ fill: 'var(--muted)', fontSize: 12 }} />
+          <ReferenceLine y={0} stroke="var(--control)" />
+          <Tooltip cursor={{ stroke: 'var(--control)' }} content={({ active, payload }) => (active && payload?.[0] ? <Details month={payload[0].payload as Month} /> : null)} />
+          <Line
+            dataKey="point"
+            stroke="var(--accent)"
+            strokeWidth={2}
+            dot={{ r: 4, fill: 'var(--accent)', stroke: 'var(--page)', strokeWidth: 2 }}
+            activeDot={{ r: 5, fill: 'var(--accent)', stroke: 'var(--page)', strokeWidth: 2 }}
+            isAnimationActive={false}
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
   )
 }
 

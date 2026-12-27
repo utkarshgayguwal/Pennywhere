@@ -4,6 +4,7 @@ import { Button } from '../../components/Button'
 import { ErrorMessage } from '../../components/Message'
 import { formatDate } from '../../lib/date'
 import { formatRupees } from '../../lib/money'
+import { changeText } from './words'
 import { useNetWorth, type Holding, type NetWorth } from './data'
 import { NetWorthChart } from './NetWorthChart'
 import { ValueDialog } from './ValueDialog'
@@ -59,11 +60,6 @@ function Overview({ data, onEdit }: { data: NetWorth; onEdit: (id: number) => vo
       </div>
     </>
   )
-}
-
-function changeText({ since, amount }: { since: string; amount: string }): string {
-  if (amount === '0.00') return `The same as on ${formatDate(since)}.`
-  return `${formatRupees(amount.replace('-', ''))} ${amount.startsWith('-') ? 'less' : 'more'} than on ${formatDate(since)}.`
 }
 
 type HoldingsProps = { title: string; total: string; accounts: Holding[]; empty: string; onEdit: (id: number) => void }
