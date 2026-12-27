@@ -83,3 +83,11 @@ export function useWithdraw() {
   const client = useQueryClient()
   return useMutation({ mutationFn: (id: number) => api<void>('DELETE', `/admin/access/${id}`), onSettled: () => client.invalidateQueries({ queryKey: ['admin', 'users'] }) })
 }
+
+export function useChangeStatus() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ userId, status }: { userId: number; status: UserSummary['status'] }) => api<unknown>('PATCH', `/admin/users/${userId}/status`, { status }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['admin', 'users'] }),
+  })
+}

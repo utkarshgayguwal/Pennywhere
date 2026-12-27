@@ -6,6 +6,7 @@ import { Pager } from '../../components/Pager'
 import { momentName } from '../../lib/date'
 import { AllUsers } from './AllUsers'
 import { AskDialog } from './AskDialog'
+import { StatusDialog } from './StatusDialog'
 import { useHealth, useUsers, useWithdraw, type Health, type UserSummary } from './data'
 
 export function AdminPage({ me }: { me: number }) {
@@ -99,6 +100,7 @@ function Overview({ health: { recent_days, users, imports, banks, failures } }: 
 
 function Users({ me }: { me: number }) {
   const [asking, setAsking] = useState<UserSummary | null>(null)
+  const [changing, setChanging] = useState<UserSummary | null>(null)
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const users = useUsers(useDeferredValue(search.trim()), page)
@@ -143,6 +145,16 @@ function Users({ me }: { me: number }) {
                       {user.is_admin && <span className="text-muted"> (admin)</span>}
                       {user.status === 'suspended' && <span className="text-danger"> (suspended)</span>}
                       <span className="block text-muted">{user.email}</span>
+                      {!user.is_admin && (
+                        <button
+                          type="button"
+                          aria-label={user.status === 'active' ? `Suspend ${user.name}` : `Let ${user.name} in again`}
+                          className="mt-1 text-muted underline underline-offset-4 hover:text-ink"
+                          onClick={() => setChanging(user)}
+                        >
+                          {user.status === 'active' ? 'Suspend' : 'Let in again'}
+                        </button>
+                      )}
                     </td>
                     <td className="py-3 pr-4">{momentName(user.joined_at)}</td>
                     <td className="py-3 pr-4">{user.last_login_at ? momentName(user.last_login_at) : 'Never'}</td>
@@ -159,6 +171,7 @@ function Users({ me }: { me: number }) {
           </>
         )}
       </div>
+      {changing && <StatusDialog user={changing} onClose={() => setChanging(null)} />}
       {asking && <AskDialog user={asking} onClose={() => setAsking(null)} />}
     </section>
   )
@@ -191,6 +204,7 @@ function Access({ user, onAsk }: { user: UserSummary; onAsk: () => void }) {
           </button>
         </>
       ) : (
+        user.status === 'active' &&
         !active.some((grant) => grant.scope === 'transactions') && (
           <button type="button" aria-label={`Ask ${user.name} for access`} className={link} onClick={onAsk}>
             {active.length > 0 ? 'Ask for more' : 'Ask for access'}
