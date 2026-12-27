@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\BudgetController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DifferentPaymentController;
+use App\Http\Controllers\Api\EmailController;
 use App\Http\Controllers\Api\EntryController;
 use App\Http\Controllers\Api\EntryGroupController;
 use App\Http\Controllers\Api\EntryMatchController;
@@ -46,6 +47,10 @@ Route::middleware('throttle:sign-in')->group(function () {
 Route::post('forgot-password', [PasswordResetController::class, 'store'])->middleware('throttle:forgot-password');
 Route::post('reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:reset-password');
 
+// Open to people who are not signed in, because the link is often opened on another device. The signature is the proof.
+Route::post('email/confirm/{id}/{hash}', [EmailController::class, 'confirm'])
+    ->middleware(['signed:relative', 'throttle:confirm-email'])->name('email.confirm');
+
 Route::middleware('throttle:passkey-sign-in')->group(function () {
     Route::post('login/passkey/options', [PasskeyController::class, 'startSignIn']);
     Route::post('login/passkey', [PasskeyController::class, 'signIn']);
@@ -55,6 +60,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('user', [AuthController::class, 'user']);
     Route::post('logout', [AuthController::class, 'logout']);
     Route::patch('settings', [SettingController::class, 'update']);
+    Route::post('email/link', [EmailController::class, 'send'])->middleware('throttle:send-email-link');
 
     Route::get('passkeys', [PasskeyController::class, 'index']);
     Route::post('passkeys/options', [PasskeyController::class, 'start'])->middleware('throttle:add-passkey');

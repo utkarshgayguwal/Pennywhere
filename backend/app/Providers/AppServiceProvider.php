@@ -64,6 +64,10 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('reset-password', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
 
+        RateLimiter::for('send-email-link', fn (Request $request) => Limit::perHour(5)->by($request->user()->id));
+
+        RateLimiter::for('confirm-email', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+
         // A passkey can't be guessed, so this only keeps the server from being flooded.
         RateLimiter::for('passkey-sign-in', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
 

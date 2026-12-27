@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Enums\UserStatus;
+use App\Notifications\Auth\ConfirmEmail;
 use App\Notifications\Auth\ResetPassword;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,13 +20,13 @@ use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements PasskeyUser
+class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable, PasskeyAuthenticatable;
 
     /** @var array<string, mixed> */
-    protected $attributes = ['status' => 'active'];
+    protected $attributes = ['status' => 'active', 'email_verified_at' => null];
 
     /** @return array<string, string> */
     protected function casts(): array
@@ -130,5 +132,11 @@ class User extends Authenticatable implements PasskeyUser
     public function sendPasswordResetNotification(#[SensitiveParameter] $token): void
     {
         $this->notify(new ResetPassword($token));
+    }
+
+    /** Called by Laravel after someone registers on the website. */
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new ConfirmEmail);
     }
 }
