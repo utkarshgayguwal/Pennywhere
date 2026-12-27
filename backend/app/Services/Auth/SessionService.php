@@ -6,7 +6,6 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class SessionService
 {
@@ -23,7 +22,8 @@ class SessionService
         $user = $guard->getLastAttempted();
 
         if (! $user->isActive()) {
-            throw new AccessDeniedHttpException;
+            // Said only to someone who knows the password.
+            throw ValidationException::withMessages(['email' => 'This account is suspended. Ask an admin of the app to let you in again.']);
         }
 
         return $this->start($request, $user, $remember);

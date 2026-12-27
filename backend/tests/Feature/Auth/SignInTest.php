@@ -82,7 +82,8 @@ class SignInTest extends TestCase
         $user = $this->registeredUser();
         $user->forceFill(['status' => UserStatus::Suspended])->save();
 
-        $this->postJson('/api/login', ['email' => $user->email, 'password' => 'correct-horse-battery'])->assertForbidden();
+        $this->postJson('/api/login', ['email' => $user->email, 'password' => 'correct-horse-battery'])->assertJsonValidationErrors(['email' => 'suspended']);
+        $this->postJson('/api/login', ['email' => $user->email, 'password' => 'wrong-horse-battery'])->assertJsonValidationErrors(['email' => 'wrong']);
         $this->assertGuest('web');
 
         $this->actingAs($user)->getJson('/api/user')->assertUnauthorized();
