@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AccessGrantController;
 use App\Http\Controllers\Api\AdminController;
+use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BankAccountController;
 use App\Http\Controllers\Api\BankController;
@@ -63,6 +64,10 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::post('access/{grant}/decline', [AccessGrantController::class, 'decline']);
         Route::post('access/{grant}/stop', [AccessGrantController::class, 'stop']);
     });
+
+    Route::get('alerts', [AlertController::class, 'index']);
+    Route::post('alerts/read', [AlertController::class, 'read']);
+    Route::put('alerts/rules/{type}', [AlertController::class, 'updateRule']);
 
     Route::get('banks', [BankController::class, 'index']);
 
