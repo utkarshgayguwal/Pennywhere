@@ -2,7 +2,7 @@
 
 In this file "you" means the person using the app.
 
-This is a desktop-first web app that turns bank statement PDFs into a real ledger. It answers three questions: where did my money go, what leaves every month regardless, and do my books agree with the bank.
+**Pennywhere** (*penny* + *anywhere*) is a desktop-first web app that turns bank statement PDFs into a real ledger. It answers three questions: where did my money go, what leaves every month regardless, and do my books agree with the bank.
 
 Reading statement PDFs is no longer unusual in India. Six things together set this app apart:
 
