@@ -3,6 +3,7 @@ import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { DateField, SelectField, TextField } from '../../components/Field'
 import { ErrorMessage } from '../../components/Message'
+import { PageHeader } from '../../components/PageHeader'
 import { fieldError } from '../../lib/api'
 import { formatDate } from '../../lib/date'
 import { cleanAmount, formatRupees } from '../../lib/money'
@@ -15,20 +16,16 @@ export function AccountsPage() {
 
   return (
     <>
-      <header className="flex items-start justify-between gap-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Bank accounts</h1>
-          <p className="mt-1 text-muted">Each statement you import will belong to one of these.</p>
-        </div>
+      <PageHeader title="Bank accounts" note="Each statement you import will belong to one of these.">
         <Button onClick={() => setEditing('new')}>Add account</Button>
-      </header>
+      </PageHeader>
 
       <div className="mt-8">
         {accounts.isPending && <p className="text-muted">Loading…</p>}
         <ErrorMessage error={accounts.error} />
         {accounts.data?.length === 0 && <p>No accounts yet. Add the bank account whose statement you want to import first.</p>}
         {accounts.data && accounts.data.length > 0 && (
-          <table className="w-full text-left text-sm">
+          <table className="list-table w-full text-left text-sm">
             <thead className="text-muted">
               <tr className="border-b border-line">
                 <th className="py-2 pr-4 font-medium">Account</th>
@@ -42,16 +39,18 @@ export function AccountsPage() {
             <tbody>
               {accounts.data.map((account) => (
                 <tr key={account.id} className="border-b border-line">
-                  <td className="py-3 pr-4 break-words">
+                  <td data-place="wide" className="py-3 pr-4 break-words">
                     <span className="font-medium">{account.nickname}</span>
                     {account.last_four && <span className="block text-muted">Ends in {account.last_four}</span>}
                   </td>
-                  <td className="py-3 pr-4">{account.bank.name}</td>
-                  <td className="py-3 pr-4 text-right tabular-nums">
-                    {formatRupees(account.opening_balance)}
-                    {account.opening_date && <span className="block text-muted">on {formatDate(account.opening_date)}</span>}
+                  <td data-label="Bank" className="py-3 pr-4">{account.bank.name}</td>
+                  <td data-label="Opening balance" className="py-3 pr-4 text-right tabular-nums">
+                    <span>
+                      {formatRupees(account.opening_balance)}
+                      {account.opening_date && <span className="block text-muted">on {formatDate(account.opening_date)}</span>}
+                    </span>
                   </td>
-                  <td className="py-3 text-right whitespace-nowrap">
+                  <td data-place="wide" className="py-3 text-right whitespace-nowrap max-md:-ml-2">
                     <Button look="quiet" aria-label={`Edit ${account.nickname}`} onClick={() => setEditing(account)}>
                       Edit
                     </Button>

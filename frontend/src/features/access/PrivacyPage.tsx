@@ -118,8 +118,8 @@ function AnswerForm({ grant, answer }: { grant: Grant; answer: ReturnType<typeof
           ))}
         </fieldset>
       )}
-      <div className="flex items-end gap-3">
-        <div className="w-40">
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="w-full sm:w-40">
           <SelectField label="For how long?" name="days" defaultValue="1">
             <option value="1">1 day</option>
             <option value="7">7 days</option>
@@ -148,8 +148,8 @@ function Views({ grant: { views, views_count } }: { grant: Grant }) {
       </summary>
       <ul className="mt-2">
         {views.map((view) => (
-          <li key={view.id} className="flex gap-4 py-1">
-            <span className="w-44 shrink-0 tabular-nums">{momentTime(view.seen_at)}</span>
+          <li key={view.id} className="flex gap-3 py-1">
+            <span className="w-36 shrink-0 tabular-nums">{momentTime(view.seen_at)}</span>
             <span>
               {view.scope === 'totals' ? 'Totals' : 'Transactions'} of {periodName(view)}
               {(view.page ?? 1) > 1 && `, page ${view.page}`}

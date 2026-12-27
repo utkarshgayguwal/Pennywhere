@@ -3,6 +3,7 @@ import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { SelectField, TextField } from '../../components/Field'
 import { ErrorMessage } from '../../components/Message'
+import { PageHeader } from '../../components/PageHeader'
 import { fieldError } from '../../lib/api'
 import { CategoryOptions } from '../imports/CategoryPicker'
 import { useCategoryChoices } from '../imports/choices'
@@ -20,16 +21,9 @@ export function RulesPage() {
 
   return (
     <>
-      <header className="flex items-start justify-between gap-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Keyword rules</h1>
-          <p className="mt-1 max-w-prose text-muted">
-            When the bank’s description has the keyword, the transaction gets the category. The first rule that matches wins. A category remembered for a shop
-            or person comes before these rules.
-          </p>
-        </div>
+      <PageHeader title="Keyword rules" note="When the bank’s description has the keyword, the transaction gets the category. The first rule that matches wins. A category remembered for a shop or person comes before these rules.">
         <Button onClick={() => setEditing('new')}>Add rule</Button>
-      </header>
+      </PageHeader>
 
       <div className="mt-6 max-w-sm">
         <TextField label="Search rules" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
@@ -40,7 +34,7 @@ export function RulesPage() {
         <ErrorMessage error={rules.error ?? change.error} />
         {rules.isSuccess && visible.length === 0 && <p>{wanted ? 'No rule matches your search.' : 'You have no rules yet.'}</p>}
         {visible.length > 0 && (
-          <table className="w-full text-left text-sm">
+          <table className="list-table w-full text-left text-sm">
             <thead className="text-muted">
               <tr className="border-b border-line">
                 <th className="py-2 pr-4 font-medium">Keyword</th>
@@ -54,15 +48,14 @@ export function RulesPage() {
             <tbody>
               {visible.map((rule) => (
                 <tr key={rule.id} className={`border-b border-line ${rule.is_active ? '' : 'text-muted'}`}>
-                  <td className="py-2 pr-4 break-all">
+                  <td className="py-2 pr-4 break-words max-md:font-medium">
                     {rule.value}
                     {rule.operator === 'starts_word' && <span className="text-muted"> (start of a word)</span>}
                   </td>
-                  <td className="py-2 pr-4">
-                    {rule.category.name}
-                    {rule.category.is_archived && ' (archived, so not used)'}
+                  <td data-label="Category" className="py-2 pr-4">
+                    {rule.category.name + (rule.category.is_archived ? ' (archived, so not used)' : '')}
                   </td>
-                  <td className="py-2 pr-4">
+                  <td data-place="end" className="py-2 pr-4">
                     <input
                       type="checkbox"
                       aria-label={`Use the rule ${rule.value}`}
@@ -72,7 +65,7 @@ export function RulesPage() {
                       onChange={(event) => change.mutate({ method: 'PATCH', path: `/${rule.id}`, body: { is_active: event.target.checked } })}
                     />
                   </td>
-                  <td className="py-2 text-right">
+                  <td data-place="wide" className="py-2 text-right max-md:-ml-2">
                     {rule.id !== firstId && (
                       <Button
                         look="quiet"

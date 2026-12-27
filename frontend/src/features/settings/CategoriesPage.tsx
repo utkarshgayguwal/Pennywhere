@@ -3,6 +3,7 @@ import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { SelectField, TextField } from '../../components/Field'
 import { ErrorMessage } from '../../components/Message'
+import { PageHeader } from '../../components/PageHeader'
 import { fieldError } from '../../lib/api'
 import { useCategories, useChange, type Category, type CategoryKind } from './data'
 
@@ -26,23 +27,24 @@ export function CategoriesPage() {
   const childrenOf = (parent: Category) => visible.filter((category) => category.parent_id === parent.id)
 
   const row = (category: Category) => (
-    <div className="flex items-center gap-3 border-b border-line py-2">
+    <div className="flex items-center gap-1 border-b border-line py-2 sm:gap-3">
       <span className="size-3 shrink-0 rounded-full" style={{ background: category.colour ?? 'var(--control)' }} />
-      <span className={`min-w-0 flex-1 break-words ${category.is_archived ? 'text-muted' : ''}`}>
+      <span className={`min-w-0 flex-1 break-words max-sm:pl-2 ${category.is_archived ? 'text-muted' : ''}`}>
         {category.name}
         {category.is_archived && ' (archived)'}
       </span>
-      <Button look="quiet" aria-label={`Edit ${category.name}`} onClick={() => setEditing(category)}>
+      <Button look="quiet" className="max-sm:px-2" aria-label={`Edit ${category.name}`} onClick={() => setEditing(category)}>
         Edit
       </Button>
       {!category.is_system && !hasChildren(category) && (
-        <Button look="quiet" aria-label={`Merge ${category.name}`} onClick={() => setMerging(category)}>
+        <Button look="quiet" className="max-sm:px-2" aria-label={`Merge ${category.name}`} onClick={() => setMerging(category)}>
           Merge
         </Button>
       )}
       {!category.is_system && (
         <Button
           look="quiet"
+          className="max-sm:px-2"
           aria-label={`${category.is_archived ? 'Restore' : 'Archive'} ${category.name}`}
           disabled={change.isPending}
           onClick={() => change.mutate({ method: 'POST', path: `/${category.id}/${category.is_archived ? 'restore' : 'archive'}` })}
@@ -55,13 +57,9 @@ export function CategoriesPage() {
 
   return (
     <>
-      <header className="flex items-start justify-between gap-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Categories</h1>
-          <p className="mt-1 text-muted">{kinds.find((item) => item.kind === kind)?.note}</p>
-        </div>
+      <PageHeader title="Categories" note={kinds.find((item) => item.kind === kind)?.note}>
         <Button onClick={() => setEditing('new')}>Add category</Button>
-      </header>
+      </PageHeader>
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
         {kinds.map((item) => (
@@ -75,7 +73,7 @@ export function CategoriesPage() {
             {item.label}
           </Button>
         ))}
-        <label className="ml-auto flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm pointer-coarse:min-h-11 sm:ml-auto">
           <input type="checkbox" className="size-4 accent-accent" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />
           Show archived
         </label>
@@ -91,7 +89,7 @@ export function CategoriesPage() {
               <li key={category.id}>
                 {row(category)}
                 {childrenOf(category).length > 0 && (
-                  <ul className="pl-6">
+                  <ul className="pl-4 sm:pl-6">
                     {childrenOf(category).map((child) => (
                       <li key={child.id}>{row(child)}</li>
                     ))}

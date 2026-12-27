@@ -44,7 +44,7 @@ export function MerchantsPage() {
         {merchants.isSuccess && items.length === 0 && <p>{search ? 'Nobody matches your search.' : 'They appear here after you import a statement.'}</p>}
         {merchants.data && items.length > 0 && (
           <>
-            <table className="w-full table-fixed text-left text-sm">
+            <table className="list-table w-full table-fixed text-left text-sm">
               <thead className="text-muted">
                 <tr className="border-b border-line">
                   <th className="py-2 pr-4 font-medium">Name</th>
@@ -59,16 +59,16 @@ export function MerchantsPage() {
               <tbody>
                 {items.map((merchant) => (
                   <tr key={merchant.id} className="border-b border-line align-top">
-                    <td className="py-3 pr-4 break-words">
-                      {merchant.name}
+                    <td data-place="wide" className="py-3 pr-4 break-words">
+                      <span className="max-md:font-medium">{merchant.name}</span>
                       {merchant.bank_names.some((name) => name !== merchant.name) && (
                         <span className="block text-muted">{merchant.bank_names.join(', ')}</span>
                       )}
                     </td>
-                    <td className="py-3 pr-4">{merchant.kind === 'shop' ? 'Shop' : 'Person'}</td>
-                    <td className={`py-3 pr-4 ${merchant.category ? '' : 'text-muted'}`}>{merchant.category?.name ?? 'Not set'}</td>
-                    <td className="py-3 pr-4 text-right tabular-nums">{merchant.transactions_count}</td>
-                    <td className="py-2 text-right">
+                    <td data-label="Kind" className="py-3 pr-4">{merchant.kind === 'shop' ? 'Shop' : 'Person'}</td>
+                    <td data-label="Category" className={`py-3 pr-4 ${merchant.category ? '' : 'text-muted'}`}>{merchant.category?.name ?? 'Not set'}</td>
+                    <td data-label="Payments" className="py-3 pr-4 text-right tabular-nums">{merchant.transactions_count}</td>
+                    <td data-place="wide" className="py-2 text-right max-md:-ml-2">
                       <Button look="quiet" aria-label={`Edit ${merchant.name}`} onClick={() => setOpen({ merchant, dialog: 'edit' })}>
                         Edit
                       </Button>
