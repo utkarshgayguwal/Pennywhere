@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router'
 import { useGrants } from '../features/access/data'
+import { useAlerts } from '../features/alerts/data'
 import { isAdmin, useSignOut, type User } from '../features/auth/session'
 import { Button } from './Button'
 import { ErrorMessage } from './Message'
@@ -8,6 +9,7 @@ import { ThemeToggle } from './ThemeToggle'
 // Each screen joins this list when it is built.
 const screens = [
   { to: '/', label: 'Dashboard' },
+  { to: '/alerts', label: 'Alerts' },
   { to: '/imports', label: 'Import' },
   { to: '/transactions', label: 'Transactions' },
   { to: '/recurring', label: 'Recurring' },
@@ -29,7 +31,11 @@ const screens = [
 
 export function AppLayout({ user }: { user: User }) {
   const signOut = useSignOut()
-  const waiting = useGrants().data?.meta.waiting ?? 0
+  const alerts = useAlerts().data?.alerts ?? []
+  const counts: Record<string, { count: number; what: string }> = {
+    '/alerts': { count: alerts.filter((alert) => !alert.is_read).length, what: 'not read' },
+    '/settings/privacy': { count: useGrants().data?.meta.waiting ?? 0, what: 'to answer' },
+  }
 
   return (
     <div className="flex min-h-screen">
@@ -43,10 +49,10 @@ export function AppLayout({ user }: { user: User }) {
               className={({ isActive }) => `rounded-md px-2 py-2 text-sm ${isActive ? 'bg-selected font-medium' : 'text-muted hover:text-ink'}`}
             >
               {screen.label}
-              {screen.to === '/settings/privacy' && waiting > 0 && (
+              {counts[screen.to]?.count > 0 && (
                 <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-ink">
-                  {waiting}
-                  <span className="sr-only"> to answer</span>
+                  {counts[screen.to].count}
+                  <span className="sr-only"> {counts[screen.to].what}</span>
                 </span>
               )}
             </NavLink>
