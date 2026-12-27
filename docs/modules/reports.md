@@ -31,7 +31,7 @@ One row per category and one column per month, with the total and the average. I
 
 - **Only the filters are saved, not the amounts.** So it always shows what is in your ledger now.
 - A month, quarter, 6 months or year opens with the **current** one. For fixed dates, choose Custom before you save.
-- A date you typed in the filters of the Transactions screen stays that date.
+- For a transaction list you choose the dates when you save it. The typed ones stay as they are. “This month”, “Last month”, “This quarter”, “Last 6 months” and “This year” move along: a list saved in December with “This month” shows January when you open it in January.
 - To change a saved one, remove it and save again.
 
 ## Opening it in a spreadsheet
@@ -51,6 +51,7 @@ One row per category and one column per month, with the total and the average. I
 | Money flow | `backend/app/Services/Reports/MoneyFlow.php` |
 | Categories by month | `backend/app/Services/Reports/CategoryReport.php` |
 | The files | `backend/app/Services/Reports/Csv.php`, `backend/app/Services/Transactions/TransactionExport.php` |
+| Dates that move along | `frontend/src/features/reports/movingDates.ts` |
 | Which filters can be saved | `backend/app/Enums/SavedScreen.php` |
 | Screens | `frontend/src/features/reports/` |
 | Table | `saved_views` (screen, name, filters) |

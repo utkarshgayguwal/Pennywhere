@@ -60,7 +60,7 @@ Everything that is done and everything that is left, in the order to build it. T
 - [ ] Rules that look at the amount
 - [ ] Several dashboards, and a net worth block on the dashboard
 - [ ] Ctrl+K search, undo for a bulk change, years from April to March
-- [ ] Saving a transaction list with dates that move along, such as “this month”
+- [x] Saving a transaction list with dates that move along, such as “this month”
 - [ ] Carrying unspent budget over to the next month
 - [x] Loans to friends, with who owes what
 - [ ] Suspending a user from the admin screen
