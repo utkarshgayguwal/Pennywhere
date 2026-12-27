@@ -46,6 +46,10 @@ class AccessService
             throw new ConflictException('This is your own account.');
         }
 
+        if (! $user->isActive()) {
+            throw new ConflictException('This user is suspended, so they can’t answer.');
+        }
+
         return DB::transaction(function () use ($admin, $user, $scope, $reason): AccessGrant {
             // Two quick clicks must not make two requests.
             User::whereKey($user->id)->lockForUpdate()->first();
@@ -92,6 +96,13 @@ class AccessService
     public function stop(AccessGrant $grant): AccessGrant
     {
         return $this->change($grant, AccessStatus::Active, fn (AccessGrant $grant) => $grant->update(['revoked_at' => now()]));
+    }
+
+    /** Stops what admins can see of a user, and takes back what they asked for. */
+    public function endAll(User $user): void
+    {
+        AccessGrant::where('user_id', $user->id)->active()->update(['revoked_at' => now()]);
+        AccessGrant::where('user_id', $user->id)->waiting()->delete();
     }
 
     /**

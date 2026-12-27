@@ -54,6 +54,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::get('health', [AdminController::class, 'health']);
         Route::get('users', [AdminController::class, 'users']);
         Route::get('totals', [AdminController::class, 'totals']);
+        Route::patch('users/{user}/status', [AdminController::class, 'changeStatus']);
         Route::post('users/{user}/access', [UserAccessController::class, 'store']);
         Route::get('users/{user}/totals', [UserAccessController::class, 'totals']);
         Route::get('users/{user}/transactions', [UserAccessController::class, 'transactions']);

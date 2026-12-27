@@ -4,6 +4,8 @@ namespace Tests\Feature\Admin;
 
 use App\Enums\Role;
 use App\Enums\UserStatus;
+use App\Models\AccessGrant;
+use App\Models\AuditLog;
 use App\Models\ImportFailure;
 use App\Models\StatementImport;
 use App\Models\User;
@@ -102,5 +104,37 @@ class AdminTest extends TestCase
                 'id' => $failure->id, 'bank' => 'State Bank of India', 'reason' => $failure->reason, 'failed_at' => $failure->created_at->toJSON(),
             ])->all(),
         ]);
+    }
+
+    public function test_a_user_can_be_suspended_and_let_in_again(): void
+    {
+        [$admin, $user] = [$this->admin(), $this->activeUser()];
+        $active = AccessGrant::create(['user_id' => $user->id, 'admin_id' => $admin->id, 'scope' => 'totals', 'reason' => 'Help', 'granted_at' => now(), 'expires_at' => now()->addDay()]);
+        AccessGrant::create(['user_id' => $user->id, 'admin_id' => $admin->id, 'scope' => 'transactions', 'reason' => 'More']);
+        $url = "/api/admin/users/{$user->id}";
+
+        $this->actingAs($admin)->patchJson("{$url}/status", ['status' => 'suspended'])->assertOk();
+        $this->getJson('/api/admin/users')->assertJsonPath('data.0.status', 'suspended')->assertJsonPath('data.0.access', []);
+        // They could not stop it themselves.
+        $this->getJson("{$url}/totals?from=2026-04-01&to=2026-04-30")->assertForbidden();
+        $this->assertNotNull($active->fresh()->revoked_at);
+        $this->postJson("{$url}/access", ['scope' => 'totals', 'reason' => 'Your total looks wrong.'])->assertConflict();
+        $this->actingAs($user->fresh())->getJson('/api/user')->assertUnauthorized();
+        $this->assertSame(1, $user->bankAccounts()->count());
+
+        $this->actingAs($admin)->patchJson("{$url}/status", ['status' => 'active'])->assertOk();
+        $this->actingAs($user->fresh())->getJson('/api/user')->assertOk();
+        $this->assertSame(['user_suspended', 'user_restored'], AuditLog::where('record_type', $user->getMorphClass())->orderBy('id')->pluck('action')->map->value->all());
+    }
+
+    public function test_who_can_not_suspend_whom(): void
+    {
+        [$admin, $user] = [$this->admin(), $this->registeredUser()];
+
+        $this->actingAs($user)->patchJson("/api/admin/users/{$user->id}/status", ['status' => 'suspended'])->assertForbidden();
+        $this->actingAs($admin)->patchJson("/api/admin/users/{$user->id}/status", ['status' => 'gone'])->assertJsonValidationErrors('status');
+        $this->patchJson("/api/admin/users/{$admin->id}/status", ['status' => 'suspended'])->assertConflict();
+        $this->patchJson("/api/admin/users/{$this->admin()->id}/status", ['status' => 'suspended'])->assertConflict();
+        $this->assertTrue($user->fresh()->isActive());
     }
 }

@@ -19,4 +19,8 @@ enum AuditAction: string
 
     /** An admin looked at money data that the user allowed. Belongs to no month. */
     case AccessUsed = 'access_used';
+
+    /** An admin kept the user out, or let them in again. */
+    case UserSuspended = 'user_suspended';
+    case UserRestored = 'user_restored';
 }
