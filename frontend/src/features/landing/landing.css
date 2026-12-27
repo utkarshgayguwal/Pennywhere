@@ -1,0 +1,47 @@
+@import '@fontsource-variable/anek-latin/wdth.css';
+
+/* Only the landing page uses these. The app keeps the plain letters of the device. */
+.landing {
+  --deep: #0e3b2c;
+  --deep-line: #2c5c4b;
+  --deep-muted: #a9cbbd;
+  --deep-bright: #9be0c6;
+  --deep-alarm: #ffb4a3;
+  font-family: 'Anek Latin Variable', system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+[data-theme='dark'] .landing {
+  --deep: #0c2b21;
+}
+.landing-title {
+  font-weight: 640;
+  font-stretch: 88%;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.landing section {
+  scroll-margin-top: 5rem;
+}
+/* A bar or a number that changes glides there. Without motion it is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) {
+    scroll-behavior: smooth;
+  }
+  .landing-glide {
+    transition: 500ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-property: width, opacity, translate, scale, color, background-color, border-color;
+  }
+}
+/* Sliders in the colours of the app, tall enough for a thumb. */
+.landing input[type='range'] {
+  width: 100%;
+  min-height: 2.75rem;
+  accent-color: var(--accent);
+  touch-action: pan-y;
+  cursor: grab;
+}
+.landing input[type='range']:active {
+  cursor: grabbing;
+}
