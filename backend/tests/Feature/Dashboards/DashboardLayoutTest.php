@@ -14,7 +14,7 @@ class DashboardLayoutTest extends TestCase
         $this->getJson('/api/dashboard')
             ->assertOk()
             ->assertJsonPath('data.date_range', 'month')
-            ->assertJsonPath('data.widgets.*.type', ['spent', 'earned', 'invested', 'free_to_spend', 'fixed_outflow', 'budgets', 'goals', 'loans', 'money_story', 'months', 'categories', 'needs_review']);
+            ->assertJsonPath('data.widgets.*.type', ['spent', 'earned', 'invested', 'free_to_spend', 'fixed_outflow', 'budgets', 'goals', 'loans', 'forecast', 'money_story', 'months', 'categories', 'needs_review']);
         $this->getJson('/api/dashboard')->assertOk();
 
         $this->assertSame(1, Dashboard::count());
@@ -31,7 +31,7 @@ class DashboardLayoutTest extends TestCase
 
         $this->patchJson('/api/dashboard', ['widgets' => []])->assertOk()->assertJsonPath('data.widgets', []);
 
-        $this->actingAs($this->registeredUser())->getJson('/api/dashboard')->assertJsonCount(12, 'data.widgets');
+        $this->actingAs($this->registeredUser())->getJson('/api/dashboard')->assertJsonCount(13, 'data.widgets');
     }
 
     public function test_a_wrong_layout_is_refused(): void

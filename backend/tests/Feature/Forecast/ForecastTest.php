@@ -150,6 +150,20 @@ class ForecastTest extends TestCase
         $this->assertSame('22000.00', $this->forecast()['months'][0]['in']);
     }
 
+    public function test_the_dashboard_shows_the_next_three_months(): void
+    {
+        $this->threeMonths();
+        $this->travelTo('2026-07-03 12:00:00');
+
+        // June is missing from the statements. It is counted, but not shown.
+        $this->getJson('/api/dashboard/widgets/forecast?from=2025-01-01&to=2025-01-31')->assertOk()->assertJsonPath('data', [
+            'problem' => null, 'now' => '24000.00', 'runs_out' => null, 'months' => [
+                ['month' => '2026-07', 'end' => '40000.00'], ['month' => '2026-08', 'end' => '48000.00'],
+                ['month' => '2026-09', 'end' => '56000.00'], ['month' => '2026-10', 'end' => '64000.00'],
+            ],
+        ]);
+    }
+
     public function test_too_few_records_give_no_forecast(): void
     {
         $this->assertSame(['no_records', null, '0.00'], array_values(array_slice($this->forecast(), 0, 3)));
