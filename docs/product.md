@@ -83,6 +83,7 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 | Goals | What you save for: how much you have, how much to save each month, and whether you are on track |
 | Loans | When each loan ends, what it still costs, and what paying extra saves |
 | Forecast | What the bank accounts will probably hold in the coming 3, 6 or 12 months, with amounts you plan |
+| Alerts | What needs attention now: low balance, payments due, budgets, large payments and more |
 | Reports | Money flow, categories month by month, saved reports and lists, CSV files. Budget against actual is on the Budgets screen |
 | Ledger | Accountant view: trial balance on any day, and each account’s entries with a running balance, linked to the statement |
 | Settings | Accounts, categories, rules, alerts, features, periods |
@@ -93,7 +94,7 @@ Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 
 ### Dashboard layout (desktop)
 
-- **Left side panel:** Dashboard, Import, Transactions, Recurring, Budgets, Goals, Loans, Forecast, Tags, Net worth, Reconcile, Reports, Ledger, Settings. The light/dark toggle sits in its **bottom-left corner**. It remembers each user's choice and follows the computer's setting on first open.
+- **Left side panel:** Dashboard, Alerts, Import, Transactions, Recurring, Budgets, Goals, Loans, Forecast, Tags, Net worth, Reconcile, Reports, Ledger, Settings. The light/dark toggle sits in its **bottom-left corner**. It remembers each user's choice and follows the computer's setting on first open.
 - **Top bar:** Month | Quarter | 6 months | Year | Custom, with arrows to go earlier or later. “Edit layout” moves, resizes, adds and removes blocks.
 
 The starter dashboard has ten blocks. Each can be moved, resized or removed.
@@ -112,6 +113,7 @@ The starter dashboard has ten blocks. Each can be moved, resized or removed.
 | Goals | The five goals that end soonest, as of today |
 | Loans | What is still owed today, and when each loan ends |
 | Forecast | What the bank accounts will probably hold in the next 3 months |
+| Alerts | The first five alerts that are not read |
 | Money story | What changed, in a few plain sentences |
 
 Later you can keep several dashboards, such as “My month” and “Accountant”, and each remembers its own blocks and date range. Most new blocks need no new screen: pick a measure, a grouping, filters and a chart type.
@@ -125,7 +127,7 @@ Later you can keep several dashboards, such as “My month” and “Accountant�
 | Banks (future scope) | Mark the columns of a new statement once and save the layout |
 | Features | Switch budgets, goals, tags or the ledger off if you don’t use them |
 | Periods | Calendar quarters or an April to March year |
-| Alerts | Choose the condition, the limit and where you are told |
+| Alerts | Switch each kind on or off, and choose its limit |
 | Display | Light or dark mode from a toggle at the bottom left of the side panel, remembered for each user. Table columns and number format in Settings. Dates are always dd/mm/yyyy, also in date fields, whatever the browser's language |
 
 A saved layout works for statements with a clear table. A bank with an unusual PDF still needs its own parser.

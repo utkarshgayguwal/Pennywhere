@@ -29,7 +29,7 @@ You can also mark a payment yourself on the Transactions screen, after seeing it
 - A payment needs a recognised shop or person. Otherwise the next one couldn't be recognised.
 - “No” is remembered, so the app doesn't ask again. “Stopped” keeps the history and ends the total. Both can be undone with “It repeats”.
 - The [Forecast](forecast.md) uses the due dates and amounts of the payments you said yes to.
-- Reminders before a due date are not built.
+- A payment that is due soon, got dearer or is missing also shows under [Alerts](alerts.md).
 
 ## Where it is in the code
 

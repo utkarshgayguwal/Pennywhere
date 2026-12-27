@@ -44,6 +44,7 @@ One example, all the way through: you pay ₹250 at a café from your SBI accoun
 | [Goals](goals.md) | Do I save enough for what I want? |
 | [Loans](loans.md) | When does my loan end, and what do I save by paying extra? |
 | [Forecast](forecast.md) | What will my bank accounts hold in the coming months? |
+| [Alerts](alerts.md) | What needs my attention now? |
 | [Tags](tags.md) | What did the whole trip cost? |
 | [Net worth](net-worth.md) | What do I own, less what I owe? |
 | [Reports](reports.md) | How does it develop over time, and how do I get it into a spreadsheet? |

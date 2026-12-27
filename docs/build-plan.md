@@ -1,6 +1,6 @@
 # Build plan
 
-**Status on 27 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, and so are grouped matches, so its step 1 is complete. From its step 2, budgets, splits, tags and net worth are built, so it is complete. Its step 3, reports, and step 5, admin access, are built too, so stage 2 is complete. From stage 3, savings goals, the loan planner and the forecast are built, so its step 1 is complete. Alerts and question templates come next. Update this file as steps are completed.
+**Status on 27 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, and so are grouped matches, so its step 1 is complete. From its step 2, budgets, splits, tags and net worth are built, so it is complete. Its step 3, reports, and step 5, admin access, are built too, so stage 2 is complete. From stage 3, savings goals, the loan planner and the forecast are built, so its step 1 is complete. From its step 2, alerts are built. Question templates come next. Update this file as steps are completed.
 
 ## To-do list
 
@@ -39,7 +39,8 @@ Everything that is done and everything that is left, in the order to build it. T
 - [x] Savings goals
 - [x] Loan planner
 - [x] Forecast
-- [ ] Alerts and question templates
+- [x] Alerts
+- [ ] Question templates
 - [ ] Family sharing, more currencies and GST tagging
 
 **Future scope**
@@ -100,6 +101,8 @@ Build in this order. Stage 1 is the first version for daily use.
    - **Done.** Loan planner: when a loan ends, what it still costs, and what paying extra saves.
    - **Done.** Forecast: what the bank accounts will probably hold, month by month, with planned amounts.
 2. Alerts and question templates.
+   - **Done.** Alerts: eight kinds, each with its own limit and switch, shown in the app.
+   - Question templates.
 3. Family sharing, more currencies and GST tagging.
 
 The riskiest part is reading the PDFs, since every bank lays them out differently. That is why one real bank comes second, before any charts.
@@ -140,7 +143,7 @@ The frontend uses TanStack Query and React Router.
 ## Left for later from step 5
 
 - A recurring payment is recognised by its shop or person, so one without a name, such as a cash withdrawal, can't be marked.
-- Reminders before a due date come with alerts in stage 3.
+- Alerts by email. They are shown only in the app, because no mail service is set up.
 - Money lent to a friend as a real loan, with a balance of who owes what. “Friends” covers shared costs only.
 
 ## Left for later from step 6
