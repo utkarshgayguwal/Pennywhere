@@ -11,9 +11,9 @@ import type { Choice } from '../imports/choices'
 import type { BankAccount } from '../settings/data'
 import { useSaveEntry, type Entry } from './data'
 
-type Props = { entry: Entry | null; /** The category a new entry starts with. */ categoryId?: number; accounts: BankAccount[]; choices: Choice[]; onClose: () => void }
+type Props = { entry: Entry | null; accounts: BankAccount[]; choices: Choice[]; onClose: () => void }
 
-export function EntryDialog({ entry, categoryId, accounts, choices, onClose }: Props) {
+export function EntryDialog({ entry, accounts, choices, onClose }: Props) {
   const save = useSaveEntry()
   // Money can be held in these, so a payment can be made from them.
   const holders = choices.filter((choice) => choice.group === 'moved').sort((a, b) => a.name.localeCompare(b.name))
@@ -109,7 +109,7 @@ export function EntryDialog({ entry, categoryId, accounts, choices, onClose }: P
             </optgroup>
           )}
         </SelectField>
-        <SelectField label="Category" name="category_id" required defaultValue={entry?.category.id ?? categoryId ?? ''} error={fieldError(save.error, 'category_id')}>
+        <SelectField label="Category" name="category_id" required defaultValue={entry?.category.id ?? ''} error={fieldError(save.error, 'category_id')}>
           <option value="" disabled>
             Choose a category
           </option>

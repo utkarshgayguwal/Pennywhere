@@ -7,8 +7,8 @@
 | What happens | What you do in the app | Asha's balance |
 | --- | --- | --- |
 | You send Asha ₹2,000 over UPI | Choose *Asha* as the category of that payment | Owes you ₹2,000 |
-| Asha gives back ₹500 in cash | “Add payment”, “I received”, into Cash | Owes you ₹1,500 |
-| Asha pays ₹300 for your dinner | “Add payment”, “I paid”, paid from *Asha*, category *Eating out* | Owes you ₹1,200 |
+| Asha gives back ₹500 in cash | “Add payment”, “Asha gave me money”, received in Cash | Owes you ₹1,500 |
+| Asha pays ₹300 for your dinner | “Add payment”, “Asha paid for me”, *Eating out* | Owes you ₹1,200 |
 
 Your spending is ₹300, for the dinner. The ₹2,000 is not spending, because it is still yours. The ₹500 is not income, because it was yours before.
 
@@ -20,8 +20,8 @@ Your spending is ₹300, for the dinner. The ₹2,000 is not spending, because i
 | The payment | Where |
 | --- | --- |
 | Is in a bank statement | In the import preview or on the Transactions screen, choose the person as its category, under “Lent and borrowed” |
-| Was in cash | **Add payment** beside the person |
-| Was made by them for you | **Add payment**, and choose the person at “Paid from” |
+| Was in cash, or isn't in a statement yet | **Add payment** beside the person: “I gave Asha money” or “Asha gave me money” |
+| Was made by them for you | **Add payment** beside the person: “Asha paid for me”, and what it was for |
 | Was only partly for them | “Split between categories…”, such as ₹300 *Eating out*, ₹300 *Asha* and ₹300 *Ravi* |
 
 3. The screen shows what is owed to you and what you owe, the largest amount first. People with a balance of zero are under “Settled”.
@@ -37,7 +37,8 @@ Use one of the two for the same money, not both.
 
 ## Rules worth knowing
 
-- **They will never pay it back?** Add an entry paid from that person, with a category such as *Family and gifts*. The balance goes down and the amount becomes spending.
+- “Add payment” is always about the person you pressed it for. To move a payment to someone else, edit it on the Transactions screen.
+- **They will never pay it back?** Press “Add payment” beside them, choose “Asha paid for me” and a category such as *Family and gifts*. The balance goes down and the amount becomes spending.
 - **A shop is not remembered for a person by itself.** You pay a café bill for Asha, but the next bill there is your own. The app asks “Always use Asha for this shop?” instead.
 - **“Free to spend” takes off what you lent** and adds what came back, because that is money you can or can't use now.
 - **Net worth counts both directions:** someone who owes you is under “You own”, and someone you owe is under “You owe”.

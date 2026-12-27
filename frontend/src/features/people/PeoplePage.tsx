@@ -6,8 +6,8 @@ import { formatDate } from '../../lib/date'
 import { formatRupees } from '../../lib/money'
 import { useCategoryChoices } from '../imports/choices'
 import { useBankAccounts } from '../settings/data'
-import { EntryDialog } from '../transactions/EntryDialog'
 import { usePeople, type Person } from './data'
+import { PaymentDialog } from './PaymentDialog'
 import { PersonDialog } from './PersonDialog'
 import { balanceText } from './words'
 
@@ -20,6 +20,7 @@ export function PeoplePage() {
   const all = people.data?.people ?? []
   const open = all.filter((person) => person.balance !== '0.00')
   const settled = all.filter((person) => person.balance === '0.00')
+  const paying = all.find((person) => person.id === payingId)
   const edited = all.find((person) => person.id === editing)
   const row = (person: Person) => <Row key={person.id} person={person} canPay={!!choices.data && !!accounts.data} onPay={() => setPayingId(person.id)} onEdit={() => setEditing(person.id)} />
 
@@ -55,8 +56,8 @@ export function PeoplePage() {
         )}
       </div>
       {(editing === 'new' || edited) && <PersonDialog person={edited ?? null} onClose={() => setEditing(null)} />}
-      {payingId !== null && accounts.data && choices.data && (
-        <EntryDialog entry={null} categoryId={payingId} accounts={accounts.data} choices={choices.data} onClose={() => setPayingId(null)} />
+      {paying && accounts.data && choices.data && (
+        <PaymentDialog person={paying} accounts={accounts.data} choices={choices.data} onClose={() => setPayingId(null)} />
       )}
     </>
   )
