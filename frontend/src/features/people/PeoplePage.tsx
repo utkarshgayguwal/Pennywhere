@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '../../components/Button'
 import { ErrorMessage } from '../../components/Message'
+import { PageHeader } from '../../components/PageHeader'
 import { formatDate } from '../../lib/date'
 import { formatRupees } from '../../lib/money'
 import { useCategoryChoices } from '../imports/choices'
@@ -26,15 +27,11 @@ export function PeoplePage() {
 
   return (
     <>
-      <header className="flex items-start justify-between gap-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Who owes what</h1>
-          <p className="mt-1 max-w-prose text-muted">Money you lent and borrowed. It is not spending when you lend it, and not income when it comes back.</p>
-        </div>
+      <PageHeader title="Who owes what" note="Money you lent and borrowed. It is not spending when you lend it, and not income when it comes back.">
         <Button disabled={!people.data} onClick={() => setEditing('new')}>
           Add person
         </Button>
-      </header>
+      </PageHeader>
       <div className="mt-6 max-w-3xl">
         <ErrorMessage error={people.error ?? accounts.error ?? choices.error} />
         {people.isPending && <p className="text-muted">Loading…</p>}
@@ -74,8 +71,8 @@ function Total({ name, amount }: { name: string; amount: string }) {
 
 function Row({ person, canPay, onPay, onEdit }: { person: Person; canPay: boolean; onPay: () => void; onEdit: () => void }) {
   return (
-    <li className="flex items-start justify-between gap-4 border-b border-line py-4">
-      <div className="min-w-0">
+    <li className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-line py-4">
+      <div className="min-w-0 grow basis-56">
         <h3 className="font-medium break-words">{person.name}</h3>
         <p className="tabular-nums">{balanceText(person.balance)}</p>
         {person.last_on ? (
@@ -86,7 +83,7 @@ function Row({ person, canPay, onPay, onEdit }: { person: Person; canPay: boolea
           <p className="text-sm text-muted">No payments yet</p>
         )}
       </div>
-      <div className="flex shrink-0 gap-1">
+      <div className="flex shrink-0 gap-1 max-sm:-ml-2">
         <Button look="quiet" aria-label={`Add payment with ${person.name}`} disabled={!canPay} onClick={onPay}>
           Add payment
         </Button>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../../components/Button'
 import { ErrorMessage } from '../../components/Message'
+import { PageHeader } from '../../components/PageHeader'
 import { fieldError } from '../../lib/api'
 import { cleanAmount } from '../../lib/money'
 import { AlertLine } from './AlertLine'
@@ -15,28 +16,24 @@ export function AlertsPage() {
 
   return (
     <>
-      <header className="flex items-start justify-between gap-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Alerts</h1>
-          <p className="mt-1 max-w-prose text-muted">What needs your attention now. An alert goes away by itself when it is no longer true.</p>
-        </div>
+      <PageHeader title="Alerts" note="What needs your attention now. An alert goes away by itself when it is no longer true.">
         {unread.length > 1 && (
           <Button look="secondary" disabled={read.isPending} onClick={() => read.mutate(unread.map((alert) => alert.key))}>
             Mark all as read
           </Button>
         )}
-      </header>
+      </PageHeader>
       <div className="mt-6 max-w-3xl">
         <ErrorMessage error={alerts.error ?? read.error} />
         {alerts.isPending && <p className="text-muted">Loading…</p>}
         {alerts.data && unread.length === 0 && <p>Nothing new.</p>}
         <ul>
           {unread.map((alert) => (
-            <li key={alert.key} className="flex items-start justify-between gap-4 border-b border-line py-4">
-              <div className="min-w-0">
+            <li key={alert.key} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-line py-4">
+              <div className="min-w-0 grow basis-64">
                 <AlertLine alert={alert} />
               </div>
-              <Button look="quiet" className="shrink-0" aria-label={`Mark as read: ${alertText(alert).text}`} disabled={read.isPending} onClick={() => read.mutate([alert.key])}>
+              <Button look="quiet" className="shrink-0 max-sm:-ml-2" aria-label={`Mark as read: ${alertText(alert).text}`} disabled={read.isPending} onClick={() => read.mutate([alert.key])}>
                 Mark as read
               </Button>
             </li>

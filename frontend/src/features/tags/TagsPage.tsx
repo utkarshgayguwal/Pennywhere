@@ -54,13 +54,13 @@ function Row({ tag, onRename, onDelete }: { tag: Tag; onRename: () => void; onDe
         </Link>
         <span className="text-lg font-medium whitespace-nowrap tabular-nums">{formatRupees(tag.spent)}</span>
       </div>
-      <div className="mt-1 flex items-center justify-between gap-4 text-sm text-muted">
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 text-sm text-muted">
         <span>
           {tag.from && tag.to
             ? `${payments(tag.count)}, ${tag.from === tag.to ? formatDate(tag.from) : `${formatDate(tag.from)} to ${formatDate(tag.to)}`}`
             : 'No payments have this tag now.'}
         </span>
-        <span className="flex shrink-0 gap-1">
+        <span className="flex shrink-0 gap-1 max-sm:-ml-2">
           <Button look="quiet" aria-label={`Rename ${tag.name}`} onClick={onRename}>
             Rename
           </Button>

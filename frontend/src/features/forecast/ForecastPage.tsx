@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { Button } from '../../components/Button'
 import { SelectField } from '../../components/Field'
 import { ErrorMessage } from '../../components/Message'
+import { PageHeader } from '../../components/PageHeader'
 import { formatDate } from '../../lib/date'
 import { formatRupees } from '../../lib/money'
 import { monthName, today } from '../../lib/period'
@@ -19,13 +20,9 @@ export function ForecastPage() {
 
   return (
     <>
-      <header className="flex items-start justify-between gap-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Forecast</h1>
-          <p className="mt-1 max-w-prose text-muted">What your bank accounts will probably hold in the coming months. It is an estimate from what is usual for you.</p>
-        </div>
+      <PageHeader title="Forecast" note="What your bank accounts will probably hold in the coming months. It is an estimate from what is usual for you.">
         <Button onClick={() => setEditing('new')}>Add something planned</Button>
-      </header>
+      </PageHeader>
       <div className="mt-6 max-w-4xl">
         <ErrorMessage error={forecast.error} />
         {forecast.isPending && <p className="text-muted">Loading…</p>}
@@ -54,8 +51,8 @@ function Result({ forecast, ahead, onAhead }: { forecast: Forecast; ahead: numbe
 
   return (
     <>
-      <div className="flex items-start justify-between gap-6">
-        <div>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+        <div className="grow basis-80">
           <p className={`text-lg font-semibold ${runs_out ? 'text-danger' : ''}`}>{resultText(months, runs_out)}</p>
           <p className="mt-1 text-sm text-muted">
             Your statements reach {known_until && formatDate(known_until)}. Your bank accounts then held {formatRupees(now)}.
@@ -72,7 +69,7 @@ function Result({ forecast, ahead, onAhead }: { forecast: Forecast; ahead: numbe
         </div>
       </div>
       <ForecastChart past={past} months={months} />
-      <table className="mt-6 w-full table-fixed text-left text-sm tabular-nums">
+      <table className="list-table mt-6 w-full table-fixed text-left text-sm tabular-nums">
         <thead>
           <tr className="border-b border-control">
             <th className="py-2 font-medium">Month</th>
@@ -105,19 +102,19 @@ function MonthRow({ month }: { month: ForecastMonth }) {
 
   return (
     <tr className="border-b border-line align-top">
-      <th className="py-3 font-normal">
+      <th data-place="wide" className="py-3 font-normal max-md:font-medium">
         {monthName(month.month)}
-        {note && <span className="block text-muted">{note}</span>}
+        {note && <span className="block font-normal text-muted">{note}</span>}
         {month.planned.map((planned, index) => (
-          <span key={index} className="block break-words text-muted">
+          <span key={index} className="block font-normal break-words text-muted">
             with {plannedText(planned)}
           </span>
         ))}
       </th>
-      <td className="py-3 text-right">{formatRupees(month.in)}</td>
-      <td className="py-3 text-right">{formatRupees(month.recurring)}</td>
-      <td className="py-3 text-right">{formatRupees(month.other)}</td>
-      <td className={`py-3 text-right font-medium ${month.end.startsWith('-') ? 'text-danger' : ''}`}>{formatRupees(month.end)}</td>
+      <td data-label="Comes in" className="py-3 text-right">{formatRupees(month.in)}</td>
+      <td data-label="Recurring payments" className="py-3 text-right">{formatRupees(month.recurring)}</td>
+      <td data-label="Other payments" className="py-3 text-right">{formatRupees(month.other)}</td>
+      <td data-label="At the end" className={`py-3 text-right font-medium ${month.end.startsWith('-') ? 'text-danger' : ''}`}>{formatRupees(month.end)}</td>
     </tr>
   )
 }

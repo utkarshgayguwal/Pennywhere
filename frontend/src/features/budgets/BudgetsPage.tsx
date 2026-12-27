@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '../../components/Button'
 import { ErrorMessage } from '../../components/Message'
+import { PageHeader } from '../../components/PageHeader'
 import { PeriodSteps } from '../../components/PeriodBar'
 import { formatRupees } from '../../lib/money'
 import { monthName, periodAround, shiftPeriod, today, type Period } from '../../lib/period'
@@ -22,15 +23,11 @@ export function BudgetsPage() {
 
   return (
     <>
-      <header className="flex items-start justify-between gap-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Budgets</h1>
-          <p className="mt-1 max-w-prose text-muted">The most you want to spend in a category. Refunds are taken off, and moving your own money doesn’t count.</p>
-        </div>
+      <PageHeader title="Budgets" note="The most you want to spend in a category. Refunds are taken off, and moving your own money doesn’t count.">
         <Button disabled={!budgets.data || !choices.data} onClick={() => setEditing('new')}>
           Add budget
         </Button>
-      </header>
+      </PageHeader>
       <div className="mt-6 flex">
         <PeriodSteps period={period} onStep={(steps) => setParams({ month: shiftPeriod('month', period, steps).from.slice(0, 7) })} />
       </div>

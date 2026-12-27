@@ -15,7 +15,7 @@ export function ExtraPlanner({ loan }: { loan: Loan }) {
   return (
     <div className="mt-4 rounded-lg border border-line bg-surface p-5">
       <form
-        className="flex items-end gap-4"
+        className="flex flex-wrap items-end gap-4"
         onSubmit={(event) => {
           event.preventDefault()
           const form = new FormData(event.currentTarget)
@@ -44,37 +44,39 @@ function Years({ now, plan }: { now: PayBack; plan: ExtraPlan | undefined }) {
   const cell = 'py-2 text-right'
 
   return (
-    <table className="mt-5 w-full table-fixed text-left text-sm tabular-nums">
-      <thead>
-        <tr className="border-b border-control">
-          <th className="py-2 font-medium">Year</th>
-          <th className={`${cell} font-medium`}>Interest</th>
-          {plan && <th className={`${cell} font-medium`}>With extra</th>}
-          <th className={`${cell} font-medium`}>Still owed at the end</th>
-          {plan && <th className={`${cell} font-medium`}>With extra</th>}
-        </tr>
-      </thead>
-      <tbody>
-        {now.years.map((year) => (
-          <tr key={year.year} className="border-b border-line">
-            <th className="py-2 font-normal">{year.year}</th>
-            <td className={cell}>{formatRupees(year.interest)}</td>
-            {plan && <td className={cell}>{formatRupees(withExtra.get(year.year)?.interest ?? '0.00')}</td>}
-            <td className={cell}>{formatRupees(year.owed)}</td>
-            {plan && <td className={cell}>{formatRupees(withExtra.get(year.year)?.owed ?? '0.00')}</td>}
+    <div className="mt-5 overflow-x-auto overscroll-x-contain">
+      <table className={`w-full table-fixed text-left text-sm tabular-nums ${plan ? 'min-w-xl' : ''}`}>
+        <thead>
+          <tr className="border-b border-control">
+            <th className="py-2 font-medium">Year</th>
+            <th className={`${cell} font-medium`}>Interest</th>
+            {plan && <th className={`${cell} font-medium`}>With extra</th>}
+            <th className={`${cell} font-medium`}>Still owed at the end</th>
+            {plan && <th className={`${cell} font-medium`}>With extra</th>}
           </tr>
-        ))}
-      </tbody>
-      <tfoot>
-        <tr className="font-medium">
-          <th className="py-2 font-medium">Altogether</th>
-          <td className={cell}>{formatRupees(now.interest)}</td>
-          {plan && <td className={cell}>{formatRupees(plan.interest)}</td>}
-          <td className={cell}>{ending(now)}</td>
-          {plan && <td className={cell}>{ending(plan)}</td>}
-        </tr>
-      </tfoot>
-    </table>
+        </thead>
+        <tbody>
+          {now.years.map((year) => (
+            <tr key={year.year} className="border-b border-line">
+              <th className="py-2 font-normal">{year.year}</th>
+              <td className={cell}>{formatRupees(year.interest)}</td>
+              {plan && <td className={cell}>{formatRupees(withExtra.get(year.year)?.interest ?? '0.00')}</td>}
+              <td className={cell}>{formatRupees(year.owed)}</td>
+              {plan && <td className={cell}>{formatRupees(withExtra.get(year.year)?.owed ?? '0.00')}</td>}
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr className="font-medium">
+            <th className="py-2 font-medium">Altogether</th>
+            <td className={cell}>{formatRupees(now.interest)}</td>
+            {plan && <td className={cell}>{formatRupees(plan.interest)}</td>}
+            <td className={cell}>{ending(now)}</td>
+            {plan && <td className={cell}>{ending(plan)}</td>}
+          </tr>
+        </tfoot>
+      </table>
+    </div>
   )
 }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../../components/Button'
 import { ErrorMessage } from '../../components/Message'
+import { PageHeader } from '../../components/PageHeader'
 import { formatDate } from '../../lib/date'
 import { formatRupees } from '../../lib/money'
 import { useGoals, type Goal, type GoalAccount } from './data'
@@ -20,15 +21,11 @@ export function GoalsPage() {
 
   return (
     <>
-      <header className="flex items-start justify-between gap-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Goals</h1>
-          <p className="mt-1 max-w-prose text-muted">What you are saving for, and whether you get there in time. A goal is only a plan: it never moves money.</p>
-        </div>
+      <PageHeader title="Goals" note="What you are saving for, and whether you get there in time. A goal is only a plan: it never moves money.">
         <Button disabled={!goals.data} onClick={() => setEditing('new')}>
           Add goal
         </Button>
-      </header>
+      </PageHeader>
       <div className="mt-6 max-w-3xl">
         <ErrorMessage error={goals.error} />
         {goals.isPending && <p className="text-muted">Loading…</p>}
@@ -62,8 +59,8 @@ type RowProps = { goal: Goal; account: GoalAccount | undefined; onEdit: () => vo
 function Row({ goal, account, onEdit, onSetAside }: RowProps) {
   return (
     <li className="border-b border-line py-5">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+        <div className="min-w-0 grow basis-56">
           <h2 className="font-medium break-words">
             {goal.name}
             <GoalStatus goal={goal} />
@@ -73,7 +70,7 @@ function Row({ goal, account, onEdit, onSetAside }: RowProps) {
             {goal.target_date ? 'kept in' : 'Kept in'} {account?.name.replace(' > ', ' › ')}
           </p>
         </div>
-        <div className="flex shrink-0 gap-1">
+        <div className="flex shrink-0 gap-1 max-sm:-ml-2">
           {!goal.counts_all && (
             <Button look="quiet" aria-label={`Set aside for ${goal.name}`} onClick={onSetAside}>
               Set aside

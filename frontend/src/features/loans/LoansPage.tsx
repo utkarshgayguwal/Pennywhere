@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../../components/Button'
 import { ErrorMessage } from '../../components/Message'
+import { PageHeader } from '../../components/PageHeader'
 import { formatDate } from '../../lib/date'
 import { formatRupees } from '../../lib/money'
 import { monthName } from '../../lib/period'
@@ -16,13 +17,9 @@ export function LoansPage() {
 
   return (
     <>
-      <header className="flex items-start justify-between gap-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Loans</h1>
-          <p className="mt-1 max-w-prose text-muted">When each loan ends, what it still costs you, and what you save by paying extra.</p>
-        </div>
+      <PageHeader title="Loans" note="When each loan ends, what it still costs you, and what you save by paying extra.">
         <Button onClick={() => setEditing('new')}>Add loan</Button>
-      </header>
+      </PageHeader>
       <div className="mt-6 max-w-3xl">
         <ErrorMessage error={loans.error} />
         {loans.isPending && <p className="text-muted">Loading…</p>}
@@ -71,7 +68,7 @@ function Row({ loan, onEdit }: { loan: Loan; onEdit: () => void }) {
         <p className="mt-3">Paid back. You can remove it, or enter what you still owe if the bank says otherwise.</p>
       ) : (
         <>
-          <dl className="mt-3 grid grid-cols-3 gap-4">
+          <dl className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
             <Fact name="Still owed today" value={formatRupees(loan.owed)} />
             <Fact name="Ends" value={monthName(plan.end)} note={plan.months === 1 ? '1 EMI left' : `${plan.months} EMIs left`} />
             <Fact name="Interest still to pay" value={formatRupees(plan.interest)} />
