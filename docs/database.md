@@ -66,6 +66,7 @@ The design has 30 app tables, plus the role tables that Spatie’s package creat
 | `goals` | Savings targets | name, target_amount, target_date, ledger_account_id, counts_all (everything in the account, or only what was set aside) |
 | `goal_savings` | What was set aside for a goal, below zero when taken out again | goal_id, saved_on, amount |
 | `loans` | Loans for the planner, as typed from the bank's papers | name, owed_amount, owed_on, yearly_rate, emi, emi_day |
+| `planned_amounts` | Money expected in the forecast that the past can't show | name, direction, amount, month (its first day), is_monthly |
 | `alert_rules` | When to tell you something | type, conditions, channel, is_active |
 | `alerts` | Alerts already raised | alert_rule_id, message, read_at |
 | `access_grants` | An admin's request to see your money, and your answer | admin_id, scope, reason, granted_at, expires_at, declined_at, revoked_at |
