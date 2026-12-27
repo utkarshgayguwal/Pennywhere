@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { page } from './content'
 import './landing.css'
+import { Also } from './sections/Also'
 import { Faq } from './sections/Faq'
 import { Footer } from './sections/Footer'
 import { Scenes } from './sections/Scenes'
@@ -23,6 +24,7 @@ export function LandingPage() {
       <TopBar isPaused={isPaused} onPause={setPaused} />
       <main>
         <Scenes isPaused={isPaused} />
+        <Also />
         <Faq />
       </main>
       <Footer />

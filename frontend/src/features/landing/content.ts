@@ -111,6 +111,11 @@ export const scenes: Scene[] = [
   },
 ]
 
+export const also = {
+  title: 'Also inside',
+  items: ['Search every payment', 'Tag a trip or a wedding', 'Split one bill between categories', 'Add cash by hand', 'Remember who owes you', 'See what you own, less what you owe', 'Move money between accounts without counting it as spending', 'Open the real ledger underneath'],
+}
+
 export const questions = {
   title: 'Questions',
   items: [
