@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\MerchantController;
 use App\Http\Controllers\Api\MonthController;
 use App\Http\Controllers\Api\NetWorthController;
 use App\Http\Controllers\Api\PasskeyController;
+use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\PersonController;
 use App\Http\Controllers\Api\RecurringController;
 use App\Http\Controllers\Api\ReportController;
@@ -41,6 +42,9 @@ Route::middleware('throttle:sign-in')->group(function () {
     Route::post('register', [AuthController::class, 'register']);
     Route::post('login', [AuthController::class, 'login']);
 });
+
+Route::post('forgot-password', [PasswordResetController::class, 'store'])->middleware('throttle:forgot-password');
+Route::post('reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:reset-password');
 
 Route::middleware('throttle:passkey-sign-in')->group(function () {
     Route::post('login/passkey/options', [PasskeyController::class, 'startSignIn']);

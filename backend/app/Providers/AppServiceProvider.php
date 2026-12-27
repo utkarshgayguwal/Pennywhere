@@ -56,6 +56,14 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(30)->by('ip:'.$request->ip()),
         ]);
 
+        // By email alone, so that nobody can fill someone's inbox from many places.
+        RateLimiter::for('forgot-password', fn (Request $request) => [
+            Limit::perHour(5)->by('email:'.Str::lower((string) $request->string('email'))),
+            Limit::perMinute(10)->by('ip:'.$request->ip()),
+        ]);
+
+        RateLimiter::for('reset-password', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
         // A passkey can't be guessed, so this only keeps the server from being flooded.
         RateLimiter::for('passkey-sign-in', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
 
