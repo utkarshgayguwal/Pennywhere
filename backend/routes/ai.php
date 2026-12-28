@@ -11,5 +11,4 @@ Mcp::local('pennywhere', PennywhereServer::class);
 
 // For an AI app that knows a token of the user.
 Mcp::web('mcp', PennywhereServer::class)
-    ->middleware(['auth:sanctum', EnsureUserIsActive::class, CheckAbilities::class.':'.AiConnectionService::ABILITY, 'throttle:ask-as-ai'])
-    ->name('mcp');
+    ->middleware(['auth:sanctum', EnsureUserIsActive::class, CheckAbilities::class.':'.AiConnectionService::ABILITY, 'throttle:ask-as-ai']);

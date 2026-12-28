@@ -38,7 +38,7 @@ class AiConnectionTest extends TestCase
 
         $made = $this->postJson('/api/ai-connections', ['name' => 'opencode', 'password' => 'correct-horse-battery'])->assertCreated()
             ->assertJsonPath('data.connection.name', 'opencode')
-            ->assertJsonPath('data.url', url('/mcp'));
+            ->assertJsonPath('data.url', config('app.url').'/mcp');
 
         $token = $made->json('data.token');
         $this->assertStringNotContainsString($token, $this->getJson('/api/ai-connections')->assertOk()->assertJsonCount(1, 'data')->content());

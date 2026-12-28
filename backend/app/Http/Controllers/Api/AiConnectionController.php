@@ -26,7 +26,8 @@ class AiConnectionController extends Controller
         return $this->created([
             'connection' => new AiConnectionResource($token->accessToken),
             'token' => $token->plainTextToken,
-            'url' => route('mcp'),
+            // Not the address of this request, which can be the website's.
+            'url' => rtrim(config('app.url'), '/').'/mcp',
         ], 'Connection created.');
     }
 
