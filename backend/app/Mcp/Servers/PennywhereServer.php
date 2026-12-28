@@ -13,6 +13,7 @@ use App\Mcp\Tools\MonthlyTotals;
 use App\Mcp\Tools\NetWorthTotals;
 use App\Mcp\Tools\PeriodTotals;
 use App\Mcp\Tools\RecurringTotals;
+use App\Mcp\Tools\TagTotals;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -44,5 +45,6 @@ class PennywhereServer extends Server
         LoanTotals::class,
         LoanExtra::class,
         ForecastTotals::class,
+        TagTotals::class,
     ];
 }
