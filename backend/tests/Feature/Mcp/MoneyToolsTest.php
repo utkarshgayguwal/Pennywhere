@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Mcp;
 
-use App\Enums\EntrySource;
 use App\Enums\Frequency;
 use App\Enums\RecurringKind;
 use App\Enums\RecurringStatus;
@@ -16,45 +15,19 @@ use App\Mcp\Tools\RecurringTotals;
 use App\Models\BankAccount;
 use App\Models\RecurringItem;
 use App\Models\User;
-use App\Services\Ledger\LedgerService;
 use App\Services\Reports\LedgerTotals;
-use Brick\Math\BigDecimal;
-use Laravel\Mcp\Server\Testing\TestResponse;
+use Illuminate\Support\Facades\File;
 use ReflectionProperty;
 use RuntimeException;
+use Tests\Support\AsksMoneyTools;
 use Tests\Support\MakesPayments;
 use Tests\TestCase;
 
 class MoneyToolsTest extends TestCase
 {
-    use MakesPayments;
+    use AsksMoneyTools, MakesPayments;
 
     private const array APRIL = ['from' => '2026-04-01', 'to' => '2026-04-30'];
-
-    private User $user;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->travelTo('2026-05-10 12:00:00');
-        $this->user = $this->registeredUser();
-    }
-
-    private function move(string $date, string $amount, string $from, string $to, ?User $user = null): void
-    {
-        $user ??= $this->user;
-        $account = fn (string $name) => $user->ledgerAccounts()->where('name', $name)->sole();
-        app(LedgerService::class)->move($user, $date, 'Sample', EntrySource::Import, $account($to), $account($from), BigDecimal::of($amount));
-    }
-
-    /**
-     * @param  class-string  $tool
-     * @param  array<string, string>  $input
-     */
-    private function ask(string $tool, array $input = []): TestResponse
-    {
-        return PennywhereServer::actingAs($this->user)->tool($tool, $input);
-    }
 
     public function test_it_adds_up_a_period(): void
     {
@@ -173,7 +146,8 @@ class MoneyToolsTest extends TestCase
     {
         $tools = (new ReflectionProperty(PennywhereServer::class, 'tools'))->getDefaultValue();
 
-        $this->assertCount(5, $tools);
+        // Every file but MoneyTool itself, so that none is forgotten.
+        $this->assertCount(count(File::files(app_path('Mcp/Tools'))) - 1, $tools);
         foreach ($tools as $tool) {
             $this->assertTrue(app($tool)->annotations()['readOnlyHint'] ?? false, $tool);
         }
