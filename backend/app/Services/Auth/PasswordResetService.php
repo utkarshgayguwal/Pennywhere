@@ -11,7 +11,7 @@ use Illuminate\Validation\ValidationException;
 class PasswordResetService
 {
     /**
-     * Saves the new password and signs the user out everywhere. Passkeys stay.
+     * Saves the new password and signs the user out everywhere, which includes AI apps. Passkeys stay.
      *
      * @param  array{email: string, token: string, password: string}  $data
      */
@@ -26,6 +26,7 @@ class PasswordResetService
             ])->save();
 
             DB::table(config('session.table'))->where('user_id', $user->id)->delete();
+            $user->tokens()->delete();
         }));
 
         // The same answer for an unknown email, so that it tells nothing about who has an account.

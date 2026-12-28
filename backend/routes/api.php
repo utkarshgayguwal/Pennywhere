@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AccessGrantController;
 use App\Http\Controllers\Api\AdminController;
+use App\Http\Controllers\Api\AiConnectionController;
 use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BankAccountController;
@@ -71,6 +72,9 @@ Route::middleware(['auth:web', EnsureUserIsActive::class])->group(function () {
         Route::delete('passkeys/{passkey}', [PasskeyController::class, 'destroy']);
     });
 
+    Route::get('ai-connections', [AiConnectionController::class, 'index']);
+    Route::post('ai-connections', [AiConnectionController::class, 'store'])->middleware('throttle:connect-ai');
+    Route::delete('ai-connections/{id}', [AiConnectionController::class, 'destroy'])->whereNumber('id');
 
     Route::get('dashboard', [DashboardController::class, 'show']);
     Route::patch('dashboard', [DashboardController::class, 'update']);
