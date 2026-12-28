@@ -15,7 +15,7 @@ class AiConnectionTest extends TestCase
 {
     private function token(User $user): string
     {
-        return app(AiConnectionService::class)->connect($user, 'opencode')->plainTextToken;
+        return app(AiConnectionService::class)->connect($user, 'Claude Code')->plainTextToken;
     }
 
     private function ask(?string $token): TestResponse
@@ -34,10 +34,10 @@ class AiConnectionTest extends TestCase
     {
         $this->actingAs($this->registeredUser());
 
-        $this->postJson('/api/ai-connections', ['name' => 'opencode', 'password' => 'wrong'])->assertUnprocessable()->assertJsonStructure(['errors' => ['password']]);
+        $this->postJson('/api/ai-connections', ['name' => 'Claude Code', 'password' => 'wrong'])->assertUnprocessable()->assertJsonStructure(['errors' => ['password']]);
 
-        $made = $this->postJson('/api/ai-connections', ['name' => 'opencode', 'password' => 'correct-horse-battery'])->assertCreated()
-            ->assertJsonPath('data.connection.name', 'opencode')
+        $made = $this->postJson('/api/ai-connections', ['name' => 'Claude Code', 'password' => 'correct-horse-battery'])->assertCreated()
+            ->assertJsonPath('data.connection.name', 'Claude Code')
             ->assertJsonPath('data.url', config('app.url').'/mcp');
 
         $token = $made->json('data.token');
