@@ -32,18 +32,13 @@ export function useDisconnectAi() {
   })
 }
 
-/**
- * The opencode.json of version 1. opencode can also run commands and read files, which would go around the limits of
- * the token, so everything but Pennywhere is switched off.
- */
-export function openCodeSettings({ url, token }: Pick<NewConnection, 'url' | 'token'>): string {
-  return JSON.stringify(
-    {
-      $schema: 'https://opencode.ai/config.json',
-      permission: { '*': 'deny', 'pennywhere_*': 'allow' },
-      mcp: { pennywhere: { type: 'remote', url, oauth: false, headers: { Authorization: `Bearer ${token}` } } },
-    },
-    null,
-    2,
-  )
+/** The content of pennywhere.json. It is not called .mcp.json, so that only the command below connects Pennywhere. */
+export function claudeCodeSettings({ url, token }: Pick<NewConnection, 'url' | 'token'>): string {
+  return JSON.stringify({ mcpServers: { pennywhere: { type: 'http', url, headers: { Authorization: `Bearer ${token}` } } } }, null, 2)
 }
+
+/**
+ * Claude Code can also run commands and read files, which would go around the limits of the token. `--tools ""` switches
+ * all of that off, and `--strict-mcp-config` leaves out every other connected server.
+ */
+export const claudeCodeCommand = 'claude --tools "" --strict-mcp-config --mcp-config pennywhere.json --allowedTools "mcp__pennywhere"'

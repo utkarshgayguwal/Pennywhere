@@ -5,7 +5,7 @@ import { TextField } from '../../components/Field'
 import { ErrorMessage } from '../../components/Message'
 import { fieldError } from '../../lib/api'
 import { momentName, momentTime } from '../../lib/date'
-import { openCodeSettings, useAiConnections, useConnectAi, useDisconnectAi, type AiConnection, type NewConnection } from './data'
+import { claudeCodeCommand, claudeCodeSettings, useAiConnections, useConnectAi, useDisconnectAi, type AiConnection, type NewConnection } from './data'
 
 export function AiAppsPage() {
   const connections = useAiConnections()
@@ -81,7 +81,7 @@ function ConnectDialog({ onClose, onMade }: { onClose: () => void; onMade: (made
           connect.mutate({ name: String(form.get('name')), password: String(form.get('password')) }, { onSuccess: onMade })
         }}
       >
-        <TextField label="Name" name="name" required maxLength={60} autoComplete="off" defaultValue="opencode" hint="So that you know later which one it is." error={fieldError(connect.error, 'name')} />
+        <TextField label="Name" name="name" required maxLength={60} autoComplete="off" defaultValue="Claude Code" hint="So that you know later which one it is." error={fieldError(connect.error, 'name')} />
         <TextField
           label="Your password"
           name="password"
@@ -110,9 +110,10 @@ function TokenDialog({ made, onClose }: { made: NewConnection; onClose: () => vo
     <Dialog title="Copy this now" onClose={onClose}>
       <p className="text-sm">The token is shown only once. Whoever has it can read your totals until {momentName(made.connection.expires_at)}, so keep it to yourself.</p>
       <div className="mt-5 space-y-5">
-        <Copyable label="Address" text={made.url} />
-        <Copyable label="Token" text={made.token} />
-        <Copyable label="Or all of it for opencode" text={openCodeSettings(made)} note="Save it as opencode.json in a new, empty folder, and start opencode there. It also stops opencode from running commands and reading your files." />
+        <Copyable label="Settings for Claude Code" text={claudeCodeSettings(made)} note="Save it as pennywhere.json in a new, empty folder." />
+        <Copyable label="Command to start it" text={claudeCodeCommand} note="Run it in that folder, each time. It also stops Claude Code from running commands and reading your files." />
+        <Copyable label="Address, for another app" text={made.url} />
+        <Copyable label="Token, for another app" text={made.token} />
       </div>
       <div className="mt-6 flex justify-end">
         <Button onClick={onClose}>Done</Button>
