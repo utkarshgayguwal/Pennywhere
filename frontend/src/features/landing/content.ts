@@ -98,7 +98,7 @@ export const privacy = {
     { title: 'No bank login', text: 'We never ask for your bank password or UPI PIN.' },
     { title: 'No stored PDF', text: 'Your PDF and its password are never kept. The payments read from it are saved in your account.' },
     { title: 'No looking without asking', text: 'In the app, an admin can’t open your spending unless you allow it. You choose 1, 7 or 30 days, can stop it at any time, and see every look.' },
-    { title: 'No AI service', text: 'Fixed rules sort your payments. Nothing is sent to an AI service.' },
+    { title: 'No AI unless you want it', text: 'Fixed rules sort your payments. An AI gets your totals only if you connect one yourself.' },
   ],
 }
 
