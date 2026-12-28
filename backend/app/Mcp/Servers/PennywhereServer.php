@@ -6,6 +6,7 @@ use App\Mcp\Tools\BudgetTotals;
 use App\Mcp\Tools\CategoryTotals;
 use App\Mcp\Tools\ComparePeriods;
 use App\Mcp\Tools\MonthlyTotals;
+use App\Mcp\Tools\NetWorthTotals;
 use App\Mcp\Tools\PeriodTotals;
 use App\Mcp\Tools\RecurringTotals;
 use Laravel\Mcp\Server;
@@ -34,5 +35,6 @@ class PennywhereServer extends Server
         RecurringTotals::class,
         BudgetTotals::class,
         MonthlyTotals::class,
+        NetWorthTotals::class,
     ];
 }
