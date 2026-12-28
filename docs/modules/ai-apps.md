@@ -21,8 +21,23 @@ Pennywhere itself contains no AI. It only answers, in a common language for such
 | Compare periods | Two periods side by side, with the difference worked out |
 | Recurring totals | What leaves every month, in total and for each kind, such as subscriptions |
 | Budget totals | Each limit of a month, what is spent and what is left |
+| Monthly totals | Earned, spent and invested month by month, the average of a full month, and the share you kept |
+| Net worth totals | What you own less what you owe, today and month by month, and what people owe you in total |
+| Goal totals | How far each savings goal is, and whether you get there in time |
+| Loan totals | What is still owed, the EMIs, when each loan ends and the interest still to pay |
+| Loan extra | What paying more on a loan would save. Nothing is paid or changed |
+| Forecast totals | What your bank accounts will probably hold in 3, 6 or 12 months |
+| Tag totals | What was spent under each tag, such as “Goa trip” |
+| Records status | How complete your records are: payments to review, waiting statements and months to close |
 
-It never gets single payments, shops, people, account numbers or UPI IDs. It does get the names of your categories, so a category that you named after a person shows that name.
+Questions you can try:
+
+- “In which month did I spend the most this year?”
+- “If I pay ₹2,000 more on my bike loan every month, how much do I save?”
+- “Will I reach my laptop goal in time?”
+- “Can I trust the numbers for last month?”
+
+It never gets single payments, shops, people, account numbers or UPI IDs. It does get the names that you gave to categories, goals, loans and tags. If you named one after a person, such as a tag “Gift for Asha”, the AI sees that name.
 
 ## Two ways to connect
 
@@ -73,7 +88,7 @@ This is for the terminal. The Claude Code panel in VS Code has no place for this
 - **What the AI reads leaves Pennywhere.** It goes to the company behind the AI model. For Claude Code that is Anthropic.
 - **The start command matters.** Claude Code can run commands and read files. Without `--tools ""` it could read the database password in `backend/.env` and see everything. Pennywhere can't prevent that, because it happens outside of Pennywhere.
 - The token is a Laravel token, not the key of an AI company. It is shown once, works for 90 days, and is stored only as a hash.
-- A token opens nothing but these five questions. The rest of the server accepts only the sign-in of the website.
+- A token opens nothing but these questions. The rest of the server accepts only the sign-in of the website.
 - Making a token asks for your password. “Disconnect” ends it at once, and so do a password reset and a suspended account.
 - An AI app can ask 60 questions a minute with a token.
 - The app adds up all amounts, because an AI makes mistakes with sums. It can still put a right amount into a wrong sentence, so check what matters on the screen.
@@ -83,7 +98,7 @@ This is for the terminal. The Claude Code panel in VS Code has no place for this
 
 | Part | File |
 | --- | --- |
-| The five tools | `backend/app/Mcp/Tools/`. All extend `MoneyTool`, which checks the user |
+| The tools | `backend/app/Mcp/Tools/`. All extend `MoneyTool`, which checks the user |
 | What the AI is told about them | `backend/app/Mcp/Servers/PennywhereServer.php` |
 | Both ways in | `backend/routes/ai.php` |
 | The command for the same computer | `backend/app/Console/Commands/ServeMcp.php` |
