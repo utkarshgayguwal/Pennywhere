@@ -56,7 +56,8 @@ Route::middleware('throttle:passkey-sign-in')->group(function () {
     Route::post('login/passkey', [PasskeyController::class, 'signIn']);
 });
 
-Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function () {
+// Only the website's cookie, not "auth:sanctum": the token of an AI app must open nothing but routes/ai.php.
+Route::middleware(['auth:web', EnsureUserIsActive::class])->group(function () {
     Route::get('user', [AuthController::class, 'user']);
     Route::post('logout', [AuthController::class, 'logout']);
     Route::patch('settings', [SettingController::class, 'update']);
@@ -69,6 +70,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::patch('passkeys/{passkey}', [PasskeyController::class, 'update']);
         Route::delete('passkeys/{passkey}', [PasskeyController::class, 'destroy']);
     });
+
 
     Route::get('dashboard', [DashboardController::class, 'show']);
     Route::patch('dashboard', [DashboardController::class, 'update']);
