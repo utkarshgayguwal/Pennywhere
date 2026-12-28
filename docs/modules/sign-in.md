@@ -28,7 +28,7 @@ You add, rename and remove them under **Passkeys** in the settings. Your passwor
 
 1. The app gives the same answer whether or not the email has an account. So nobody can use this page to find out who uses the app.
 2. The link holds a long random code. The database keeps only a hash of it. The link works once, for 60 minutes.
-3. The new password signs you out on every device. If someone else had got in, they are out too. Your passkeys stay.
+3. The new password signs you out on every device. If someone else had got in, they are out too. It also disconnects your [AI apps](ai-apps.md). Your passkeys stay.
 
 ## Confirming your email
 

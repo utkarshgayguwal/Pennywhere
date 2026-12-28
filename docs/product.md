@@ -54,9 +54,11 @@ When you categorize a payment to a shop, the same merchant gets that category fr
 
 A bank payment can be added before its statement arrives. Later the app shows the statement's row that looks the same and asks whether it is one payment. Until the user says so, both count.
 
-## Asking questions (on hold)
+## Asking questions
 
-Asking in plain words, such as “food spending in March”, is not in the app. It waits until AI is added. Until then, the filters on the transactions screen answer the same questions.
+The user can connect an AI app of their own, such as opencode, and ask it about totals. See `docs/modules/ai-apps.md`.
+
+Asking in plain words inside the app, such as “food spending in March”, is on hold until AI is added. The filters on the transactions screen answer the same questions.
 
 Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 

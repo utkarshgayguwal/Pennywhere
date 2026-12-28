@@ -17,6 +17,7 @@ backend/app/
   Parsers/             one parent class; each bank's class extends it
   Widgets/             one class per kind of dashboard block
   Jobs/                background work (ProcessStatementJob, SendPasswordResetJob)
+  Mcp/                 what a connected AI app can ask: one server, one class per tool
   Policies/            who may see or change a record
   Enums/               fixed lists such as account type
   Models/
@@ -36,7 +37,7 @@ Adding a bank means one new class that extends the parent, or a saved layout whe
 
 - Sanctum's cookie sign-in for the web app: an `HttpOnly` session cookie plus CSRF protection. No token is kept in browser storage. A password or a passkey starts the same session.
 - Anyone can register, always with the `user` role. The first admin is created by a terminal command, never through the website.
-- If a mobile app or outside client comes later, Sanctum can issue API tokens for it beside the cookie sign-in.
+- An AI app that the user connects gets a Sanctum token. It opens only `/mcp` in `routes/ai.php`: `routes/api.php` uses `auth:web`, so that no token works there.
 
 ## One response shape
 

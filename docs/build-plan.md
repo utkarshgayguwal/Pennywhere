@@ -44,14 +44,15 @@ Everything that is done and everything that is left, in the order to build it. T
 **Future scope**
 
 - [ ] Family sharing: people with their own accounts see and plan shared household costs together (**on hold**, Utkarsh, 27 December 2026). It makes sense once the app is online
-- [ ] Asking questions in plain words, together with AI (**on hold** until AI is added)
+- [x] Asking questions about totals from an AI app of your own, such as opencode, over MCP (28 December 2026)
+- [ ] Asking questions in plain words inside the app, together with AI (**on hold** until AI is added)
 - [ ] More banks, including on-screen layouts: marking the columns of a new bank's statement on screen, so that it needs no code. SBI, IndusInd and Airtel are enough for now (Utkarsh, 27 December 2026)
 - [ ] More currencies: payments and accounts in another currency, with the rate saved and totals in ₹ (**on hold**, Utkarsh, 27 December 2026). A statement in ₹ already covers paying abroad with an Indian card
 - [ ] GST tagging: the tax part of a payment, typed from the bill, with a monthly report (**on hold**, Utkarsh, 27 December 2026). Mostly useful for someone registered for GST
 
 **On hold until Utkarsh says so**
 
-- [ ] Any AI service
+- [ ] Any AI inside the app
 
 **Small ideas, not planned yet**
 
@@ -158,7 +159,8 @@ The frontend uses TanStack Query and React Router.
 ## Out of scope for now
 
 - **Future scope:** more banks and on-screen layouts for them, live bank connections, cancelling or negotiating bills, credit scores, asking questions in plain words (with AI), more currencies, GST tagging, family sharing.
-- **On hold until Utkarsh says otherwise:** any LLM or outside AI service.
+- **On hold until Utkarsh says otherwise:** any AI inside the app.
+- **Done.** Totals for an AI app that the user connects, over MCP.
 - **Done.** Signing in with a passkey.
 - **Done.** A landing page for visitors, with motion and two parts to try.
 - **Before opening the app to the public:** price, hosting, privacy policy, terms, a contact address and account deletion. The preview picture for shared links needs the final address.

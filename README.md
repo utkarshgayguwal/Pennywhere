@@ -17,6 +17,7 @@ It never asks for a bank login, and it doesn't keep the PDF. It reads statements
 | Every month | Dashboard, recurring payments, budgets, reports, CSV files |
 | Planning | Savings goals, loan planner, forecast, net worth, alerts, who owes what |
 | Records | Ledger with a trial balance, matching with the bank, closing a month |
+| AI apps | Your own AI app, such as opencode, can ask for totals over MCP. It never sees single payments |
 | Access | Password or passkey, password reset by email, and an admin who sees a user's money only while that user allows it |
 
 The [module guides](docs/modules/README.md) explain each part in plain words, with examples.
@@ -88,6 +89,10 @@ The app sends two emails: a link to choose a new password, and a link to confirm
 4. Stop `php artisan dev` and start it again.
 
 To try it, sign in and press “Email me a link” at the top of the screen. If nothing arrives, `php artisan queue:failed` lists emails that could not be sent, and the log says why.
+
+### Ask an AI app
+
+Connect one under **AI apps** in the settings, or follow the [guide](docs/modules/ai-apps.md) to run it on the same computer without a token.
 
 ### Good to know
 
