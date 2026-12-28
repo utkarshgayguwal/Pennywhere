@@ -21,7 +21,7 @@ export function AiAppsPage() {
         <dl className="grid gap-x-8 gap-y-4 rounded-lg border border-line bg-surface p-4 text-sm sm:grid-cols-2">
           <div>
             <dt className="font-medium">It can read</dt>
-            <dd className="mt-1 text-muted">Totals for a period, each category, recurring payments and budgets, and your category names</dd>
+            <dd className="mt-1 text-muted">Totals for a period, categories, budgets, tags and recurring payments, your net worth, goals, loans and forecast, and how complete your records are. This includes the names you gave to categories, goals, loans and tags</dd>
           </div>
           <div>
             <dt className="font-medium">It never gets</dt>
