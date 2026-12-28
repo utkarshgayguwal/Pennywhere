@@ -12,6 +12,7 @@ use App\Mcp\Tools\LoanTotals;
 use App\Mcp\Tools\MonthlyTotals;
 use App\Mcp\Tools\NetWorthTotals;
 use App\Mcp\Tools\PeriodTotals;
+use App\Mcp\Tools\RecordsStatus;
 use App\Mcp\Tools\RecurringTotals;
 use App\Mcp\Tools\TagTotals;
 use Laravel\Mcp\Server;
@@ -23,7 +24,7 @@ use Laravel\Mcp\Server\Attributes\Version;
  * What an AI app can ask about one user's money. Every tool only reads, and extends MoneyTool.
  */
 #[Name('Pennywhere')]
-#[Version('1.0.0')]
+#[Version('1.1.0')]
 #[Instructions(<<<'TEXT'
     Totals from the user's own ledger, in Indian rupees. Everything here only reads.
     Use the amounts as they are and don't work out sums yourself: ask for the period or the comparison you need.
@@ -46,5 +47,6 @@ class PennywhereServer extends Server
         LoanExtra::class,
         ForecastTotals::class,
         TagTotals::class,
+        RecordsStatus::class,
     ];
 }
