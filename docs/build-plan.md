@@ -44,7 +44,7 @@ Everything that is done and everything that is left, in the order to build it. T
 **Future scope**
 
 - [ ] Family sharing: people with their own accounts see and plan shared household costs together (**on hold**, Utkarsh, 27 December 2026). It makes sense once the app is online
-- [x] Asking questions about totals from an AI app of your own, such as opencode, over MCP (28 December 2026)
+- [x] Asking questions about totals from an AI app of your own, such as Claude Code, over MCP (28 December 2026)
 - [ ] Asking questions in plain words inside the app, together with AI (**on hold** until AI is added)
 - [ ] More banks, including on-screen layouts: marking the columns of a new bank's statement on screen, so that it needs no code. SBI, IndusInd and Airtel are enough for now (Utkarsh, 27 December 2026)
 - [ ] More currencies: payments and accounts in another currency, with the rate saved and totals in ₹ (**on hold**, Utkarsh, 27 December 2026). A statement in ₹ already covers paying abroad with an Indian card

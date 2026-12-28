@@ -56,7 +56,7 @@ A bank payment can be added before its statement arrives. Later the app shows th
 
 ## Asking questions
 
-The user can connect an AI app of their own, such as opencode, and ask it about totals. See `docs/modules/ai-apps.md`.
+The user can connect an AI app of their own, such as Claude Code, and ask it about totals. See `docs/modules/ai-apps.md`.
 
 Asking in plain words inside the app, such as “food spending in March”, is on hold until AI is added. The filters on the transactions screen answer the same questions.
 
