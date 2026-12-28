@@ -12,8 +12,8 @@ use Laravel\Mcp\Server\Tool;
 use Throwable;
 
 /**
- * A question an AI app may ask. What it answers leaves the app, so an answer holds totals and category names only: never
- * a single payment, a shop, a person, an account number or a UPI ID. The app adds up every amount, so that the AI doesn't.
+ * A question an AI app may ask. What it answers leaves the app, so an answer holds totals, and the names the user
+ * gave to categories, goals, loans and tags. Never a single payment, a shop, a person, an account number or a UPI ID. The app adds up every amount, so that the AI doesn't.
  */
 abstract class MoneyTool extends Tool
 {
