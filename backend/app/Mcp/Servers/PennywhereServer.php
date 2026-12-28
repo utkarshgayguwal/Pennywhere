@@ -5,6 +5,7 @@ namespace App\Mcp\Servers;
 use App\Mcp\Tools\BudgetTotals;
 use App\Mcp\Tools\CategoryTotals;
 use App\Mcp\Tools\ComparePeriods;
+use App\Mcp\Tools\ForecastTotals;
 use App\Mcp\Tools\GoalTotals;
 use App\Mcp\Tools\LoanExtra;
 use App\Mcp\Tools\LoanTotals;
@@ -42,5 +43,6 @@ class PennywhereServer extends Server
         GoalTotals::class,
         LoanTotals::class,
         LoanExtra::class,
+        ForecastTotals::class,
     ];
 }
