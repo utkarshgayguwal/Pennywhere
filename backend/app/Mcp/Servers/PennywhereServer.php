@@ -6,6 +6,7 @@ use App\Mcp\Tools\BudgetTotals;
 use App\Mcp\Tools\CategoryTotals;
 use App\Mcp\Tools\ComparePeriods;
 use App\Mcp\Tools\GoalTotals;
+use App\Mcp\Tools\LoanExtra;
 use App\Mcp\Tools\LoanTotals;
 use App\Mcp\Tools\MonthlyTotals;
 use App\Mcp\Tools\NetWorthTotals;
@@ -40,5 +41,6 @@ class PennywhereServer extends Server
         NetWorthTotals::class,
         GoalTotals::class,
         LoanTotals::class,
+        LoanExtra::class,
     ];
 }
