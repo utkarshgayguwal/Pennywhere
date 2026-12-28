@@ -80,7 +80,7 @@ Not 25 tiles. Four groups, each with one picture and up to four short lines:
   - We never ask for your bank login or UPI PIN.
   - Your PDF and its password are never stored. The payments read from it are saved in your account.
   - Nobody running Pennywhere can open your spending without your permission. You choose 1, 7 or 30 days, can stop it at any time, and see every look.
-  - No AI service receives your data.
+  - No AI service receives your data, unless the user connects an AI app (since 28 December 2026).
 - The third fact is about the app's admin screens. Whoever runs the server can technically reach the database, so word it as "in the app, an admin can't open your spending unless you allow it".
 
 ### 9. Questions
