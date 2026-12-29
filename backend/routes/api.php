@@ -36,6 +36,7 @@ use App\Http\Controllers\Api\SplitController;
 use App\Http\Controllers\Api\TagController;
 use App\Http\Controllers\Api\TransactionController;
 use App\Http\Controllers\Api\TransferController;
+use App\Http\Controllers\Api\UpiIdController;
 use App\Http\Controllers\Api\UserAccessController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
@@ -109,6 +110,10 @@ Route::middleware(['auth:web', EnsureUserIsActive::class])->group(function () {
     Route::middleware('can:manage,bankAccount')->group(function () {
         Route::patch('bank-accounts/{bankAccount}', [BankAccountController::class, 'update']);
         Route::delete('bank-accounts/{bankAccount}', [BankAccountController::class, 'destroy']);
+        Route::get('bank-accounts/{bankAccount}/upi-ids', [UpiIdController::class, 'index']);
+        Route::post('bank-accounts/{bankAccount}/upi-ids', [UpiIdController::class, 'store']);
+        Route::post('bank-accounts/{bankAccount}/upi-ids/earlier', [UpiIdController::class, 'markEarlier']);
+        Route::delete('bank-accounts/{bankAccount}/upi-ids/{upiId}', [UpiIdController::class, 'destroy'])->scopeBindings();
     });
 
     Route::get('categories', [CategoryController::class, 'index']);
