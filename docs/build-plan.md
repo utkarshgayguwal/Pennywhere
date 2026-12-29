@@ -1,6 +1,6 @@
 # Build plan
 
-**Status on 27 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, so stage 1 is complete except for saving your own UPI IDs. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, and so are grouped matches, so its step 1 is complete. From its step 2, budgets, splits, tags and net worth are built, so it is complete. Its step 3, reports, and step 5, admin access, are built too, so stage 2 is complete. From stage 3, savings goals, the loan planner and the forecast are built, so its step 1 is complete. From its step 2, alerts are built. Money lent and borrowed, with who owes what, is built too. Question templates were tried and taken out again: asking questions waits until AI is added. More currencies and GST tagging are moved to future scope. Family sharing is moved to future scope too, so stage 3 is complete. Update this file as steps are completed.
+**Status on 27 December 2026:** base setup, stage 1 step 1, SBI and Airtel import from step 2, and steps 3 to 6 are built. All three banks work on real statements, and your own UPI IDs can be saved, so stage 1 is complete. From stage 2, closing a month, the accountant view, marking transfers between own accounts and entries added by hand are built, and so are grouped matches, so its step 1 is complete. From its step 2, budgets, splits, tags and net worth are built, so it is complete. Its step 3, reports, and step 5, admin access, are built too, so stage 2 is complete. From stage 3, savings goals, the loan planner and the forecast are built, so its step 1 is complete. From its step 2, alerts are built. Money lent and borrowed, with who owes what, is built too. Question templates were tried and taken out again: asking questions waits until AI is added. More currencies and GST tagging are moved to future scope. Family sharing is moved to future scope too, so stage 3 is complete. Update this file as steps are completed.
 
 ## To-do list
 
@@ -15,7 +15,7 @@ Everything that is done and everything that is left, in the order to build it. T
 - [x] Transaction search
 - [x] Recurring payments, free to spend and the money story
 - [x] Admin screen: users, counts and import health
-- [ ] Saving your own UPI IDs (**on hold** until Utkarsh says so)
+- [x] Saving your own UPI IDs, so that a payment to one is a transfer (29 December 2026)
 
 **Stage 2**
 
@@ -134,7 +134,7 @@ The frontend uses TanStack Query and React Router.
 ## Left for later from step 1
 
 - Password reset and email checks need a mail service. **Done** (28 December 2026), sent through Utkarsh's Gmail. Changing the email address in the app is not built.
-- `upi_ids` is not built. Transfers are paired by UPI number once both banks' statements are imported. Any other transfer, such as NEFT, is marked by hand on the transactions screen. It can't be marked in the import preview yet.
+- Transfers are paired by UPI number once both banks' statements are imported, or found by your own UPI IDs before that. Any other transfer, such as NEFT, is marked by hand on the transactions screen. It can't be marked in the import preview yet.
 
 ## Left for later from step 3
 

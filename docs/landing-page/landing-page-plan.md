@@ -117,7 +117,7 @@ Not 25 tiles. Four groups, each with one picture and up to four short lines:
 | Categories month by month, saved reports and lists, CSV export | Go deeper |
 | Admin access with permission, and its log | Privacy |
 | Sign-in, roles, admin screen, all-user totals | Leave out. Visitors don't need them |
-| Saving your own UPI IDs | Leave out. On hold |
+| Saving your own UPI IDs | Built on 29 December 2026, but not on the page yet |
 
 ## Do not claim
 

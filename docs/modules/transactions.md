@@ -22,6 +22,7 @@ If a UPI payment was refunded in the same account, the refund moves along to the
 *Example: you send ₹500 from SBI to IndusInd. SBI shows −₹500 and IndusInd +₹500, but you spent nothing.*
 
 - With the same UPI number in both statements, the app pairs the two by itself.
+- A payment to one of your own UPI IDs is a transfer even before the other statement is imported. Save them under [Bank accounts](bank-accounts.md).
 - NEFT and IMPS share no number. Choose “Transfer with my other account…” in the category list. The app then looks for the other row: same amount, opposite direction, at most 5 days apart.
 - If the other statement isn't imported yet, its row joins when it is.
 - Both rows then share one ledger entry, which counts as neither spending nor income. “Not a transfer” undoes it.

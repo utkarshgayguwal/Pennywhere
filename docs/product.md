@@ -44,7 +44,7 @@ The first layer that gives an answer wins, and the transaction remembers which l
 
 Money coming in is never filed under a spending category by itself, and money going out never under income.
 
-Money moved to another own bank account has no category. The app finds it by itself when both statements show the same UPI number. For NEFT, IMPS or a bank whose statement isn't imported, choose “Transfer with my other account…” in the category list on the transactions screen. “Not a transfer” undoes it, and the payment is uncategorized again. The category filter has “Transfers”, which lists them all.
+Money moved to another own bank account has no category. The app finds it by itself when both statements show the same UPI number, or when the payment went to a UPI ID that you saved under Bank accounts. For NEFT, IMPS or a bank whose statement isn't imported, choose “Transfer with my other account…” in the category list on the transactions screen. “Not a transfer” undoes it, and the payment is uncategorized again. The category filter has “Transfers”, which lists them all.
 
 When you categorize a payment to a shop, the same merchant gets that category from then on, including its other rows in the same preview. You see a preview before older transactions change. For a UPI payment to a person, the app asks first, because one friend can receive both rent and a dinner share.
 

@@ -13,11 +13,12 @@ The app tries these in order and stops at the first that fits:
 | 1 | Did you already mark this as a transfer from the other bank? | The ₹500 you sent from SBI arrives in IndusInd |
 | 2 | Is it a refund, with the same UPI number and amount as an earlier payment? | ₹250 comes back from a café. It goes to the category of that payment |
 | 3 | Is it the other side of a payment in another of your accounts? | Same UPI number and amount, so it is a transfer |
-| 4 | Do you have a remembered category for this shop or person? | You once chose *Mess* for this shop |
-| 5 | Does a keyword rule match the description? | “swiggy” means *Eating out* |
-| 6 | Nothing fits | *Uncategorized*, and it shows under “Needs review” |
+| 4 | Did it go to, or come from, one of [your own UPI IDs](bank-accounts.md)? | You send ₹500 from SBI to your IndusInd ID, so it is a transfer |
+| 5 | Do you have a remembered category for this shop or person? | You once chose *Mess* for this shop |
+| 6 | Does a keyword rule match the description? | “swiggy” means *Eating out* |
+| 7 | Nothing fits | *Uncategorized*, and it shows under “Needs review” |
 
-What you choose yourself always wins. Every answer comes from an exact match, so the app doesn't show a “how sure am I” number.
+What you choose yourself always wins. Every answer comes from a fixed rule, so the app doesn't show a “how sure am I” number.
 
 ## Shops and people
 
