@@ -15,6 +15,8 @@ export type BankAccount = {
   opening_locked: boolean
 }
 
+export type UpiIds = { upi_ids: { id: number; upi_id: string }[]; /** In the ledger, but not marked as transfers. */ earlier_payments: number }
+
 export type CategoryKind = 'expense' | 'income' | 'investment'
 
 export type Category = {
@@ -29,6 +31,7 @@ export type Category = {
 
 export const useBanks = () => useQuery({ queryKey: ['banks'], queryFn: () => api<Bank[]>('GET', '/banks') })
 export const useBankAccounts = () => useQuery({ queryKey: ['bank-accounts'], queryFn: () => api<BankAccount[]>('GET', '/bank-accounts') })
+export const useUpiIds = (accountId: number) => useQuery({ queryKey: ['bank-accounts', accountId, 'upi-ids'], queryFn: () => api<UpiIds>('GET', `/bank-accounts/${accountId}/upi-ids`) })
 export const useCategories = () => useQuery({ queryKey: ['categories'], queryFn: () => api<Category[]>('GET', '/categories') })
 
 type Change = { method: 'POST' | 'PATCH' | 'DELETE'; path?: string; body?: unknown }
@@ -68,7 +71,7 @@ type List = 'bank-accounts' | 'categories' | 'merchants' | 'recurring' | 'rules'
 
 /** Other lists that show something from this one. A statement waiting for review follows all of them. */
 const alsoChanged: Record<List, string[]> = {
-  'bank-accounts': ['net-worth', 'goals', 'forecast', 'dashboard'],
+  'bank-accounts': ['net-worth', 'goals', 'forecast', 'dashboard', 'imports', 'transactions', 'budgets', 'tags', 'reports', 'ledger', 'months', 'recurring'],
   categories: ['merchants', 'rules', 'imports', 'transactions', 'dashboard', 'budgets', 'tags', 'net-worth', 'goals', 'reports'],
   merchants: ['imports', 'transactions', 'recurring', 'dashboard'],
   recurring: ['transactions', 'forecast', 'dashboard'],

@@ -8,11 +8,13 @@ import { fieldError } from '../../lib/api'
 import { formatDate } from '../../lib/date'
 import { cleanAmount, formatRupees } from '../../lib/money'
 import { useBankAccounts, useBanks, useChange, type BankAccount } from './data'
+import { UpiIdsDialog } from './UpiIdsDialog'
 
 export function AccountsPage() {
   const accounts = useBankAccounts()
   const [editing, setEditing] = useState<BankAccount | 'new' | null>(null)
   const [deleting, setDeleting] = useState<BankAccount | null>(null)
+  const [showingIds, setShowingIds] = useState<BankAccount | null>(null)
 
   return (
     <>
@@ -51,6 +53,9 @@ export function AccountsPage() {
                     </span>
                   </td>
                   <td data-place="wide" className="py-3 text-right whitespace-nowrap max-md:-ml-2">
+                    <Button look="quiet" aria-label={`UPI IDs of ${account.nickname}`} onClick={() => setShowingIds(account)}>
+                      UPI IDs
+                    </Button>
                     <Button look="quiet" aria-label={`Edit ${account.nickname}`} onClick={() => setEditing(account)}>
                       Edit
                     </Button>
@@ -66,6 +71,7 @@ export function AccountsPage() {
       </div>
 
       {editing && <AccountDialog account={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
+      {showingIds && <UpiIdsDialog account={showingIds} onClose={() => setShowingIds(null)} />}
       {deleting && <DeleteDialog account={deleting} onClose={() => setDeleting(null)} />}
     </>
   )
