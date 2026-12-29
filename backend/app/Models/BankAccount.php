@@ -65,6 +65,12 @@ class BankAccount extends Model
         return $this->hasMany(BankTransaction::class);
     }
 
+    /** @return HasMany<UpiId, $this> */
+    public function upiIds(): HasMany
+    {
+        return $this->hasMany(UpiId::class);
+    }
+
     public function hasConfirmedImports(): bool
     {
         return $this->imports()->where('status', ImportStatus::Confirmed)->exists();

@@ -10,9 +10,9 @@ use App\Models\BankTransaction;
 use App\Models\CategorizationRule;
 use App\Models\LedgerAccount;
 use App\Models\Merchant;
-use App\Parsers\StatementRow;
+use App\Models\UpiId;
+use App\Services\Accounts\OwnUpiIds;
 use App\Services\Transactions\TransferService;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -20,30 +20,32 @@ use Illuminate\Database\Eloquent\Collection;
  */
 class CategorySuggester
 {
-    public function __construct(private readonly TransferService $transfers) {}
+    public function __construct(private readonly TransferService $transfers, private readonly OwnUpiIds $own) {}
 
     /**
-     * @param  Collection<int, CategorizationRule>  $rules  in the order they are tried
-     * @return array{ledger_account_id: int, category_source: CategorySource}
+     * What another payment of the user says: this one is its refund, or the other side of a transfer.
+     *
+     * @return array{ledger_account_id: int, category_source: CategorySource}|null
      */
-    public function suggest(BankAccount $account, StatementRow $row, ?Merchant $merchant, Collection $rules): array
+    public function paired(BankAccount $account, Direction $direction, string $amount, string $date, ?string $upiNumber): ?array
     {
-        $marked = $this->transfers->awaiting($account, $row->direction, (string) $row->amount, $row->date, $row->upiNumber);
+        $marked = $this->transfers->awaiting($account, $direction, $amount, $date, $upiNumber);
 
         if ($marked !== null) {
             return ['ledger_account_id' => $marked->bankAccount->ledger_account_id, 'category_source' => CategorySource::Transfer];
         }
 
-        if ($row->upiNumber !== null) {
-            $original = $row->direction === Direction::In
-                ? $this->sameUpiPayment($account, $row)->where('bank_account_id', $account->id)->first()
+        if ($upiNumber !== null) {
+            $samePayment = fn () => BankTransaction::oppositeUpiPayment($account->user_id, $upiNumber, $amount, $direction);
+            $original = $direction === Direction::In
+                ? $samePayment()->where('bank_account_id', $account->id)->first()
                 : null;
 
             if ($original !== null) {
                 return ['ledger_account_id' => $original->ledger_account_id, 'category_source' => CategorySource::Refund];
             }
 
-            $otherSide = $this->sameUpiPayment($account, $row)
+            $otherSide = $samePayment()
                 ->where('bank_account_id', '!=', $account->id)
                 ->whereNotNull('journal_entry_id')
                 ->with('bankAccount')
@@ -54,7 +56,7 @@ class CategorySuggester
             }
         }
 
-        return $this->choose($account->user_id, $row->direction, $row->narration, $merchant, $rules);
+        return null;
     }
 
     /** @return Collection<int, CategorizationRule> in the order they are tried */
@@ -69,13 +71,21 @@ class CategorySuggester
     }
 
     /**
-     * What the user's remembered categories and rules say, without looking at other payments.
+     * What the user's own UPI IDs, remembered categories and rules say, without looking at other payments.
      *
-     * @param  Collection<int, CategorizationRule>  $rules
+     * @param  string  $narration  as it is saved
+     * @param  Collection<int, CategorizationRule>  $rules  from rulesFor()
+     * @param  Collection<int, UpiId>  $ownIds  from OwnUpiIds
      * @return array{ledger_account_id: int, category_source: CategorySource}
      */
-    public function choose(int $userId, Direction $direction, string $narration, ?Merchant $merchant, Collection $rules): array
+    public function choose(BankAccount $account, Direction $direction, string $narration, ?Merchant $merchant, Collection $rules, Collection $ownIds): array
     {
+        $other = $this->own->otherAccount($ownIds, $account, $narration);
+
+        if ($other !== null) {
+            return ['ledger_account_id' => $other->ledger_account_id, 'category_source' => CategorySource::Transfer];
+        }
+
         if ($merchant?->defaultCategory?->accepts($direction)) {
             return ['ledger_account_id' => $merchant->default_ledger_account_id, 'category_source' => CategorySource::Merchant];
         }
@@ -86,13 +96,7 @@ class CategorySuggester
             return ['ledger_account_id' => $rule->ledger_account_id, 'category_source' => CategorySource::Rule];
         }
 
-        return ['ledger_account_id' => $this->uncategorized($userId, $direction), 'category_source' => CategorySource::None];
-    }
-
-    /** @return Builder<BankTransaction> */
-    private function sameUpiPayment(BankAccount $account, StatementRow $row): Builder
-    {
-        return BankTransaction::oppositeUpiPayment($account->user_id, $row->upiNumber, (string) $row->amount, $row->direction);
+        return ['ledger_account_id' => $this->uncategorized($account->user_id, $direction), 'category_source' => CategorySource::None];
     }
 
     private function uncategorized(int $userId, Direction $direction): int

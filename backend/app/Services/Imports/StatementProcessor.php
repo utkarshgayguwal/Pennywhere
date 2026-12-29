@@ -10,6 +10,7 @@ use App\Parsers\ParsedStatement;
 use App\Parsers\ParserRegistry;
 use App\Parsers\StatementRow;
 use App\Parsers\Word;
+use App\Services\Accounts\OwnUpiIds;
 use App\Services\Merchants\MerchantResolver;
 use Illuminate\Support\Facades\DB;
 
@@ -23,6 +24,7 @@ class StatementProcessor
         private readonly AccountNumberMasker $masker,
         private readonly CategorySuggester $categories,
         private readonly MerchantResolver $merchants,
+        private readonly OwnUpiIds $own,
     ) {}
 
     /** @param list<Word> $words */
@@ -45,15 +47,17 @@ class StatementProcessor
             $new = array_diff_key($rows, $known->all());
 
             $rules = $this->categories->rulesFor($import->user_id);
+            $ownIds = $this->own->of($import->user_id);
 
             foreach ($new as $hash => $row) {
                 $merchant = $row->payee === null ? null : $this->merchants->resolve($import->user_id, $row->payee);
+                $narration = $this->masker->mask($row->narration, $row->upiNumber);
                 $import->transactions()->create([
                     'user_id' => $import->user_id,
                     'bank_account_id' => $account->id,
                     'transaction_date' => $row->date,
                     'post_date' => $row->postDate,
-                    'narration' => $this->masker->mask($row->narration, $row->upiNumber),
+                    'narration' => $narration,
                     'reference' => $row->reference,
                     'upi_number' => $row->upiNumber,
                     'direction' => $row->direction,
@@ -62,7 +66,8 @@ class StatementProcessor
                     'row_hash' => $hash,
                     'source_page' => $row->page,
                     'merchant_id' => $merchant?->id,
-                    ...$this->categories->suggest($account, $row, $merchant, $rules),
+                    ...$this->categories->paired($account, $row->direction, (string) $row->amount, $row->date, $row->upiNumber)
+                        ?? $this->categories->choose($account, $row->direction, $narration, $merchant, $rules, $ownIds),
                 ]);
             }
 

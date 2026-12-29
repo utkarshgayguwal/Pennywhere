@@ -15,6 +15,8 @@ use App\Models\JournalEntry;
 use App\Models\JournalLine;
 use App\Models\LedgerAccount;
 use App\Models\StatementImport;
+use App\Models\UpiId;
+use App\Services\Accounts\OwnUpiIds;
 use App\Services\Ledger\LedgerService;
 use App\Services\Ledger\MonthLock;
 use App\Services\Ledger\OpeningBalanceService;
@@ -22,6 +24,7 @@ use App\Services\Recurring\RecurringService;
 use App\Services\Transactions\TransferService;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -35,12 +38,13 @@ class ImportPostingService
         private readonly RecurringService $recurring,
         private readonly MonthLock $lock,
         private readonly TransferService $transfers,
+        private readonly OwnUpiIds $own,
     ) {}
 
     public function confirm(StatementImport $import): StatementImport
     {
         return DB::transaction(function () use ($import): StatementImport {
-            $import = StatementImport::with('bankAccount.ledgerAccount', 'bankAccount.user')->lockForUpdate()->findOrFail($import->id);
+            $import = StatementImport::with('bankAccount.ledgerAccount', 'bankAccount.user', 'bankAccount.bank')->lockForUpdate()->findOrFail($import->id);
 
             if ($import->status !== ImportStatus::Ready) {
                 throw new ConflictException('This statement is no longer waiting for review.');
@@ -54,8 +58,10 @@ class ImportPostingService
             $this->lock->ensureOpen($import->user_id, $dates);
             $this->setOpeningBalance($import);
 
+            $ownIds = $this->own->of($import->user_id);
+
             foreach ($import->transactions()->with('ledgerAccount')->orderBy('id')->get() as $transaction) {
-                $this->post($import->bankAccount, $transaction);
+                $this->post($import->bankAccount, $transaction, $ownIds);
             }
 
             // Transfers marked before this statement came may have found their row in it.
@@ -83,7 +89,8 @@ class ImportPostingService
         $this->openingBalances->sync($import->bankAccount);
     }
 
-    private function post(BankAccount $account, BankTransaction $transaction): void
+    /** @param Collection<int, UpiId> $ownIds */
+    private function post(BankAccount $account, BankTransaction $transaction, Collection $ownIds): void
     {
         if ($transaction->category_source !== CategorySource::User && ($this->joinMarked($account, $transaction) || $this->joinTransfer($account, $transaction))) {
             return;
@@ -115,6 +122,14 @@ class ImportPostingService
         }
 
         $transaction->update(['journal_entry_id' => $entry->id]);
+
+        $other = $transaction->category_source === CategorySource::Transfer
+            ? $this->own->otherAccount($ownIds, $account, $transaction->narration)
+            : null;
+
+        if ($other !== null) {
+            $this->transfers->mark($transaction->setRelation('bankAccount', $account), $other);
+        }
     }
 
     /** The user already filed the other side of this payment as a transfer with this account. */
@@ -188,7 +203,7 @@ class ImportPostingService
     {
         return match ($transaction->category_source) {
             CategorySource::Refund => $refunded?->currentCategory() ?? $transaction->ledgerAccount,
-            // Its other side is gone or already paired, so it is an ordinary row again.
+            // Its other side is gone or already paired, so it is an ordinary row again, unless a UPI ID says otherwise.
             CategorySource::Transfer => $this->uncategorized($account, $transaction->direction),
             default => $transaction->ledgerAccount,
         };
