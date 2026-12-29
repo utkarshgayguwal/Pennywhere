@@ -7,6 +7,11 @@ namespace App\Parsers;
  */
 class AirtelParser extends BaseStatementParser
 {
+    public function bankCode(): string
+    {
+        return 'AIRP';
+    }
+
     protected function amountHeaders(): AmountHeaders
     {
         return new AmountHeaders(out: 'Debit', in: 'Credit', reference: 'Transaction');
