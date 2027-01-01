@@ -16,7 +16,8 @@ host=${url#*://}
 password=$(openssl rand -hex 24)
 
 # IPv4 only: Docker hides the address of IPv6 visitors, and then they would all share one limit for signing in.
-[ "$name" = localhost ] && from=127.0.0.1 || from=0.0.0.0
+# LISTEN_ON chooses one address of this computer, so that two copies of the app can each have their own.
+[ "$name" = localhost ] && from=127.0.0.1 || from=${LISTEN_ON:-0.0.0.0}
 if [ "${BASH_REMATCH[1]}" = https ]; then
     secure=true http=$from:80:80 https=$from:${port:-443}:${port:-443}
 else
@@ -56,6 +57,7 @@ SITE_URL=$url
 DB_PASSWORD=$password
 HTTP_PORTS=$http
 HTTPS_PORTS=$https
+LISTEN_ON=$from
 BLUE_PORT=${BLUE_PORT:-8181}
 GREEN_PORT=${GREEN_PORT:-8182}
 ENV

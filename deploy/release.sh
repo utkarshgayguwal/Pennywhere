@@ -125,11 +125,12 @@ if [ -n "$old" ]; then
     say "One new visitor in ten gets $new, for $canary_seconds seconds."
 
     # Our own requests go in through the front door, because few real visitors may come by.
+    door=${LISTEN_ON/0.0.0.0/127.0.0.1}
     paths=(/ /up /api/user /sanctum/csrf-cookie)
     unanswered=0
     pause=$(awk -v s="$canary_seconds" -v n="$requests" 'BEGIN { print s / n }')
     for number in $(seq "$requests"); do
-        status=$(curl -sk -m 10 -A pennywhere-release -o /dev/null -w '%{http_code}' --connect-to "::127.0.0.1:" -H 'Accept: application/json' -b "$cookie=web-$new" "$SITE_URL${paths[number % 4]}") || true
+        status=$(curl -sk -m 10 -A pennywhere-release -o /dev/null -w '%{http_code}' --connect-to "::$door:" -H 'Accept: application/json' -b "$cookie=web-$new" "$SITE_URL${paths[number % 4]}") || true
         case $status in 000 | 5*) unanswered=$((unanswered + 1)) ;; esac
         # No need to wait for the end when it is clearly broken.
         [ "$unanswered" -le $((requests / 20)) ] || break
