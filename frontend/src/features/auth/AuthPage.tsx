@@ -3,6 +3,7 @@ import { Button } from '../../components/Button'
 import { TextField } from '../../components/Field'
 import { ErrorMessage } from '../../components/Message'
 import { fieldError } from '../../lib/api'
+import { isDesktop } from '../../lib/desktop'
 import { canUsePasskeys, passkeyProblem, usePasskeySignIn } from '../passkeys/data'
 import { AuthLink, AuthShell } from './AuthShell'
 import { useSignIn } from './session'
@@ -40,7 +41,7 @@ export function AuthPage({ mode }: { mode: 'sign-in' | 'register' }) {
           <TextField label="Password again" name="password_confirmation" type="password" autoComplete="new-password" required />
         ) : (
           <label className="flex items-center gap-2 text-sm pointer-coarse:min-h-11">
-            <input ref={remember} type="checkbox" name="remember" className="size-4 accent-accent" />
+            <input ref={remember} type="checkbox" name="remember" defaultChecked={isDesktop} className="size-4 accent-accent" />
             Keep me signed in on this device
           </label>
         )}

@@ -7,6 +7,7 @@ import { ConfirmEmailPage } from './features/auth/ConfirmEmailPage'
 import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage'
 import { ResetPasswordPage } from './features/auth/ResetPasswordPage'
 import { useUser } from './features/auth/session'
+import { isDesktop } from './lib/desktop'
 
 // A visitor doesn't wait for the app and its charts, and someone who has signed in doesn't wait for the landing page.
 const LandingPage = lazy(() => import('./features/landing/LandingPage').then((file) => ({ default: file.LandingPage })))
@@ -44,9 +45,13 @@ function Site() {
         <Route
           path="/"
           element={
-            <Suspense>
-              <LandingPage />
-            </Suspense>
+            isDesktop ? (
+              <Navigate to="/sign-in" replace />
+            ) : (
+              <Suspense>
+                <LandingPage />
+              </Suspense>
+            )
           }
         />
         <Route path="/register" element={<AuthPage key="register" mode="register" />} />

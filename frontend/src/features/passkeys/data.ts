@@ -7,6 +7,7 @@ import {
 } from '@simplewebauthn/browser'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError } from '../../lib/api'
+import { isDesktop } from '../../lib/desktop'
 import { useStartSession, type User } from '../auth/session'
 
 export type Passkey = {
@@ -20,8 +21,8 @@ export type Passkey = {
 
 const key = ['passkeys']
 
-/** False in an old browser, and on a page without https unless it is localhost. */
-export const canUsePasskeys = browserSupportsWebAuthn
+/** False in the desktop app, in an old browser, and on a page without https unless it is localhost. */
+export const canUsePasskeys = () => !isDesktop && browserSupportsWebAuthn()
 
 export const usePasskeys = () => useQuery({ queryKey: key, queryFn: () => api<Passkey[]>('GET', '/passkeys') })
 

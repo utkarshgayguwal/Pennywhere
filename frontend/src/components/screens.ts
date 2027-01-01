@@ -1,3 +1,5 @@
+import { isDesktop } from '../lib/desktop'
+
 /** `icon` is the path of a line drawing on a grid of 24 by 24, for Icon.tsx. */
 export type Screen = { to: string; label: string; icon: string }
 
@@ -40,7 +42,8 @@ export const screenGroups: { name: string | null; screens: Screen[] }[] = [
       { to: '/settings/categories', label: 'Categories', icon: 'M4.5 4.5h6v6h-6ZM13.5 4.5h6v6h-6ZM4.5 13.5h6v6h-6ZM13.5 13.5h6v6h-6Z' },
       { to: '/settings/merchants', label: 'Shops and people', icon: 'M5 11.5V20h14v-8.5M5.5 4h13L20 9a2.67 2.67 0 0 1-5.33 0 2.67 2.67 0 0 1-5.34 0A2.67 2.67 0 0 1 4 9ZM10 20v-5h4v5' },
       { to: '/settings/rules', label: 'Keyword rules', icon: 'M4 5h16l-6.25 7.5V19l-3.5-2v-4.5Z' },
-      { to: '/settings/passkeys', label: 'Passkeys', icon: 'M8 11.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM11 12.5 19.5 4M16 7.5l3 3' },
+      // The desktop app can't use passkeys.
+      ...(isDesktop ? [] : [{ to: '/settings/passkeys', label: 'Passkeys', icon: 'M8 11.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM11 12.5 19.5 4M16 7.5l3 3' }]),
       { to: '/settings/ai', label: 'AI apps', icon: 'm11 4 1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9ZM18.5 16v4M16.5 18h4' },
       { to: '/settings/privacy', label: 'Privacy', icon: 'M12 3.5 5 6v5.5c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6ZM9 12l2 2 4-4' },
     ],
