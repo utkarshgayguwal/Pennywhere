@@ -45,9 +45,15 @@ You will use these most:
 - The tests wipe their database on each run. They refuse to start on one without `_test` in its name.
 - Settings such as Gmail still come from `backend/.env`. Without that file, `setup` makes one. The database settings in it are not used in Docker.
 - The packages live in Docker, apart from those on your computer.
-- The containers run as user 1000, which is the first user on most Linux computers.
+- The containers that touch your files run as user 1000, which is the first user on most Linux computers. MySQL runs as its own user.
 
-**To bring your real data along** (optional): save a copy with `mysqldump expense_tracker > copy.sql`, and load it with `docker compose exec -T db mysql -upennywhere -ponly-on-this-computer pennywhere < copy.sql`. This replaces what is in the Docker database. Keep the same `APP_KEY`, or saved account numbers can't be read. Delete `copy.sql` afterwards, because it is not encrypted.
+**To bring your real data along** (optional), copy it straight from one MySQL into the other:
+
+```sh
+mysqldump -u root -p expense_tracker | docker compose exec -T db mysql -upennywhere -ponly-on-this-computer pennywhere
+```
+
+It asks for your own MySQL password. This replaces what is in the Docker database. Keep the same `APP_KEY`, or saved account numbers can't be read. Don't save the copy as a file in the project: it is not encrypted, and the repository is public.
 
 ## The images for a server
 
@@ -56,7 +62,23 @@ The same two Dockerfiles also build small images for a server:
 - `backend`: PHP with the app inside. The API, the worker and the migrations all use this one image.
 - `frontend`: the finished website and the web server nginx. It passes requests for the API on to PHP, so the browser only sees one address and sign-in cookies work.
 
-Neither runs as the administrator, and neither contains a `.env` file, a statement or the tools for testing. The web server's log leaves out everything after the `?` of an address, because a link that resets a password carries its secret there.
+Neither runs as the administrator, and neither contains a `.env` file, a statement or the tools for testing.
+
+A server has to give the `backend` image these settings:
+
+| Setting | Value |
+| --- | --- |
+| `APP_KEY` | A key of its own, which never changes. `php artisan key:generate --show` prints one |
+| `APP_URL`, `FRONTEND_URL` | The https address of the site |
+| `SANCTUM_STATEFUL_DOMAINS` | The same address without `https://` |
+| `SESSION_SECURE_COOKIE` | `true`, so the sign-in cookie only travels over https |
+| `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | The database |
+| `MAIL_MAILER` and the other `MAIL_` settings | The mail service. Without them, emails go to the log, **with working links to reset a password** |
+
+Two things the web server takes care of:
+
+- **Who is asking.** The sign-in limits count tries per address, so a visitor must not be able to make one up. PHP gets the address that really connected. When another web server stands in front, for https, a small file in `/etc/nginx/in-front/` names it. Only then does nginx believe the address which that server passes on.
+- **No secrets in the log.** A link that resets a password carries its secret after the `?`. The access log leaves that part out. nginx's error log can't, so only the worst errors are written there. If PHP can't be reached, you see a 502 or 504 in the access log.
 
 ## Where it is in the code
 
@@ -68,11 +90,10 @@ Neither runs as the administrator, and neither contains a `.env` file, a stateme
 | PHP settings, `setup`, and the start of a server container | `backend/docker/` |
 | Web server | `frontend/docker/nginx.conf` |
 | What never goes into an image | `.dockerignore` in both folders |
-| Whose address counts behind a web server | `backend/config/trustedproxy.php` |
 
 ## Questions you may be asked
 
-**Why does the app need to know about a "trusted proxy"?** On a server, every request reaches PHP through the web server. Without that setting all visitors would seem to have one address, and five wrong passwords by one person could lock out everyone.
+**What goes wrong if an address can be made up?** After 5 wrong passwords the app makes you wait. Someone who sends a new made-up address with every try would never reach 5, and could guess for ever.
 
 **Do I have to use Docker?** No. The two terminals still work. Docker uses more memory, but it is closer to a server.
 
