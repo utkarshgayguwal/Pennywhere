@@ -27,6 +27,7 @@ if [ -n "$old" ]; then
     say "Saving a copy of the database."
     mkdir -p backups
     copy="backups/$(date +%Y%m%d-%H%M%S).sql.gz"
+    # shellcheck disable=SC2016
     (umask 077; base exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysqldump --protocol=tcp -h 127.0.0.1 --no-tablespaces --single-transaction -upennywhere pennywhere' | gzip >"$copy")
     # The newest five are enough.
     find backups -name '*.sql.gz' | sort -r | tail -n +6 | xargs -r rm --
