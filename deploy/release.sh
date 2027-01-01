@@ -94,10 +94,14 @@ give_up() {
     fail "The release was stopped."
 }
 
-# Finishes the jobs that this version made, then stops it.
+# Finishes the jobs that this version made, then stops it. No other worker looks at its queue, so the old version gets
+# what is left. A statement that was half read fails there, and the user can upload it again.
 retire() {
     SLOT=$1 timeout 120 docker compose --progress quiet --env-file .env --env-file "state/$1.env" -f compose.slot.yaml exec -T worker php artisan queue:work --stop-when-empty --tries=1 --timeout=80 >/dev/null 2>&1 || true
     slot "$1" down || say "$1 could not be stopped."
+    local left
+    left=$(sql <<<"UPDATE jobs SET queue = '$old', reserved_at = NULL WHERE queue = '$1'; SELECT ROW_COUNT();") || left="an unknown number of"
+    [ "$left" = 0 ] || say "$old takes over $left unfinished jobs of $1."
 }
 
 # Whatever ends this script before the new version has proved itself, sends everyone back.
@@ -110,6 +114,7 @@ slot "$new" up -d --wait --force-recreate || give_up "The new version did not st
 direct="http://127.0.0.1:$(port_of "$new")"
 answers "$(port_of "$new")" || true
 ./smoke.sh "$direct" || give_up "The new version failed its first test. No visitor saw it."
+slot "$new" exec -T api php <check-worker.php || give_up "The worker of the new version does not do its jobs. No visitor saw it."
 say "$new passed its first test."
 
 if [ -n "$old" ]; then
