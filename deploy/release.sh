@@ -128,21 +128,27 @@ if [ -n "$old" ]; then
     unanswered=0
     pause=$(awk -v s="$canary_seconds" -v n="$requests" 'BEGIN { print s / n }')
     for number in $(seq "$requests"); do
-        status=$(curl -sk -m 10 -o /dev/null -w '%{http_code}' --connect-to "::127.0.0.1:" -H 'Accept: application/json' -b "$cookie=web-$new" "$SITE_URL${paths[number % 4]}") || true
+        status=$(curl -sk -m 10 -A pennywhere-release -o /dev/null -w '%{http_code}' --connect-to "::127.0.0.1:" -H 'Accept: application/json' -b "$cookie=web-$new" "$SITE_URL${paths[number % 4]}") || true
         case $status in 000 | 5*) unanswered=$((unanswered + 1)) ;; esac
         # No need to wait for the end when it is clearly broken.
         [ "$unanswered" -le $((requests / 20)) ] || break
         sleep "$pause"
     done
 
-    # The log has our requests and those of real visitors: time, status, method, path, seconds.
+    # The log has our requests and those of real visitors: time, status, who, method, path, seconds.
     result=$(slot "$new" logs web --no-log-prefix --since "$started" | awk -v limit="$slowest_allowed" '
         $2 ~ /^[1-5][0-9][0-9]$/ { n++; if ($2 >= 500) bad++; if ($NF > limit) slow++ }
-        END { printf "%d %d %d", n, bad, slow }')
-    read -r seen bad slow <<<"$result"
+        $2 ~ /^[1-5][0-9][0-9]$/ && $3 != "release" { visits++; if ($2 >= 500) hurt++ }
+        END { printf "%d %d %d %d %d", n, bad, slow, visits, hurt }')
+    read -r seen bad slow visits hurt <<<"$result"
     say "$new answered $seen requests: $bad errors, $slow slower than $slowest_allowed s. We got no proper answer $unanswered times."
+    say "Of these, $visits were from visitors, who got $hurt errors."
+    old_errors=$(slot "$old" logs web --no-log-prefix --since "$migrated" | awk '$2 ~ /^5[0-9][0-9]$/ { n++ } END { print n + 0 }')
+    [ "$old_errors" = 0 ] || say "Look at $old too: it gave $old_errors errors since the new tables. The copy from before is $copy."
     [ $((unanswered * 100)) -le "$requests" ] || give_up "More than 1% failed."
     [ "$seen" -ge 50 ] || give_up "Too few requests to judge."
+    # Our requests are simple and far more than those of visitors, so visitors are also judged on their own.
+    { [ "$hurt" -lt 3 ] || [ $((hurt * 100)) -le "$visits" ]; } || give_up "Visitors got errors."
     [ $((bad * 100)) -le "$seen" ] || give_up "More than 1% failed."
     [ $((slow * 100)) -le $((seen * 5)) ] || give_up "More than 5% were too slow."
 fi
