@@ -45,8 +45,10 @@ stop_visitors() {
     echo "Visitors meanwhile: $visits, of whom $failed saw an error."
 }
 
-cp -R "$here/../." "$work"
+# Without the settings of a real server: with those, this would release to real visitors.
+tar -C "$here/.." --exclude=./.env --exclude=./app.env --exclude=./state --exclude=./backups -cf - . | tar -C "$work" -xf -
 "$work/init.sh" "$site"
+grep -qx "STACK=$STACK" "$work/.env" || stop "this would not use a throw-away copy"
 
 title "1. The old version goes online"
 "$work/release.sh" "$old_api" "$old_web"
