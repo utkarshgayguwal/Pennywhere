@@ -44,7 +44,7 @@ The first layer that gives an answer wins, and the transaction remembers which l
 
 Money coming in is never filed under a spending category by itself, and money going out never under income.
 
-Money moved to another own bank account has no category. The app finds it by itself when both statements show the same UPI number. For NEFT, IMPS or a bank whose statement isn't imported, choose “Transfer with my other account…” in the category list on the transactions screen. “Not a transfer” undoes it, and the payment is uncategorized again. The category filter has “Transfers”, which lists them all.
+Money moved to another own bank account has no category. The app finds it by itself when both statements show the same UPI number, or when the payment went to a UPI ID that you saved under Bank accounts. For NEFT, IMPS or a bank whose statement isn't imported, choose “Transfer with my other account…” in the category list on the transactions screen. “Not a transfer” undoes it, and the payment is uncategorized again. The category filter has “Transfers”, which lists them all.
 
 When you categorize a payment to a shop, the same merchant gets that category from then on, including its other rows in the same preview. You see a preview before older transactions change. For a UPI payment to a person, the app asks first, because one friend can receive both rent and a dinner share.
 
@@ -54,9 +54,11 @@ When you categorize a payment to a shop, the same merchant gets that category fr
 
 A bank payment can be added before its statement arrives. Later the app shows the statement's row that looks the same and asks whether it is one payment. Until the user says so, both count.
 
-## Asking questions (on hold)
+## Asking questions
 
-Asking in plain words, such as “food spending in March”, is not in the app. It waits until AI is added. Until then, the filters on the transactions screen answer the same questions.
+The user can connect an AI app of their own, such as Claude Code, and ask it about totals. See `docs/modules/ai-apps.md`.
+
+Asking in plain words inside the app, such as “food spending in March”, is on hold until AI is added. The filters on the transactions screen answer the same questions.
 
 Reconciling and the ledger are explained in `docs/ledger-and-reconciliation.md`.
 

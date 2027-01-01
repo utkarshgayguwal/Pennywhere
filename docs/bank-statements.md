@@ -29,7 +29,7 @@ A future bank with different columns gets its own class and changes only the ste
 - **Check every row, not just the total.** No opening balance is visible in the samples, so the app works it out from the first row. Then each balance must follow from the one before. A break shows exactly where a row is missing.
 - **Don’t trust the header balance.** SBI’s “Clear Balance” is for the day of download, which can be weeks after the statement period ends.
 - **Include the balance in the duplicate check.** SBI can show two rows with the same date, text and amount that are both real.
-- **Pair transfers by UPI number.** The same payment should carry the same 12-digit number in both banks’ statements. Your own UPI IDs are the second clue.
+- **Pair transfers by UPI number.** The same payment should carry the same 12-digit number in both banks’ statements. Your own UPI IDs are the second clue. SBI prints only the first 8 to 10 characters of an ID, so there the bank code beside it has to fit too.
 - **Link refunds to the original payment.** IndusInd shows a reversed UPI payment as a credit with the same UPI number. It must cancel the spending, not count as income.
 - **Repair broken words.** Descriptions wrap mid-word, such as “VP” on one line and “A” on the next.
 - **Ask once for a shop’s name.** Airtel often gives only a code such as a Paytm QR ID. You name it once and the app remembers.

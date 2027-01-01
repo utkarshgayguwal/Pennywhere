@@ -99,7 +99,7 @@ export const scenes: Scene[] = [
     side: 'left',
     title: 'We ask for very little.',
     text: 'In the app, an admin can’t open your spending unless you allow it.',
-    points: ['No bank login', 'No stored PDF', 'No AI service'],
+    points: ['No bank login', 'No stored PDF', 'No AI unless you want it'],
   },
   {
     id: 'start',

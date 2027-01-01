@@ -7,6 +7,11 @@ namespace App\Parsers;
  */
 class IndusIndParser extends BaseStatementParser
 {
+    public function bankCode(): string
+    {
+        return 'INDB';
+    }
+
     protected function amountHeaders(): AmountHeaders
     {
         return new AmountHeaders(out: 'Withdrawal', in: 'Deposit', reference: 'Chq');

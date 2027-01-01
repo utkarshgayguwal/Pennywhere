@@ -80,7 +80,7 @@ Not 25 tiles. Four groups, each with one picture and up to four short lines:
   - We never ask for your bank login or UPI PIN.
   - Your PDF and its password are never stored. The payments read from it are saved in your account.
   - Nobody running Pennywhere can open your spending without your permission. You choose 1, 7 or 30 days, can stop it at any time, and see every look.
-  - No AI service receives your data.
+  - No AI service receives your data, unless the user connects an AI app (since 28 December 2026).
 - The third fact is about the app's admin screens. Whoever runs the server can technically reach the database, so word it as "in the app, an admin can't open your spending unless you allow it".
 
 ### 9. Questions
@@ -117,7 +117,7 @@ Not 25 tiles. Four groups, each with one picture and up to four short lines:
 | Categories month by month, saved reports and lists, CSV export | Go deeper |
 | Admin access with permission, and its log | Privacy |
 | Sign-in, roles, admin screen, all-user totals | Leave out. Visitors don't need them |
-| Saving your own UPI IDs | Leave out. On hold |
+| Saving your own UPI IDs | Built on 29 December 2026, but not on the page yet |
 
 ## Do not claim
 
@@ -130,7 +130,7 @@ Bank sync or live updates · "all Indian banks" · scanned statements · email o
 - [ ] **Price.** Nothing is decided. Don't write "free" until it is.
 - [ ] **Where it runs.** The notes name no hosting. "Create account" only makes sense once the app is online.
 - [ ] **Privacy policy, terms and a contact address.** The project docs mention none. The docs also advise legal advice before opening to the public.
-- [ ] **Password reset.** Not built, so a person who forgets the password is locked out.
+- [x] **Password reset.** Built on 28 December 2026. Before many people use the app, move from Gmail to a mail service, because Gmail limits how many emails go out in a day.
 - [ ] **Deleting your account.** Not built: `backend/routes/api.php` has no route for it. Kedil promises it on its home page. Do not promise it here until it exists.
 - [ ] **Phone layout.** It was on the unmerged branch `feature/responsive` on 27 December 2026. Merge it before saying the app works on phones.
 

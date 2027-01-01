@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AccessGrantController;
 use App\Http\Controllers\Api\AdminController;
+use App\Http\Controllers\Api\AiConnectionController;
 use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BankAccountController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Api\BudgetController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DifferentPaymentController;
+use App\Http\Controllers\Api\EmailController;
 use App\Http\Controllers\Api\EntryController;
 use App\Http\Controllers\Api\EntryGroupController;
 use App\Http\Controllers\Api\EntryMatchController;
@@ -23,6 +25,7 @@ use App\Http\Controllers\Api\MerchantController;
 use App\Http\Controllers\Api\MonthController;
 use App\Http\Controllers\Api\NetWorthController;
 use App\Http\Controllers\Api\PasskeyController;
+use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\PersonController;
 use App\Http\Controllers\Api\RecurringController;
 use App\Http\Controllers\Api\ReportController;
@@ -33,6 +36,7 @@ use App\Http\Controllers\Api\SplitController;
 use App\Http\Controllers\Api\TagController;
 use App\Http\Controllers\Api\TransactionController;
 use App\Http\Controllers\Api\TransferController;
+use App\Http\Controllers\Api\UpiIdController;
 use App\Http\Controllers\Api\UserAccessController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
@@ -42,15 +46,24 @@ Route::middleware('throttle:sign-in')->group(function () {
     Route::post('login', [AuthController::class, 'login']);
 });
 
+Route::post('forgot-password', [PasswordResetController::class, 'store'])->middleware('throttle:forgot-password');
+Route::post('reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:reset-password');
+
+// Open to people who are not signed in, because the link is often opened on another device. The signature is the proof.
+Route::post('email/confirm/{id}/{hash}', [EmailController::class, 'confirm'])
+    ->middleware(['signed:relative', 'throttle:confirm-email'])->name('email.confirm');
+
 Route::middleware('throttle:passkey-sign-in')->group(function () {
     Route::post('login/passkey/options', [PasskeyController::class, 'startSignIn']);
     Route::post('login/passkey', [PasskeyController::class, 'signIn']);
 });
 
-Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function () {
+// Only the website's cookie, not "auth:sanctum": the token of an AI app must open nothing but routes/ai.php.
+Route::middleware(['auth:web', EnsureUserIsActive::class])->group(function () {
     Route::get('user', [AuthController::class, 'user']);
     Route::post('logout', [AuthController::class, 'logout']);
     Route::patch('settings', [SettingController::class, 'update']);
+    Route::post('email/link', [EmailController::class, 'send'])->middleware('throttle:send-email-link');
 
     Route::get('passkeys', [PasskeyController::class, 'index']);
     Route::post('passkeys/options', [PasskeyController::class, 'start'])->middleware('throttle:add-passkey');
@@ -59,6 +72,10 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::patch('passkeys/{passkey}', [PasskeyController::class, 'update']);
         Route::delete('passkeys/{passkey}', [PasskeyController::class, 'destroy']);
     });
+
+    Route::get('ai-connections', [AiConnectionController::class, 'index']);
+    Route::post('ai-connections', [AiConnectionController::class, 'store'])->middleware('throttle:connect-ai');
+    Route::delete('ai-connections/{id}', [AiConnectionController::class, 'destroy'])->whereNumber('id');
 
     Route::get('dashboard', [DashboardController::class, 'show']);
     Route::patch('dashboard', [DashboardController::class, 'update']);
@@ -93,6 +110,10 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::middleware('can:manage,bankAccount')->group(function () {
         Route::patch('bank-accounts/{bankAccount}', [BankAccountController::class, 'update']);
         Route::delete('bank-accounts/{bankAccount}', [BankAccountController::class, 'destroy']);
+        Route::get('bank-accounts/{bankAccount}/upi-ids', [UpiIdController::class, 'index']);
+        Route::post('bank-accounts/{bankAccount}/upi-ids', [UpiIdController::class, 'store']);
+        Route::post('bank-accounts/{bankAccount}/upi-ids/earlier', [UpiIdController::class, 'markEarlier']);
+        Route::delete('bank-accounts/{bankAccount}/upi-ids/{upiId}', [UpiIdController::class, 'destroy'])->scopeBindings();
     });
 
     Route::get('categories', [CategoryController::class, 'index']);

@@ -35,6 +35,15 @@ abstract class BaseStatementParser
     /** Finds the 12-digit UPI number in a description from which all spaces were removed. */
     abstract protected function upiNumber(string $compactNarration): ?string;
 
+    /** The first four letters of the bank's IFSC. Other banks print them beside a payment to an account here. */
+    abstract public function bankCode(): string;
+
+    /** Whether the bank prints only the start of a UPI ID. */
+    public function shortensUpiIds(): bool
+    {
+        return false;
+    }
+
     /** Finds who was paid, or who paid, in a description. */
     public function payee(string $narration): ?Payee
     {

@@ -3,6 +3,9 @@ import { Navigate, Route, Routes } from 'react-router'
 import { Button } from './components/Button'
 import { ErrorMessage } from './components/Message'
 import { AuthPage } from './features/auth/AuthPage'
+import { ConfirmEmailPage } from './features/auth/ConfirmEmailPage'
+import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage'
+import { ResetPasswordPage } from './features/auth/ResetPasswordPage'
 import { useUser } from './features/auth/session'
 
 // A visitor doesn't wait for the app and its charts, and someone who has signed in doesn't wait for the landing page.
@@ -10,6 +13,18 @@ const LandingPage = lazy(() => import('./features/landing/LandingPage').then((fi
 const SignedInApp = lazy(() => import('./SignedInApp').then((file) => ({ default: file.SignedInApp })))
 
 export default function App() {
+  return (
+    <Routes>
+      {/* Links in emails are opened signed in or not, and a page must not restart when that changes. */}
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/confirm-email/:id/:hash" element={<ConfirmEmailPage />} />
+      <Route path="*" element={<Site />} />
+    </Routes>
+  )
+}
+
+function Site() {
   const user = useUser()
 
   if (user.isPending) return null

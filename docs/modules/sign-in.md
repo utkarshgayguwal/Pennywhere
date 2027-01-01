@@ -22,6 +22,20 @@ A passkey lets you sign in with your fingerprint, your face or the PIN of your d
 
 You add, rename and remove them under **Passkeys** in the settings. Your password keeps working beside them.
 
+## Forgotten password
+
+**Example:** you forget your password. You press “Forgot your password?”, type your email, open the link that arrives, and choose a new password.
+
+1. The app gives the same answer whether or not the email has an account. So nobody can use this page to find out who uses the app.
+2. The link holds a long random code. The database keeps only a hash of it. The link works once, for 60 minutes.
+3. The new password signs you out on every device. If someone else had got in, they are out too. It also disconnects your [AI apps](ai-apps.md). Your passkeys stay.
+
+## Confirming your email
+
+After you register, the app sends a link to your address. Opening it shows that the address is yours and has no typing mistake. The link works for 24 hours, also on a device where you are not signed in.
+
+Until then, a note at the top of every screen offers a new link. Nothing is blocked. “Later” hides the note until you load the app again.
+
 ## Who may see what
 
 - There are two roles, **user** and **admin**. The website only ever creates users.
@@ -37,7 +51,12 @@ You add, rename and remove them under **Passkeys** in the settings. Your passwor
 - Removing a passkey in the app stops it at once. Your device may keep offering it until you delete it there too.
 - Passkeys need an address with https. `localhost` also works, but an address made of numbers, such as `192.168.1.5`, does not. If the app moves to another domain, every passkey has to be added again.
 - A suspended user is stopped on their next click, even when signed in, and reads at the next sign-in that the account is suspended. An [admin](admin.md) sets this.
-- Password reset by email is not built, because no mail service is set up.
+- One email address gets at most five links for a new password an hour, wherever they are asked from, and one a minute. You can ask for five confirmation links an hour.
+- Resetting the password also confirms the email, because the link reached it.
+- A suspended user can choose a new password, but still can't sign in.
+- The emails don't contain your name. Anyone can register with someone else's address, and could otherwise have their own text sent there.
+- An email is tried three times. Without mail settings, it is written to the log file instead. The [README](../../README.md#send-emails-with-gmail) shows how to set up Gmail.
+- You can't change your email address in the app yet.
 
 ## Where it is in the code
 
@@ -48,16 +67,24 @@ You add, rename and remove them under **Passkeys** in the settings. Your passwor
 | Passkeys | `backend/app/Services/Auth/PasskeyService.php`, with the package `laravel/passkeys` |
 | The address passkeys belong to | `backend/config/passkeys.php`, from `FRONTEND_URL` |
 | Passkeys in the browser | `frontend/src/features/passkeys/`, with the package `@simplewebauthn/browser` |
+| Reset a password | `backend/app/Services/Auth/PasswordResetService.php`, with Laravel's password broker |
+| Look for the account and send the link | `backend/app/Jobs/SendPasswordResetJob.php` |
+| Confirm an email | `backend/app/Http/Controllers/Api/EmailController.php` |
+| The two emails | `backend/app/Notifications/Auth/`, with their layout in `backend/resources/views/mail/` |
 | Stop suspended users | `backend/app/Http/Middleware/EnsureUserIsActive.php` |
 | Who owns a record | `backend/app/Policies/` |
 | Screen | `frontend/src/features/auth/` |
-| Tables | `users`, `passkeys`, and the role tables of `spatie/laravel-permission` |
+| Tables | `users`, `password_reset_tokens`, `sessions`, `passkeys`, and the role tables of `spatie/laravel-permission` |
 
 ## Questions you may be asked
 
 **Does the app get my fingerprint?** No. Your device checks it and only tells the app that it was you.
 
 **What if I lose the device?** Sign in with your password and remove its passkey.
+
+**Can someone take my account with “Forgot your password?”** Only if they can read your emails. Without the link, nothing changes.
+
+**Why am I not asked to confirm before I can start?** A mail service that is down would then lock out everyone who is new. The address matters only for getting back in.
 
 **Why cookies and not a token?** A token has to be kept where JavaScript can read it. The cookie can't be read, and the app and its server share one address, so a cookie is enough.
 

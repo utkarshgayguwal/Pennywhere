@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigationType } from 'react-router'
 import { useGrants } from '../features/access/data'
 import { useAlerts } from '../features/alerts/data'
+import { ConfirmEmailNotice } from '../features/auth/ConfirmEmailNotice'
 import { isAdmin, useSignOut, type User } from '../features/auth/session'
 import { BottomBar } from './BottomBar'
 import { Button } from './Button'
@@ -23,7 +24,7 @@ export function AppLayout({ user }: { user: User }) {
 
   return (
     <div className="flex min-h-dvh">
-      <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-line bg-surface p-4 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line bg-surface p-4 lg:flex">
         <p className="px-2">
           <Logo />
         </p>
@@ -36,6 +37,7 @@ export function AppLayout({ user }: { user: User }) {
       </aside>
       <main className="min-w-0 flex-1 pt-[max(1.5rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(6rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] sm:px-8 lg:py-8">
         <div className="mx-auto max-w-6xl">
+          {!user.is_email_confirmed && <ConfirmEmailNotice email={user.email} />}
           <Outlet />
         </div>
       </main>

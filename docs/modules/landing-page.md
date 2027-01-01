@@ -66,4 +66,4 @@ Someone opens the main address without an account. They see a slowly turning bal
 
 **Can the check find every missing payment?** No. A missing first or last row leaves no gap inside the statement. The page says so. The app helps there by warning when a statement doesn't start where the one before it ended.
 
-**Is it ready for the public?** The page is. Before opening it to everyone, the app still needs hosting, a privacy policy, terms, a contact address, password reset and a way to delete an account.
+**Is it ready for the public?** The page is. Before opening it to everyone, the app still needs hosting, a privacy policy, terms, a contact address and a way to delete an account.

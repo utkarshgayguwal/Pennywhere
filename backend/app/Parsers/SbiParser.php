@@ -7,6 +7,16 @@ namespace App\Parsers;
  */
 class SbiParser extends BaseStatementParser
 {
+    public function bankCode(): string
+    {
+        return 'SBIN';
+    }
+
+    public function shortensUpiIds(): bool
+    {
+        return true;
+    }
+
     protected function amountHeaders(): AmountHeaders
     {
         return new AmountHeaders(out: 'Debit', in: 'Credit');

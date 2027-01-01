@@ -8,6 +8,7 @@ use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\Auth\UserResource;
 use App\Services\Auth\RegistrationService;
 use App\Services\Auth\SessionService;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -19,6 +20,7 @@ class AuthController extends Controller
     public function register(RegisterRequest $request, RegistrationService $registration): JsonResponse
     {
         $user = $registration->register($request->safe(['name', 'email', 'password']));
+        event(new Registered($user));
         $this->sessions->start($request, $user);
 
         return $this->created(new UserResource($user), 'Welcome!');

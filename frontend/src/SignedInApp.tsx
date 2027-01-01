@@ -12,6 +12,7 @@ import { LedgerAccountPage } from './features/ledger/LedgerAccountPage'
 import { LedgerPage } from './features/ledger/LedgerPage'
 import { MonthPage } from './features/months/MonthPage'
 import { MonthsPage } from './features/months/MonthsPage'
+import { AiAppsPage } from './features/ai/AiAppsPage'
 import { AlertsPage } from './features/alerts/AlertsPage'
 import { ForecastPage } from './features/forecast/ForecastPage'
 import { GoalsPage } from './features/goals/GoalsPage'
@@ -63,6 +64,7 @@ export function SignedInApp({ user }: { user: User }) {
         <Route path="/settings/rules" element={<RulesPage />} />
         <Route path="/settings/merchants" element={<MerchantsPage />} />
         <Route path="/settings/passkeys" element={<PasskeysPage />} />
+        <Route path="/settings/ai" element={<AiAppsPage />} />
         <Route path="/settings/privacy" element={<PrivacyPage />} />
         {isAdmin(user) && (
           <>

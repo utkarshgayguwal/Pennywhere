@@ -2,7 +2,7 @@
 
 Pennywhere is a web app for laptops, tablets and phones that turns bank statement PDFs into a real ledger. It answers: where did my money go, what leaves every month regardless, and do my books agree with the bank.
 
-**Status (27 December 2026):** stage 1, step 1, SBI, Airtel and IndusInd statement import, automatic categories, the screens for rules, shops and people, transaction search, the dashboard, recurring payments, the admin screen, month close, the ledger screen, transfers between own accounts, entries added by hand, budgets, split payments, tags, net worth, reports, CSV files, several entries matched with one bank row, and admin access with the user's permission are built, so stage 2 is complete. From stage 3, savings goals, the loan planner, the forecast, alerts and who owes what are built. Every screen fits phones, tablets and laptops. Visitors see a landing page, and users can sign in with a passkey. See `docs/build-plan.md` for what comes next and `README.md` to run it.
+**Status (29 December 2026):** stage 1 is complete: SBI, Airtel and IndusInd statement import, automatic categories, the screens for rules, shops and people, transaction search, the dashboard, recurring payments, the admin screen, month close, the ledger screen, transfers between own accounts (also by the user's own UPI IDs), entries added by hand, budgets, split payments, tags, net worth, reports, CSV files, several entries matched with one bank row, and admin access with the user's permission are built, so stage 2 is complete. From stage 3, savings goals, the loan planner, the forecast, alerts and who owes what are built. Every screen fits phones, tablets and laptops. Visitors see a landing page, and users can sign in with a passkey, reset a forgotten password and confirm their email. An AI app of their own can ask for totals over MCP. See `docs/build-plan.md` for what comes next and `README.md` to run it.
 
 ## Read before working on
 
@@ -53,7 +53,7 @@ Check current package versions and docs before installing.
 - Encrypt saved account numbers, the user's own UPI IDs, and queued jobs that carry statement text. Mask account numbers inside bank descriptions; UPI IDs there stay readable for search.
 - Never commit real statements, or copy their contents into tests, prompts or logs. Use made-up samples.
 - An admin sees one user's money data only while that user allows it. Enforce this in the backend, not only in React.
-- No LLM or outside AI service in the app. It is on hold until Utkarsh says otherwise.
+- No LLM or outside AI service in the app. It is on hold until Utkarsh says otherwise. The one exception is MCP (`backend/app/Mcp/`): an AI app that the user connects may read totals. Its tools only read, and never return a payment, shop, person, account number or UPI ID.
 
 ## Git rules
 

@@ -8,7 +8,8 @@ The design has 30 app tables, plus the role tables that Spatie’s package creat
 
 | Table | Holds | Main columns |
 | --- | --- | --- |
-| `users` | Sign-in and profile | name, email, password (hashed), status, last_login_at |
+| `users` | Sign-in and profile | name, email, password (hashed), email_verified_at, status, last_login_at |
+| `personal_access_tokens` | Tokens of the AI apps a user has connected | tokenable (the user), name, token (hashed), abilities, last_used_at, expires_at |
 | `passkeys` | Ways to sign in without a password | user_id, name, credential_id, credential (only the public half of the key), last_used_at |
 | `banks` | Supported banks, shared by everyone | name, parser_key, is_active |
 | `bank_accounts` | Your real accounts and cards | bank_id, ledger_account_id, nickname, account_number (encrypted), last_four, opening_balance, opening_date |

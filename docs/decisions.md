@@ -30,6 +30,8 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | Accountant view | Its own Ledger screen, not a Simple / Accountant switch for the whole app | A switch would need two versions of every screen; one screen shows the same records and is always one click away |
 | Admin access | Profile, counts and all-user totals (10 or more users) always; one user's totals or transactions only with that user's permission for 1, 7 or 30 days | Descriptions contain names and UPI IDs, and totals reveal income |
 | Questions in plain words | On hold until AI is added | Fixed patterns were built and tried, and Utkarsh did not like them. The code is kept on the branch `feature/questions` |
+| AI apps (28 December 2026) | The user's own AI app can ask for totals over MCP, on the same computer or with a token. Read only, and no payments, shops or people. It does get the names the user gave to categories, goals, loans and tags. Pennywhere itself still contains no AI | Utkarsh's request. The user picks the AI and pays for it, and nothing leaves the app until they connect one |
+| A token for an AI app | Laravel Sanctum, 90 days, made with the password. The normal API accepts only the website's cookie | A stolen token then shows totals, and can't change anything |
 | Light/dark mode | Toggle at the bottom-left corner of the side panel | Utkarsh's request |
 | Sign-in | Sanctum cookies, not API tokens | JavaScript can't read the cookie, so injected code can't steal the login |
 | Sign-up | Open to anyone as `user`; first admin made by a terminal command, and keeps the `user` role for their own books | Nobody can become an admin through the website |
@@ -93,6 +95,8 @@ After a month or six months, Utkarsh can't remember where the money went, and si
 | Second look of the landing page (27 December 2026) | Coins as the main picture, full-width colours and very large type | The first look was a row of grey boxes like the app itself. In the wide window of a laptop it looked small and empty |
 | Third look of the landing page, to choose from (27 December 2026) | A plain page where 62 pieces, one for each ₹1,000, form a new shape for each feature while you scroll | A minimal page with many small animations was asked for. One set of pieces keeps them one story. The second look stays on its own branch until one is chosen |
 | Passkeys (27 December 2026) | Beside the password, not instead of it. `laravel/passkeys` checks them, with the app's own addresses and replies. Adding one asks for the password | Laravel's own package, so no home-made cryptography. There is no password reset yet, so a lost device must not lock anyone out |
+| Emails (28 December 2026) | Only two: a link for a new password and a link to confirm an address. Sent through Utkarsh's own Gmail with an app password, by a background job | No new account or cost. Any other mail service needs only other values in `.env`. Gmail's daily limit is fine for a few users, not for a public app |
+| An email that is not confirmed (28 December 2026) | A note in the app, nothing blocked | A broken mail setup must not lock people out, and accounts made before this have no confirmed address |
 | Dropdown lists | Chrome's newer list that opens beside the field (`appearance: base-select`), styled once in `index.css` | The ordinary one covered the pointer when the list was long, so a single click picked a wrong category. Browsers without it keep their own list |
 
 ## Dropped or replaced

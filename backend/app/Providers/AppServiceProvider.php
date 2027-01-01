@@ -56,8 +56,25 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(30)->by('ip:'.$request->ip()),
         ]);
 
+        // By email alone, so that nobody can fill someone's inbox from many places.
+        RateLimiter::for('forgot-password', fn (Request $request) => [
+            Limit::perHour(5)->by('email:'.Str::lower((string) $request->string('email'))),
+            Limit::perMinute(10)->by('ip:'.$request->ip()),
+        ]);
+
+        RateLimiter::for('reset-password', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
+        RateLimiter::for('send-email-link', fn (Request $request) => Limit::perHour(5)->by($request->user()->id));
+
+        RateLimiter::for('confirm-email', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+
         // A passkey can't be guessed, so this only keeps the server from being flooded.
         RateLimiter::for('passkey-sign-in', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+
+        RateLimiter::for('ask-as-ai', fn (Request $request) => Limit::perMinute(60)->by($request->user()->id));
+
+        // It checks the password.
+        RateLimiter::for('connect-ai', fn (Request $request) => Limit::perMinute(5)->by($request->user()->id));
 
         // The first step of adding one checks the password.
         RateLimiter::for('add-passkey', fn (Request $request) => Limit::perMinute(5)->by($request->user()->id));

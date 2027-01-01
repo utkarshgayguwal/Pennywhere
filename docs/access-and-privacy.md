@@ -54,4 +54,8 @@ How it is enforced: `AccessService::open()` refuses without an active permission
 - No "log in as user" feature.
 - Policies check ownership on every record, and every query is limited to the signed-in user. The only exception is an admin read covered by an active `access_grants` row.
 - An admin can't close or reopen anyone's month.
-- No user data goes to an outside AI service.
+- The app sends nothing to an AI service. Only an AI app that the user connects can ask, and it gets totals and the names the user gave to categories, goals, loans and tags, never a payment, shop, person, account number or UPI ID. See `docs/modules/ai-apps.md`.
+
+## Emails
+
+The app sends a link for a new password and a link to confirm an address. Both go through the mail service set in `backend/.env`, which is Gmail for now, so Google sees the address and the link. They never contain a name, an amount or anything from a statement. They wait in the queue encrypted, because the first one opens an account.
