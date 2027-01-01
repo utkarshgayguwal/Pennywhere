@@ -17,6 +17,7 @@ Pennywhere is a web app for laptops, tablets and phones that turns bank statemen
 | Ledger entries, matching, closing a month | `docs/ledger-and-reconciliation.md` |
 | Admin access, encryption, privacy | `docs/access-and-privacy.md` |
 | What was decided, why, and what was dropped | `docs/decisions.md` |
+| Docker, CI, and the release plan that is set aside | `docs/docker-and-ci-cd.md` |
 | Landing page: research, plan, and what not to claim | `docs/landing-page/` |
 | Similar apps (background only) | `docs/market-research.md` |
 

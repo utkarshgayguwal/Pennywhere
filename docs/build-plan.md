@@ -162,8 +162,9 @@ The frontend uses TanStack Query and React Router.
 
 - **Done.** Docker for daily work, and the images for a server.
 - **Done.** Checks on GitHub for every change: lint, tests, build, a security scan, and images in a registry.
-- **Done.** Releases: blue-green with 10% of the visitors first, going back automatically, and a rehearsal of all this on GitHub.
-- A server on AWS for one day of testing, with staging and production, and made-up data only.
+- **Done.** Releases: blue-green with 10% of the visitors first, going back automatically, and a rehearsal. Set aside on the branch `feature/cicd` until the app needs a server.
+- **On hold.** A server on AWS for one day of testing, with staging and production, and made-up data only. Built on the same branch, never run on real AWS.
+- The whole plan, and how to continue: [Docker, CI and CD](docker-and-ci-cd.md).
 
 ## Out of scope for now
 
