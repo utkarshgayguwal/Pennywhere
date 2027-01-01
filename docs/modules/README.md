@@ -55,6 +55,7 @@ One example, all the way through: you pay ₹250 at a café from your SBI accoun
 | [Privacy](privacy.md) | Who may see my money, and who looked? |
 | [AI apps](ai-apps.md) | How can my own AI app answer questions about my money? |
 | [Admin](admin.md) | Is the app healthy? |
+| [Desktop app](desktop-app.md) | How does Pennywhere run in its own window, without the website? |
 | [How it is built](how-it-is-built.md) | What happens in the code between a click and the answer? |
 
 ## Words used everywhere

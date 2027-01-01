@@ -68,6 +68,7 @@ Everything that is done and everything that is left, in the order to build it. T
 - [x] Loans to friends, with who owes what
 - [x] Suspending a user from the admin screen
 - [x] A layout for phones and tablets, with all screens
+- [x] A desktop app for Ubuntu (1 January 2027)
 
 ## The stages
 

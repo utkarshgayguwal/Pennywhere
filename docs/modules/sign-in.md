@@ -49,6 +49,7 @@ Until then, a note at the top of every screen offers a new link. Nothing is bloc
 - “Keep me signed in on this device” keeps you signed in after the session ends. Without it, the session ends after two hours without use, unless `SESSION_LIFETIME` says otherwise.
 - Adding a passkey asks for your password, five tries a minute. Otherwise, anyone at your unlocked computer could give themselves a way in for good.
 - Removing a passkey in the app stops it at once. Your device may keep offering it until you delete it there too.
+- The [desktop app](desktop-app.md) has no passkeys.
 - Passkeys need an address with https. `localhost` also works, but an address made of numbers, such as `192.168.1.5`, does not. If the app moves to another domain, every passkey has to be added again.
 - A suspended user is stopped on their next click, even when signed in, and reads at the next sign-in that the account is suspended. An [admin](admin.md) sets this.
 - One email address gets at most five links for a new password an hour, wherever they are asked from, and one a minute. You can ask for five confirmation links an hour.
