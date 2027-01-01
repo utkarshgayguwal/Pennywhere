@@ -6,9 +6,11 @@ import App from './App'
 import { endSession } from './features/auth/session'
 import './index.css'
 import { ApiError } from './lib/api'
+import { reloadForNewVersion } from './lib/newVersion'
 import { applyStartingTheme } from './lib/theme'
 
 applyStartingTheme()
+reloadForNewVersion()
 
 // A 401 from any request means the session ended, so go back to the sign-in page.
 function onError(error: unknown) {
