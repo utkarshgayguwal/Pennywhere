@@ -24,7 +24,17 @@ The [module guides](docs/modules/README.md) explain each part in plain words, wi
 
 ## Run it
 
-### What you need
+### With Docker
+
+You only need Docker. This starts the website, the API, the worker and a database of its own:
+
+```sh
+docker compose up
+```
+
+Open **http://localhost:5173**. The first start takes a while. The [Docker guide](docs/modules/docker.md) explains the rest.
+
+### Without Docker: what you need
 
 - PHP 8.3 or newer, and Composer
 - MySQL 8

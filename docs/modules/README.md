@@ -56,6 +56,7 @@ One example, all the way through: you pay ₹250 at a café from your SBI accoun
 | [AI apps](ai-apps.md) | How can my own AI app answer questions about my money? |
 | [Admin](admin.md) | Is the app healthy? |
 | [Desktop app](desktop-app.md) | How does Pennywhere run in its own window, without the website? |
+| [Docker](docker.md) | How do I start the whole app with one command? |
 | [How it is built](how-it-is-built.md) | What happens in the code between a click and the answer? |
 
 ## Words used everywhere

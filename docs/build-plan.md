@@ -158,6 +158,13 @@ The frontend uses TanStack Query and React Router.
 - **Done.** Suspending a user from the admin screen.
 - Totals over all users come with permission-based access in stage 2.
 
+## Docker and automatic checks
+
+- **Done.** Docker for daily work, and the images for a server.
+- Checks on GitHub for every change: lint, tests, build, a security scan, and images in a registry.
+- Releases: a staging copy, blue-green with 10% of the visitors first, and going back automatically.
+- A server on AWS for one day of testing, with made-up data only.
+
 ## Out of scope for now
 
 - **Future scope:** more banks and on-screen layouts for them, live bank connections, cancelling or negotiating bills, credit scores, asking questions in plain words (with AI), more currencies, GST tagging, family sharing.
