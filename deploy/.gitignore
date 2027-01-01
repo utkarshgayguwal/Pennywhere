@@ -1,5 +1,0 @@
-# Made on the server, and only there: passwords, copies of the database, and which version is live.
-/.env
-/app.env
-/backups/
-/state/
