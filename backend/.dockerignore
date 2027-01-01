@@ -1,0 +1,19 @@
+# Nothing private, and nothing that the image makes itself.
+.env
+.env.*
+!.env.example
+*.pdf
+auth.json
+bootstrap/cache/*.php
+storage/app/**
+storage/framework/**
+storage/logs/**
+vendor
+node_modules
+tests
+phpunit.xml
+.phpunit*
+Dockerfile
+.dockerignore
+CLAUDE.md
+boost.json
