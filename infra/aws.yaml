@@ -1,0 +1,272 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Pennywhere on one server, for a day of testing. Deleting this stack removes everything in it.
+
+Parameters:
+  ProductionAddress:
+    Type: String
+    Description: For example pennywhere-app.duckdns.org
+    AllowedPattern: "[a-z0-9][a-z0-9.-]+[a-z]"
+  StagingAddress:
+    Type: String
+    Description: For example pennywhere-staging.duckdns.org
+    AllowedPattern: "[a-z0-9][a-z0-9.-]+[a-z]"
+  ServerSize:
+    Type: String
+    Default: m7i-flex.large
+    AllowedValues: [m7i-flex.large, c7i-flex.large]
+    Description: 8 GB or 4 GB of memory. Staging and production both run here.
+  GitHubRepository:
+    Type: String
+    # GitHub adds these numbers, so that nobody can take over a name that was given up.
+    Default: utkarshgayguwal@95024380/Pennywhere@1512482336
+    Description: Who may release. Leave as it is.
+  Ubuntu:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+    Description: Leave as it is.
+
+Rules:
+  TwoAddresses:
+    Assertions:
+      - Assert: !Not [!Equals [!Ref ProductionAddress, !Ref StagingAddress]]
+        AssertDescription: Staging and production need different addresses.
+
+Resources:
+  # A network of its own, so nothing else in the account is touched.
+  Network:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.20.0.0/24
+      EnableDnsHostnames: true
+      Tags: [{ Key: Name, Value: pennywhere }]
+  Gateway:
+    Type: AWS::EC2::InternetGateway
+  GatewayInNetwork:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Network
+      InternetGatewayId: !Ref Gateway
+  Subnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Network
+      CidrBlock: 10.20.0.0/24
+      Tags: [{ Key: Name, Value: pennywhere }]
+  Routes:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Network
+  RouteToInternet:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayInNetwork
+    Properties:
+      RouteTableId: !Ref Routes
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref Gateway
+  RoutesInSubnet:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref Subnet
+      RouteTableId: !Ref Routes
+
+  # Visitors only. There is no way in for SSH.
+  Firewall:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Pennywhere website
+      VpcId: !Ref Network
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: Sends visitors on to https }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: The website }
+
+  # Staging and production each get an address, so they can both use the normal ports.
+  NetworkCard:
+    Type: AWS::EC2::NetworkInterface
+    Properties:
+      SubnetId: !Ref Subnet
+      GroupSet: [!Ref Firewall]
+      PrivateIpAddresses:
+        - { PrivateIpAddress: 10.20.0.10, Primary: true }
+        - { PrivateIpAddress: 10.20.0.11, Primary: false }
+  ProductionIp:
+    Type: AWS::EC2::EIP
+    DependsOn: GatewayInNetwork
+    Properties:
+      Domain: vpc
+      Tags: [{ Key: Name, Value: pennywhere-production }]
+  StagingIp:
+    Type: AWS::EC2::EIP
+    DependsOn: GatewayInNetwork
+    Properties:
+      Domain: vpc
+      Tags: [{ Key: Name, Value: pennywhere-staging }]
+  ProductionIpOnCard:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt ProductionIp.AllocationId
+      NetworkInterfaceId: !Ref NetworkCard
+      PrivateIpAddress: 10.20.0.10
+  StagingIpOnCard:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt StagingIp.AllocationId
+      NetworkInterfaceId: !Ref NetworkCard
+      PrivateIpAddress: 10.20.0.11
+
+  # Lets AWS Systems Manager talk to the server, which is how GitHub starts a release.
+  ServerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - { Effect: Allow, Principal: { Service: ec2.amazonaws.com }, Action: sts:AssumeRole }
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore
+  ServerProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref ServerRole]
+
+  Server:
+    Type: AWS::EC2::Instance
+    # It installs Docker when it starts, so it must be able to reach the internet by then.
+    DependsOn: [RouteToInternet, RoutesInSubnet, ProductionIpOnCard]
+    Properties:
+      ImageId: !Ref Ubuntu
+      InstanceType: !Ref ServerSize
+      IamInstanceProfile: !Ref ServerProfile
+      NetworkInterfaces:
+        - { DeviceIndex: "0", NetworkInterfaceId: !Ref NetworkCard }
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: { VolumeSize: 30, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true }
+      # One hop: a container can't ask AWS for the server's own rights.
+      MetadataOptions: { HttpTokens: required, HttpPutResponseHopLimit: 1 }
+      Tags: [{ Key: Name, Value: pennywhere }]
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+          set -eux
+          # The second address, in case Ubuntu did not add it by itself.
+          card=$(ip -o route get 1.1.1.1 | sed 's/.* dev \([^ ]*\).*/\1/')
+          ip addr replace 10.20.0.11/24 dev "$card"
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io docker-compose-v2 curl
+
+  # GitHub proves who it is for each run. No AWS key is stored there.
+  GitHub:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  # One pair for staging and one for production, so a run for staging can't release to production.
+  StagingRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !Ref GitHub }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepository}:environment:staging
+      Policies:
+        - PolicyName: release
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ssm:SendCommand
+                Resource:
+                  - !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:document/${StagingScript}
+                  - !Sub arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/${Server}
+              # AWS can't limit this one further. It only reads the output of a command.
+              - { Effect: Allow, Action: ssm:GetCommandInvocation, Resource: "*" }
+  ProductionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !Ref GitHub }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepository}:environment:production
+      Policies:
+        - PolicyName: release
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ssm:SendCommand
+                Resource:
+                  - !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:document/${ProductionScript}
+                  - !Sub arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/${Server}
+              - { Effect: Allow, Action: ssm:GetCommandInvocation, Resource: "*" }
+
+  # The only thing GitHub can run here: our own script, from one exact version of the code.
+  StagingScript:
+    Type: AWS::SSM::Document
+    Properties:
+      DocumentType: Command
+      Content:
+        schemaVersion: "2.2"
+        description: Release or roll back staging
+        parameters:
+          action: { type: String, allowedValues: [release, rollback] }
+          version: { type: String, allowedPattern: "^[0-9a-f]{40}$" }
+        mainSteps:
+          - action: aws:runShellScript
+            name: run
+            inputs:
+              timeoutSeconds: "1800"
+              runCommand:
+                - set -eu
+                - cloud-init status --wait >/dev/null || true
+                - work=$(mktemp -d)
+                - trap 'rm -rf "$work"' EXIT
+                - curl -fsSL -o "$work/code.tar.gz" "https://codeload.github.com/utkarshgayguwal/Pennywhere/tar.gz/{{ version }}"
+                - tar -xzf "$work/code.tar.gz" -C "$work" --strip-components=1
+                - !Sub '"$work/deploy/on-server.sh" staging "{{ action }}" "{{ version }}" "https://${StagingAddress}" 10.20.0.11'
+  ProductionScript:
+    Type: AWS::SSM::Document
+    Properties:
+      DocumentType: Command
+      Content:
+        schemaVersion: "2.2"
+        description: Release or roll back production
+        parameters:
+          action: { type: String, allowedValues: [release, rollback] }
+          version: { type: String, allowedPattern: "^[0-9a-f]{40}$" }
+        mainSteps:
+          - action: aws:runShellScript
+            name: run
+            inputs:
+              timeoutSeconds: "1800"
+              runCommand:
+                - set -eu
+                - cloud-init status --wait >/dev/null || true
+                - work=$(mktemp -d)
+                - trap 'rm -rf "$work"' EXIT
+                - curl -fsSL -o "$work/code.tar.gz" "https://codeload.github.com/utkarshgayguwal/Pennywhere/tar.gz/{{ version }}"
+                - tar -xzf "$work/code.tar.gz" -C "$work" --strip-components=1
+                - !Sub '"$work/deploy/on-server.sh" production "{{ action }}" "{{ version }}" "https://${ProductionAddress}" 10.20.0.10'
+
+Outputs:
+  Step1ProductionIp:
+    Description: Paste this beside the production name on duckdns.org
+    Value: !Ref ProductionIp
+  Step1StagingIp:
+    Description: Paste this beside the staging name on duckdns.org
+    Value: !Ref StagingIp
+  Step2Server:
+    Description: Save this whole line on GitHub as the repository variable SERVER. It has no password in it.
+    Value: !Sub '{"region":"${AWS::Region}","instance":"${Server}","staging":{"url":"https://${StagingAddress}","role":"${StagingRole.Arn}","document":"${StagingScript}"},"production":{"url":"https://${ProductionAddress}","role":"${ProductionRole.Arn}","document":"${ProductionScript}"}}'

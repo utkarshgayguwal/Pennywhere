@@ -120,6 +120,9 @@ jobs:
       - name: Workflows (actionlint)
         run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
 
+      - name: AWS template (cfn-lint)
+        run: pipx run cfn-lint==1.64.0 infra/aws.yaml
+
   docker:
     name: Docker (${{ matrix.name }})
     needs: [backend, frontend, scripts]
