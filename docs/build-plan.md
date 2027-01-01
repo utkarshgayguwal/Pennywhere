@@ -164,5 +164,6 @@ The frontend uses TanStack Query and React Router.
 - **Done.** Totals for an AI app that the user connects, over MCP.
 - **Done.** Signing in with a passkey.
 - **Done.** A landing page for visitors, with motion and two parts to try.
+- **Done.** Choosing its final look: the minimal page, where one set of pieces changes shape as you scroll.
 - **Before opening the app to the public:** price, hosting, privacy policy, terms, a contact address and account deletion. The preview picture for shared links needs the final address.
 - **Done.** A layout for phones and tablets. An app from an app store is not planned.
