@@ -3,7 +3,8 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-say() { echo "[$(date +%H:%M:%S)] $*"; }
+# Goes on when nobody can read it any more, such as after a lost connection.
+say() { echo "[$(date +%H:%M:%S)] $*" || true; }
 fail() { say "$*" >&2; exit 1; }
 
 [ -f .env ] || fail "There is no .env here yet. Run init.sh first."
@@ -25,22 +26,23 @@ slot() {
     SLOT=$name docker compose --progress quiet --env-file .env --env-file "state/$name.env" -f compose.slot.yaml "$@"
 }
 
-reload_edge() {
-    base exec -T edge caddy reload --config /etc/caddy/Caddyfile 2>/dev/null
+# Waits until the version behind this port answers.
+answers() {
+    for _ in $(seq 20); do
+        curl -sf -m 5 -o /dev/null "http://127.0.0.1:$1/up" && return 0
+        sleep 1
+    done
+    return 1
 }
 
 # Everyone gets this version.
-send_all_to() {
-    mkdir -p state/traffic
-    echo "reverse_proxy web-$1:8080" >state/traffic/new
-    mv state/traffic/new state/traffic/live.caddy
-}
+all_to() { echo "reverse_proxy web-$1:8080"; }
 
 # One new visitor in ten gets the second version. A cookie keeps each visitor on the version they got first, because
 # the page of one version can't use the files of the other. The name of the cookie changes with each release.
-send_a_tenth_to() {
+a_tenth_to() {
     local old=$1 new=$2 cookie=$3
-    cat >state/traffic/new <<CADDY
+    cat <<CADDY
 @new header_regexp Cookie "(^|; )$cookie=web-$new(;|\$)"
 @old header_regexp Cookie "(^|; )$cookie=web-$old(;|\$)"
 handle @new {
@@ -56,7 +58,22 @@ handle {
 	}
 }
 CADDY
-    mv state/traffic/new state/traffic/live.caddy
+}
+
+write_route() {
+    mkdir -p state/traffic
+    echo "$1" >state/traffic/new && mv state/traffic/new state/traffic/live.caddy
+}
+
+# Writes the route and tells Caddy. When Caddy refuses, the file goes back to what Caddy still does.
+route() {
+    local before output
+    before=$(cat state/traffic/live.caddy 2>/dev/null) || true
+    write_route "$1"
+    output=$(base exec -T edge caddy reload --config /etc/caddy/Caddyfile 2>&1) && return 0
+    say "Caddy did not take the new route: $(tail -n 2 <<<"$output")" >&2
+    write_route "$before"
+    return 1
 }
 
 only_one_at_a_time() {

@@ -17,8 +17,11 @@ say "Live now: ${old:-nothing}. The new version becomes $new."
 printf 'API_IMAGE=%s\nWEB_IMAGE=%s\n' "$api_image" "$web_image" >"state/$new.env"
 slot "$new" pull -q --policy missing
 
-[ -n "$old" ] || send_all_to "$new"
+[ -n "$old" ] || write_route "$(all_to "$new")"
 base up -d --wait
+# After a release that was cut off, such as by a power cut, the door may still split the visitors.
+[ -z "$old" ] || route "$(all_to "$old")" || fail "Nothing was changed."
+! grep -q '^MAIL_MAILER=array' app.env || say "Note: emails are thrown away. See the MAIL_ lines in app.env."
 
 if [ -n "$old" ]; then
     say "Saving a copy of the database."
@@ -30,6 +33,7 @@ if [ -n "$old" ]; then
 fi
 
 say "Adding new tables and columns."
+migrated=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 slot "$new" run --rm -T api php artisan migrate --seed --force --quiet
 
 if [ -n "$old" ]; then
@@ -38,10 +42,18 @@ if [ -n "$old" ]; then
 fi
 
 give_up() {
+    # From here on nothing may stop it, not even a lost connection.
+    trap - EXIT
+    trap '' INT TERM HUP PIPE
     say "$1"
     if [ -n "$old" ]; then
-        send_all_to "$old"
-        reload_edge
+        if ! route "$(all_to "$old")"; then
+            # Starting Caddy again helps when it hangs. With a mistake in its settings it would take the whole site down.
+            write_route "$(all_to "$old")"
+            if ! { base exec -T edge caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1 && base restart edge && answers "$(port_of "$old")"; }; then
+                fail "VISITORS MAY STILL GET $new, which keeps running. Repair Caddy, then run release.sh again."
+            fi
+        fi
         say "Everyone is back on $old."
         retire "$new"
         rm "state/$new.env"
@@ -51,21 +63,26 @@ give_up() {
 
 # Finishes the jobs that this version made, then stops it.
 retire() {
-    SLOT=$1 timeout 120 docker compose --progress quiet --env-file .env --env-file "state/$1.env" -f compose.slot.yaml exec -T worker php artisan queue:work --stop-when-empty --tries=1 --timeout=80 >/dev/null 2>&1 || say "Some jobs of $1 are unfinished."
-    slot "$1" down
+    SLOT=$1 timeout 120 docker compose --progress quiet --env-file .env --env-file "state/$1.env" -f compose.slot.yaml exec -T worker php artisan queue:work --stop-when-empty --tries=1 --timeout=80 >/dev/null 2>&1 || true
+    slot "$1" down || say "$1 could not be stopped."
 }
+
+# Whatever ends this script before the new version has proved itself, sends everyone back.
+if [ -n "$old" ]; then
+    trap 'give_up "The release was interrupted."' EXIT
+    trap 'exit 1' INT TERM HUP
+fi
 
 slot "$new" up -d --wait --force-recreate || give_up "The new version did not start."
 direct="http://127.0.0.1:$(port_of "$new")"
-for _ in $(seq 20); do curl -sf -o /dev/null "$direct/up" && break; sleep 1; done
+answers "$(port_of "$new")" || true
 ./smoke.sh "$direct" || give_up "The new version failed its first test. No visitor saw it."
 say "$new passed its first test."
 
 if [ -n "$old" ]; then
     cookie="release_$(date +%s)"
     started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-    send_a_tenth_to "$old" "$new" "$cookie"
-    reload_edge || give_up "The traffic could not be split."
+    route "$(a_tenth_to "$old" "$new" "$cookie")" || give_up "The traffic could not be split."
     say "One new visitor in ten gets $new, for $canary_seconds seconds."
 
     # Our own requests go in through the front door, because few real visitors may come by.
@@ -92,7 +109,9 @@ if [ -n "$old" ]; then
     [ $((slow * 100)) -le $((seen * 5)) ] || give_up "More than 5% were too slow."
 fi
 
-send_all_to "$new"
-reload_edge || give_up "The traffic could not be switched."
+# These two belong together, so an interruption waits.
+trap '' INT TERM HUP
+if [ -n "$old" ]; then route "$(all_to "$new")" || give_up "The traffic could not be switched."; fi
 echo "$new" >state/live
+trap - EXIT
 say "Everyone gets $new.${old:+ $old stays ready, in case you want to go back.}"
