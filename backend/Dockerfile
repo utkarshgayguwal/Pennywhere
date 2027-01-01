@@ -36,4 +36,4 @@ ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr
 USER www-data
 ENTRYPOINT ["/app/docker/start.sh"]
 CMD ["php-fpm"]
-HEALTHCHECK --interval=10s --timeout=3s --start-period=20s CMD ["php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+# No HEALTHCHECK: the worker uses this image too, and only the API answers on a port.
