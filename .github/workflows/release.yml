@@ -1,0 +1,175 @@
+name: Release
+
+# Takes the images that CI has just made: rehearsal, then staging, then your approval, then production.
+# Without a server (the variable SERVER) it ends after the rehearsal.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  NEW: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+# One after the other. A release that runs is never stopped halfway.
+concurrency:
+  group: release
+
+jobs:
+  rehearsal:
+    name: Release, break, go back
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+      || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+    env:
+      REGISTRY: ghcr.io/utkarshgayguwal
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.NEW }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install the browser
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The version before this one is the last that passed CI on main.
+      - name: Find the version before this one
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          old=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=10" \
+            --jq '[.workflow_runs[].head_sha | select(. != env.NEW)][0] // env.NEW')
+          echo "OLD=$old" >> "$GITHUB_ENV"
+
+      - name: Rehearse
+        env:
+          WITH_BROWSER: '1'
+        run: |
+          deploy/rehearsal/rehearse.sh \
+            "$REGISTRY/pennywhere-api:$OLD" "$REGISTRY/pennywhere-web:$OLD" \
+            "$REGISTRY/pennywhere-api:$NEW" "$REGISTRY/pennywhere-web:$NEW"
+
+  staging:
+    name: Staging
+    needs: rehearsal
+    if: vars.SERVER != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: staging
+      url: ${{ fromJSON(vars.SERVER || '{}').staging.url }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SERVER: ${{ vars.SERVER }}
+      SITE_URL: ${{ fromJSON(vars.SERVER || '{}').staging.url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.NEW }}
+          persist-credentials: false
+
+      # GitHub vouches for this run, and AWS lends it a key for an hour.
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ fromJSON(vars.SERVER || '{}').staging.role }}
+          aws-region: ${{ fromJSON(vars.SERVER || '{}').region }}
+
+      - name: Release to staging
+        run: deploy/from-github.sh staging release "$NEW"
+
+      # The first time, the https certificate takes a moment.
+      - name: Look at it from outside
+        run: |
+          for _ in $(seq 24); do curl -sf -o /dev/null "$SITE_URL/up" && break; sleep 5; done
+          deploy/smoke.sh "$SITE_URL"
+
+  # In a job of its own, because this one runs other people's packages and needs no key of AWS.
+  staging-browser:
+    name: Try staging in a browser
+    needs: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SITE_URL: ${{ fromJSON(vars.SERVER || '{}').staging.url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.NEW }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install the browser
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+
+      - name: Register, import a made-up statement, find the payments
+        run: |
+          docker run --rm --entrypoint php -v "$PWD/backend/tests/Support:/support:ro" -v "$PWD/frontend/e2e:/e2e:ro" \
+            "ghcr.io/utkarshgayguwal/pennywhere-api:$NEW" /e2e/statement.php > "$RUNNER_TEMP/statement.pdf"
+          cd frontend && STATEMENT="$RUNNER_TEMP/statement.pdf" npm run test:browser
+
+  production:
+    name: Production (after approval)
+    needs: staging-browser
+    if: vars.SERVER != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: ${{ fromJSON(vars.SERVER || '{}').production.url }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SERVER: ${{ vars.SERVER }}
+      SITE_URL: ${{ fromJSON(vars.SERVER || '{}').production.url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.NEW }}
+          persist-credentials: false
+
+      # GitHub vouches for this run, and AWS lends it a key for an hour.
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ fromJSON(vars.SERVER || '{}').production.role }}
+          aws-region: ${{ fromJSON(vars.SERVER || '{}').region }}
+
+      - name: Release to production
+        run: deploy/from-github.sh production release "$NEW"
+
+      # The first time, the https certificate takes a moment.
+      - name: Look at it from outside
+        run: |
+          for _ in $(seq 24); do curl -sf -o /dev/null "$SITE_URL/up" && break; sleep 5; done
+          deploy/smoke.sh "$SITE_URL"
