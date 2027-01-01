@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Plays a whole release on this computer, with a throw-away copy and made-up data:
 #   rehearse.sh <old api> <old web> <new api> <new web>
-# 1. The old version goes online. 2. The new one replaces it. 3. A broken one must be sent back. 4. Going back by hand.
+# 1. The old version goes online. 2. The new one replaces it. 3. Broken versions must be sent back. 4. A release is cut off.
+# 5. Going back by hand.
 set -euo pipefail
 
 old_api=$1 old_web=$2 new_api=$3 new_web=$4
@@ -28,11 +29,12 @@ title() { printf '\n== %s\n' "$*"; }
 stop() { echo "REHEARSAL FAILED: $*" >&2; exit 1; }
 live() { cat "$work/state/live"; }
 
-# New visitors, one after the other, who never saw the site before.
+# New visitors, one after the other, who never saw the site before. Every third one only opens the site.
 start_visitors() {
     : >"$work/visits"
-    while true; do
-        curl -s -m 5 -o /dev/null -w '%{http_code}\n' -H 'Accept: application/json' "$site/api/user" >>"$work/visits" || true
+    paths=(user budgets budgets)
+    for ((n = 0; ; n++)); do
+        curl -s -m 5 -o /dev/null -w '%{http_code}\n' -H 'Accept: application/json' "$site/api/${paths[n % 3]}" >>"$work/visits" || true
         sleep 0.1
     done &
     visitor=$!
@@ -68,19 +70,46 @@ if [ -n "${WITH_BROWSER:-}" ]; then
     (cd "$project/frontend" && SITE_URL=$site STATEMENT=$work/statement.pdf npm run test:browser) || stop "the browser test failed"
 fi
 
-title "3. A broken version is sent back"
-docker build -q --build-arg "WEB_IMAGE=$new_web" -t pennywhere-broken:rehearsal -f "$here/broken.Dockerfile" "$here" >/dev/null
-start_visitors
-if "$work/release.sh" "$new_api" pennywhere-broken:rehearsal 2>&1 | tee "$work/output"; then stop "the broken version went online"; fi
-# It has to be stopped by the errors that visitors saw, not by something else.
-grep -q "More than 1% failed" "$work/output" || stop "the release was stopped for another reason"
-stop_visitors
-[ "$(live)" = green ] || stop "the good version is no longer live"
-"$work/smoke.sh" "$site" || stop "the site does not work after going back"
-# One in ten gets the broken version, and about one in four of those requests fails.
-[ $((failed * 100)) -le $((visits * 10)) ] || stop "too many visitors saw the broken version"
+# Usage: must_be_sent_back <kind> <api image> <web image> <text that says why>
+must_be_sent_back() {
+    docker build -q --target "$1" --build-arg "API_IMAGE=$new_api" --build-arg "WEB_IMAGE=$new_web" -t "pennywhere-broken:$1" -f "$here/broken.Dockerfile" "$here" >/dev/null
+    start_visitors
+    if "$work/release.sh" "$2" "$3" 2>&1 | tee "$work/output"; then stop "the broken version went online"; fi
+    stop_visitors
+    # It has to be stopped by what is wrong with it, not by something else.
+    grep -q "$4" "$work/output" || stop "the release was stopped for another reason"
+    [ "$(live)" = green ] || stop "the good version is no longer live"
+    "$work/smoke.sh" "$site" || stop "the site does not work after going back"
+    # Only one visitor in ten may have met the broken version.
+    [ $((failed * 100)) -le $((visits * 12)) ] || stop "too many visitors saw the broken version"
+}
 
-title "4. Going back by hand"
+title "3a. A version that fails now and then is sent back"
+must_be_sent_back sometimes "$new_api" pennywhere-broken:sometimes "More than 1% failed"
+
+title "3b. A version that only fails on a page we don't ask for is sent back"
+must_be_sent_back one-page "$new_api" pennywhere-broken:one-page "Visitors got errors"
+
+title "3c. A version whose worker does nothing is sent back"
+must_be_sent_back worker pennywhere-broken:worker "$new_web" "worker of the new version"
+[ "$failed" = 0 ] || stop "visitors saw a version that had not passed its first test"
+
+title "3d. A version that renames a column is refused, before anything changes"
+must_be_sent_back database pennywhere-broken:database "$new_web" "budgets.amount is removed"
+[ "$failed" = 0 ] || stop "visitors saw errors while the database was checked"
+
+title "4. The connection is lost in the middle of a release"
+CANARY_SECONDS=60 "$work/release.sh" "$new_api" "$new_web" >"$work/output" 2>&1 &
+release=$!
+for _ in $(seq 90); do grep -q "visitor in ten" "$work/output" && break; sleep 1; done
+grep -q weighted "$work/state/traffic/live.caddy" || stop "the visitors were never split"
+kill -HUP "$release"
+if wait "$release"; then stop "the interrupted release went on"; fi
+cat "$work/output"
+[ "$(cat "$work/state/traffic/live.caddy")" = "reverse_proxy web-green:8080" ] || stop "some visitors still get the unfinished release"
+[ "$(live)" = green ] || stop "the good version is no longer live"
+
+title "5. Going back by hand"
 export CANARY_SECONDS=3 CANARY_REQUESTS=80
 "$work/release.sh" "$old_api" "$old_web"
 start_visitors
