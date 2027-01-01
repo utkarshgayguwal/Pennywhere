@@ -106,4 +106,28 @@ class SignInTest extends TestCase
         $response = $this->getJson('/api/boom')->assertInternalServerError();
         $this->assertStringNotContainsString('secret detail', $response->getContent());
     }
+
+    public function test_behind_a_web_server_each_visitor_has_their_own_limit(): void
+    {
+        config(['trustedproxy.proxies' => '*']);
+        $wrong = ['email' => 'asha@example.com', 'password' => 'wrong-password'];
+
+        foreach (range(1, 5) as $ignored) {
+            $this->withHeader('X-Forwarded-For', '203.0.113.1')->postJson('/api/login', $wrong)->assertUnprocessable();
+        }
+
+        $this->withHeader('X-Forwarded-For', '203.0.113.1')->postJson('/api/login', $wrong)->assertTooManyRequests();
+        $this->withHeader('X-Forwarded-For', '203.0.113.2')->postJson('/api/login', $wrong)->assertUnprocessable();
+    }
+
+    public function test_without_a_web_server_nobody_can_pretend_to_have_another_address(): void
+    {
+        $wrong = ['email' => 'asha@example.com', 'password' => 'wrong-password'];
+
+        foreach (range(1, 5) as $number) {
+            $this->withHeader('X-Forwarded-For', "203.0.113.{$number}")->postJson('/api/login', $wrong)->assertUnprocessable();
+        }
+
+        $this->withHeader('X-Forwarded-For', '203.0.113.6')->postJson('/api/login', $wrong)->assertTooManyRequests();
+    }
 }
