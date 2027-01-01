@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router'
 import { CountBadge, type Counts } from './CountBadge'
+import { Icon } from './Icon'
 import { adminScreen, screenGroups } from './screens'
 
 type Props = { counts: Counts; withAdmin: boolean; columns?: boolean; onChoose?: () => void }
@@ -18,11 +19,12 @@ export function ScreenLinks({ counts, withAdmin, columns = false, onChoose }: Pr
                 to={screen.to}
                 onClick={onChoose}
                 className={({ isActive }) =>
-                  `flex min-h-9 items-center rounded-md px-2 py-1.5 text-sm active:bg-selected pointer-coarse:min-h-11 ${isActive ? 'bg-selected font-medium' : 'text-muted hover:text-ink'}`
+                  `flex min-h-9 items-center gap-2.5 rounded-md px-2 py-1.5 text-sm active:bg-selected pointer-coarse:min-h-11 ${isActive ? 'bg-selected font-medium' : 'text-muted hover:text-ink'}`
                 }
               >
+                <Icon path={screen.icon} className="size-5" />
                 {screen.label}
-                <CountBadge of={counts[screen.to]} className="ml-2" />
+                <CountBadge of={counts[screen.to]} />
               </NavLink>
             </li>
           ))}
