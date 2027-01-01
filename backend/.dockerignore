@@ -1,13 +1,16 @@
 # Nothing private, and nothing that the image makes itself.
-.env
-.env.*
+**/.env
+**/.env.*
 !.env.example
-*.pdf
+**/*.pdf
+**/*.sql
 auth.json
 bootstrap/cache/*.php
 storage/app/**
 storage/framework/**
 storage/logs/**
+storage/pail
+storage/*.key
 vendor
 node_modules
 tests
