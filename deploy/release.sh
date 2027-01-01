@@ -30,6 +30,39 @@ if [ -n "$old" ]; then
     (umask 077; base exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysqldump --protocol=tcp -h 127.0.0.1 --no-tablespaces --single-transaction -upennywhere pennywhere' | gzip >"$copy")
     # The newest five are enough.
     find backups -name '*.sql.gz' | sort -r | tail -n +6 | xargs -r rm --
+
+    say "Trying the changes to the database on empty tables."
+    # shellcheck disable=SC2016
+    base exec -T db sh -c 'set -e
+        export MYSQL_PWD="$MYSQL_PASSWORD"
+        login="--protocol=tcp -h 127.0.0.1 -upennywhere"
+        mysql $login -e "DROP DATABASE IF EXISTS pennywhere_trial; CREATE DATABASE pennywhere_trial"
+        { mysqldump $login --no-tablespaces --no-data pennywhere && mysqldump $login --no-tablespaces pennywhere migrations; } | mysql $login pennywhere_trial'
+    slot "$new" run --rm -T -e DB_DATABASE=pennywhere_trial api php artisan migrate --force --quiet || fail "The changes to the database don't work. Nothing was changed."
+    # The old version keeps running on the same tables. It breaks when something it uses is gone or changed, or when it
+    # has to fill in a new column that it doesn't know.
+    breaking=$(sql <<'SQL'
+SELECT CONCAT('  ', was.table_name, '.', was.column_name, IF(now.column_name IS NULL, ' is removed', ' is changed'))
+FROM information_schema.columns was
+LEFT JOIN information_schema.columns now
+    ON now.table_schema = 'pennywhere_trial' AND now.table_name = was.table_name AND now.column_name = was.column_name
+WHERE was.table_schema = 'pennywhere'
+    AND (now.column_name IS NULL OR now.column_type <> was.column_type OR (was.is_nullable = 'YES' AND now.is_nullable = 'NO'))
+UNION ALL
+SELECT CONCAT('  ', now.table_name, '.', now.column_name, ' is new and may not be empty')
+FROM information_schema.columns now
+JOIN information_schema.tables existing ON existing.table_schema = 'pennywhere' AND existing.table_name = now.table_name
+LEFT JOIN information_schema.columns was
+    ON was.table_schema = 'pennywhere' AND was.table_name = now.table_name AND was.column_name = now.column_name
+WHERE now.table_schema = 'pennywhere_trial' AND was.column_name IS NULL
+    AND now.is_nullable = 'NO' AND now.column_default IS NULL AND now.extra = '';
+SQL
+    )
+    if [ -n "$breaking" ]; then
+        say "The old version may not work with these changes:"
+        echo "$breaking"
+        [ "${ALLOW_BREAKING:-}" = yes ] || fail "Nothing was changed. If no running version uses them any more, run this again with ALLOW_BREAKING=yes."
+    fi
 fi
 
 say "Adding new tables and columns."

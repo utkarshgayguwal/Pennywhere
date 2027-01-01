@@ -1,4 +1,5 @@
 # Copies of a database, and statements. This repository is public.
 *.sql
 !backend/docker/test-database.sql
+!/deploy/trial-database.sql
 *.pdf

@@ -35,6 +35,12 @@ answers() {
     return 1
 }
 
+# Reads SQL from the standard input.
+sql() {
+    # shellcheck disable=SC2016
+    base exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql --protocol=tcp -h 127.0.0.1 -N -upennywhere pennywhere'
+}
+
 # Everyone gets this version.
 all_to() { echo "reverse_proxy web-$1:8080"; }
 

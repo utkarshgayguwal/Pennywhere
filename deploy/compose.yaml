@@ -29,6 +29,7 @@ services:
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
     volumes:
       - database:/var/lib/mysql
+      - ./trial-database.sql:/docker-entrypoint-initdb.d/trial-database.sql:ro
     networks: [data]
     healthcheck:
       # Over the network, because MySQL answers on its socket before it is ready.
