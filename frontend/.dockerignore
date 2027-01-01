@@ -3,3 +3,5 @@ dist
 node_modules
 Dockerfile
 .dockerignore
+playwright-report
+test-results
