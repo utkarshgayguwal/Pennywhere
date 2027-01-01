@@ -82,7 +82,7 @@ deploy/rehearsal/rehearse.sh pw-api:test pw-web:test pw-api:test pw-web:test
 | Splitting the visitors | `deploy/lib.sh`, `deploy/Caddyfile` |
 | What runs on the server | `deploy/compose.yaml`, and `deploy/compose.slot.yaml` for one version |
 | Preparing a server once | `deploy/init.sh` |
-| Rehearsal | `deploy/rehearsal/`, `.github/workflows/rehearsal.yml` |
+| Rehearsal | `deploy/rehearsal/`, `.github/workflows/release.yml` |
 | Browser test | `frontend/e2e/`, `frontend/playwright.config.ts` |
 | Reloading an old tab | `frontend/src/lib/newVersion.ts` |
 
@@ -92,4 +92,4 @@ deploy/rehearsal/rehearse.sh pw-api:test pw-web:test pw-api:test pw-web:test
 
 **Why not Kubernetes?** It does the same for many servers, and needs more memory and care than one small server has.
 
-**Is the app online now?** No. These are the tools for it. A server comes next.
+**Is the app online now?** Only on days when there is a server. See [A server on AWS](aws.md).

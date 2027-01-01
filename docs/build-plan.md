@@ -163,7 +163,7 @@ The frontend uses TanStack Query and React Router.
 - **Done.** Docker for daily work, and the images for a server.
 - **Done.** Checks on GitHub for every change: lint, tests, build, a security scan, and images in a registry.
 - **Done.** Releases: blue-green with 10% of the visitors first, going back automatically, and a rehearsal of all this on GitHub.
-- A server on AWS for one day of testing, with staging and production, and made-up data only.
+- **Built, not yet used on real AWS.** A server for one day of testing, with staging, an approval and production, and made-up data only. See `docs/modules/aws.md`.
 
 ## Out of scope for now
 

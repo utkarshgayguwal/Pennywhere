@@ -12,14 +12,15 @@ CI means “continuous integration”: every change is checked at once, not week
 
 ```
 backend:  lint ─► test ─────────┐
-                                ├─► docker: build ─► scan ─► push to the registry (main only)
-frontend: lint ─► test ─► build ┘
+frontend: lint ─► test ─► build ┼─► docker: build ─► scan ─► push to the registry (main only)
+scripts:  lint ─────────────────┘
 ```
 
 1. **Lint** checks the style of the code and finds simple mistakes. It comes first because it takes seconds.
+   The scripts for releases, these workflows and the AWS file are checked in the same way.
 2. **Test** runs all tests. The backend uses a real MySQL, and the same PDF tools as the app.
 3. **Build** checks the TypeScript types and makes the finished website.
-4. **Docker** starts only when both sides passed. It builds the two images and scans them with Trivy, which knows the published security holes.
+4. **Docker** starts only when all of these passed. It builds the two images and scans them with Trivy, which knows the published security holes.
 5. On `main`, the scanned images go to GitHub's registry. Each carries the number of its commit, so you always know which code is inside.
 
 ## Rules worth knowing
@@ -36,7 +37,7 @@ frontend: lint ─► test ─► build ┘
 
 | Part | File |
 | --- | --- |
-| The three jobs | `.github/workflows/ci.yml` |
+| The four jobs | `.github/workflows/ci.yml` |
 | Recipes for the images | `backend/Dockerfile`, `frontend/Dockerfile`; see [Docker](docker.md) |
 | Runs and their output | The **Actions** tab on GitHub |
 
@@ -44,6 +45,6 @@ frontend: lint ─► test ─► build ┘
 
 **Why test on GitHub if I tested on my laptop?** Your laptop has things installed that a server doesn't. GitHub starts from nothing each time, so a forgotten package or file shows up.
 
-**Does this put the app online?** No. It only makes images that are ready for it.
+**Does this put the app online?** Not by itself. It makes images that are ready for it; [Releases](releases.md) and [A server on AWS](aws.md) tell the rest.
 
 **How do I run the same checks myself?** See “Check it” in the [README](../../README.md).
