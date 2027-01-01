@@ -58,6 +58,7 @@ One example, all the way through: you pay ₹250 at a café from your SBI accoun
 | [Desktop app](desktop-app.md) | How does Pennywhere run in its own window, without the website? |
 | [Docker](docker.md) | How do I start the whole app with one command? |
 | [Automatic checks](ci.md) | Who checks a change before it counts? |
+| [Releases](releases.md) | How does a new version reach users, and how do we go back? |
 | [How it is built](how-it-is-built.md) | What happens in the code between a click and the answer? |
 
 ## Words used everywhere

@@ -161,9 +161,9 @@ The frontend uses TanStack Query and React Router.
 ## Docker and automatic checks
 
 - **Done.** Docker for daily work, and the images for a server.
-- Checks on GitHub for every change: lint, tests, build, a security scan, and images in a registry.
-- Releases: a staging copy, blue-green with 10% of the visitors first, and going back automatically.
-- A server on AWS for one day of testing, with made-up data only.
+- **Done.** Checks on GitHub for every change: lint, tests, build, a security scan, and images in a registry.
+- **Done.** Releases: blue-green with 10% of the visitors first, going back automatically, and a rehearsal of all this on GitHub.
+- A server on AWS for one day of testing, with staging and production, and made-up data only.
 
 ## Out of scope for now
 
