@@ -1,0 +1,37 @@
+name: Roll back
+
+# A button: sends everyone back to the version before this one. It takes about a second on the server.
+on:
+  workflow_dispatch:
+    inputs:
+      where:
+        description: Where
+        type: choice
+        options: [staging, production]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  rollback:
+    name: Roll back ${{ inputs.where }}
+    if: vars.SERVER != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: ${{ inputs.where }}
+    env:
+      SERVER: ${{ vars.SERVER }}
+      WHERE: ${{ inputs.where }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ fromJSON(vars.SERVER || '{}')[inputs.where].role }}
+          aws-region: ${{ fromJSON(vars.SERVER || '{}').region }}
+
+      - name: Roll back
+        run: deploy/from-github.sh "$WHERE" rollback "$GITHUB_SHA"
