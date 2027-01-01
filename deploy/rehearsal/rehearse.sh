@@ -7,9 +7,9 @@ set -euo pipefail
 old_api=$1 old_web=$2 new_api=$3 new_web=$4
 here=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d)
-export STACK=pennywhere-rehearsal HTTP_PORT=${HTTP_PORT:-8090} HTTPS_PORT=${HTTPS_PORT:-8490}
+export STACK=pennywhere-rehearsal BLUE_PORT=${BLUE_PORT:-8191} GREEN_PORT=${GREEN_PORT:-8192}
 export CANARY_SECONDS=${CANARY_SECONDS:-15} CANARY_REQUESTS=${CANARY_REQUESTS:-200}
-site=http://localhost:$HTTP_PORT
+site=http://localhost:${HTTP_PORT:-8090}
 
 visitor=
 clean_up() {
