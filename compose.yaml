@@ -1,0 +1,108 @@
+# The whole app for daily work: "docker compose up", then open http://localhost:5173.
+# It has a database of its own. Only this computer can reach it.
+name: pennywhere
+
+x-php: &php
+  image: pennywhere-api-dev
+  build:
+    context: backend
+    target: dev
+  user: 1000:1000
+  init: true
+  volumes:
+    - ./backend:/app
+    - vendor:/app/vendor
+  environment: &php-settings
+    # These win over the same names in backend/.env.
+    APP_URL: http://localhost:${API_PORT:-8000}
+    FRONTEND_URL: http://localhost:${APP_PORT:-5173}
+    SANCTUM_STATEFUL_DOMAINS: localhost:${APP_PORT:-5173}
+    DB_CONNECTION: mysql
+    DB_HOST: db
+    DB_PORT: 3306
+    DB_DATABASE: pennywhere
+    DB_USERNAME: pennywhere
+    DB_PASSWORD: only-on-this-computer
+
+services:
+  db:
+    image: mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+    environment:
+      MYSQL_DATABASE: pennywhere
+      MYSQL_USER: pennywhere
+      MYSQL_PASSWORD: only-on-this-computer
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - database:/var/lib/mysql
+      - ./backend/docker/test-database.sql:/docker-entrypoint-initdb.d/test-database.sql:ro
+    healthcheck:
+      # Over the network, because MySQL answers on its socket before it is ready.
+      test: mysql --protocol=tcp -h 127.0.0.1 -upennywhere -ponly-on-this-computer -e "select 1" pennywhere
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  # Makes the two folders as you. Otherwise Docker would make them as root.
+  folders:
+    image: pennywhere-api-dev
+    build:
+      context: backend
+      target: dev
+    user: 1000:1000
+    volumes:
+      - .:/project
+    command: mkdir -p /project/backend/vendor /project/frontend/node_modules
+
+  # Installs packages and adds new tables, then stops.
+  setup:
+    <<: *php
+    command: docker/setup.sh
+    depends_on:
+      db:
+        condition: service_healthy
+      folders:
+        condition: service_completed_successfully
+
+  api:
+    <<: *php
+    environment:
+      <<: *php-settings
+      PHP_CLI_SERVER_WORKERS: 4
+    command: php artisan serve --host=0.0.0.0 --port=8000 --no-reload
+    ports:
+      - 127.0.0.1:${API_PORT:-8000}:8000
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  # Reads statements and sends emails.
+  worker:
+    <<: *php
+    command: php artisan queue:listen --tries=1 --timeout=90
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  frontend:
+    image: pennywhere-web-dev
+    build:
+      context: frontend
+      target: dev
+    user: 1000:1000
+    init: true
+    environment:
+      BACKEND_URL: http://api:8000
+    volumes:
+      - ./frontend:/app
+      - node_modules:/app/node_modules
+    command: sh -c "npm install --no-audit --no-fund && npm run dev -- --host"
+    ports:
+      - 127.0.0.1:${APP_PORT:-5173}:5173
+    depends_on:
+      folders:
+        condition: service_completed_successfully
+
+volumes:
+  database:
+  vendor:
+  node_modules:
